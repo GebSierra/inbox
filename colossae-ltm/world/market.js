@@ -18,7 +18,7 @@ defBuilder('colossae.gate', r => { // ROOM 1 — the city gate (seen from outsid
   { const jg = new THREE.Group(); jg.position.set(-2.4, 0, -2.4); g.add(jg); amph(jg, 0, 0, 1.05); }
   uc2BrokenPottery(g, -2.4, 0, -2.4, 1.4);   // owner 2026-12-08: broken pieces at its foot ("peace" / pieces, 1:2)
   // 3 far-right: a man kneeling in prayer, facing out of the gate towards the visitor (owner 2026-12-08, 1:3; was the library's 'gate-torch')
-  uc2PrayingMan(g, 2.4, 0, -2.4, Math.PI, 1.15);
+  uc2PrayingMan(g, 2.4, 0, -2.4, 0, 1.15);   // facing into town (owner: "facing the opposite direction")
   // 4 near-right: a rack of spears
   spearRack(g, 2.2, 0, 2.4);
   // 5 centre: a Roman seal set into the paving
@@ -30,10 +30,13 @@ defBuilder('colossae.marketStall', r => {   // ROOMS 2-5 — a stall in the mark
   const m = MARKET.find(x => x.name === r.args.stall); if (!m) bookError(`${r.room} ${r.name}: unknown stall "${r.args.stall}"`);
   const slot = r.args.slot, W = j => r.objects[j].what;
   if (GST[m.name] && MODELS.gstall && CRATES && CRATES.low.length === 3 && CRATES.high.length === 4) {
-    const [sx, sz, face] = M1[slot], cg = GST[m.name], g = gstallFrame(sx, sz, face, cg.tint);
+    const bare = m.name === 'The Potter';   // owner 2026-12-08: no cloth over the potter, and the counter pots stand on the bare shelf, not in crates
+    const [sx, sz, face] = M1[slot], cg = GST[m.name], g = gstallFrame(sx, sz, face, bare ? '#ffffff' : cg.tint);
+    if (bare) g.children[0].traverse(o => { if (o.isMesh && (o.material.name || '').includes('Cloth')) o.visible = false; });
+    const HIGH = bare ? gstallClearHigh(g) : CRATES.high;
     cg.ends(g);
-    const order = [CRATES.low[0], CRATES.high[0], CRATES.high[3], CRATES.low[2], CRATES.low[1]];
-    fillCrate(g, CRATES.high[1], cg.fill[0]); fillCrate(g, CRATES.high[2], cg.fill[1]); g.updateMatrixWorld(true);
+    const order = [CRATES.low[0], HIGH[0], HIGH[3], CRATES.low[2], CRATES.low[1]];
+    fillCrate(g, HIGH[1], cg.fill[0]); fillCrate(g, HIGH[2], cg.fill[1]); g.updateMatrixWorld(true);
     const L = order.map((c, j) => { const top = fillCrate(g, c, cg.loci[j][0]); const w = g.localToWorld(new THREE.Vector3(c.x * 1.35, top, c.z * 1.35)); return { x: w.x, y: w.y, z: w.z, what: W(j) }; });
     station(1, r.room, r.name, sx, sz, [sx + Math.sign(sx) * 6, 2, sz], L); return; }
   if (m.name === 'Pomegranates' && MODELS.gstall) {   // the game-ready fruit stall (BlackMike, CC BY 4.0)

@@ -4,7 +4,7 @@ const WALKWAYS = [[-2.6, GZ - 4, 2.6, GZ + 4], [-3.6, TZ + 13.5, 3.6, TZ + 16.5]
 { // merchants behind their stalls
   const MER = [['#7a3b6a', 0, 1], ['#3f6f9a', 1, 2], ['#e8dcc4', 2, 3], ['#9a5a3a', 0, 0], ['#c43a2e', 1, 1], ['#5a4a6a', 2, 2]];
   M1.forEach(([sx, sz, face], i) => { if (i === 2 || i === 3) return; const [c, sk, hr] = MER[i]; const ox = -2.75, oz = .9, lx = sx + ox * Math.cos(face) + oz * Math.sin(face), lz = sz - ox * Math.sin(face) + oz * Math.cos(face); if (i === 1) { uc2Alien(scene, lx, groundY(lx, lz), lz, face - .5); return; }   // owner 2026-12-08: an evil alien at the Fruit Stall (1:21)
-    if (i === 4) { const rx = sx + 3.7 * Math.cos(face) + .6 * Math.sin(face), rz = sz - 3.7 * Math.sin(face) + .6 * Math.cos(face); uc2StrongMan(scene, rx, groundY(rx, rz), rz, face + .5, 1.3); return; }   // a very strong man at the Scribe's Table, near-right (1:14)
+    if (i === 4) { const rx = sx - 3.5 * Math.cos(face) + .5 * Math.sin(face), rz = sz + 3.5 * Math.sin(face) + .5 * Math.cos(face); uc2StrongMan(scene, rx, groundY(rx, rz), rz, face - .5, 1.3); return; }   // a very strong man at the Scribe's Table, on the merchant's side (owner: "the other side of the stall") (1:14)
     person(lx, lz, face - .5, c, { skin: sk, hair: hr, armsUp: i % 3 === 0 }); });
   // people in the street and around town
   const P0 = [ /* the water carrier at the well is built in world/market.js */ [-3.3, 47, .3, '#8a5a3a', { cloak: '#5a3a2a', hair: 3 }], [3.3, 33, -2.4, '#3f6f9a', { carry: 'basket', skin: 2 }],

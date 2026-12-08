@@ -56,39 +56,66 @@ function uc2PrayingMan(g, x, y, z, ry = 0, sc = 1) {
   return y + 1.4 * sc;
 }
 
-// ---- 1:14 a very strong man, bigger than anyone in town: bare arms flexed in a double-biceps pose, broad chest, thick neck, beard ----
+// ---- 1:14 a very strong man, bigger than anyone in town: bare-chested in a red kilt, arms flexed in a double-biceps pose ----
+// (rebuilt after the owner's notes: a smooth tapering trunk instead of balls, flat square pectorals, a six-pack of flat blocks,
+// a thick neck that grows out of the shoulders, tapered limbs with long biceps)
+function uc2Taper(g, a, b, r0, r1, m, seg = 10) {
+  const A = uc2V(...a), B = uc2V(...b), d = B.clone().sub(A), L = d.length();
+  const c = add(new THREE.CylinderGeometry(r1, r0, L, seg), m, (A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2, g); c.quaternion.setFromUnitVectors(uc2V(0, 1, 0), d.normalize());
+  uc2Ball(g, r0, m, ...a, 1, 1, 1, seg); uc2Ball(g, r1, m, ...b, 1, 1, 1, seg); return c;
+}
+function uc2Along(g, r, m, a, b, len, thick) {   // an ellipsoid lying along the line a→b, centred between them
+  const A = uc2V(...a), B = uc2V(...b), d = B.clone().sub(A).normalize();
+  const e = uc2Ball(g, r, m, (A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2, thick, len, thick, 14); e.quaternion.setFromUnitVectors(uc2V(0, 1, 0), d); return e;
+}
 function uc2StrongMan(g, x, y, z, ry = 0, sc = 1.3) {
   const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = ry; p.scale.setScalar(sc); g.add(p);
-  const sk = mat('uc2SkinStrong', '#b37a4e', { roughness: .6 }), skD = mat('uc2SkinStrongDk', '#8e5c38', { roughness: .7 }), kilt = mat('uc2Kilt', '#7a2a20', { map: TEX.cloth }), belt = mat('uc2Belt', '#5a3a22'),
-    brass = mat('uc2Brass', '#c99a3a', { metalness: .55, roughness: .35 }), hair = mat('uc2Hair', '#2a1a10'), eye = mat('uc2Eye', '#1a120c'), sole = mat('upSole', '#3a2616');
-  // legs: thick thighs and calves, sandals
+  const sk = mat('uc2SkinStrong2', '#b37a4e', { roughness: .55, flatShading: false }), skD = mat('uc2SkinStrongDk2', '#94603c', { roughness: .6, flatShading: false }),
+    kilt = mat('uc2Kilt', '#7a2a20', { map: TEX.cloth }), belt = mat('uc2Belt', '#5a3a22'), brass = mat('uc2Brass', '#c99a3a', { metalness: .55, roughness: .35 }),
+    hair = mat('uc2Hair', '#2a1a10'), eye = mat('uc2Eye', '#1a120c'), sole = mat('upSole', '#3a2616');
+  // legs: tapered thighs, knees, calves with a calf muscle, sandals
   for (const s of [-1, 1]) {
-    uc2Limb(p, [s * .15, .95, 0], [s * .18, .52, .03], .12, sk); uc2Ball(p, .1, sk, s * .18, .52, .04);
-    uc2Limb(p, [s * .18, .52, .03], [s * .19, .1, 0], .095, sk); uc2Ball(p, .1, sk, s * .18, .34, -.04, 1, 1.4, 1);
-    add(new THREE.BoxGeometry(.13, .05, .27), sole, s * .19, .025, .05, p); add(new THREE.BoxGeometry(.13, .025, .02), belt, s * .19, .07, .05, p);
+    uc2Taper(p, [s * .15, .98, 0], [s * .17, .53, .03], .165, .11, sk);
+    uc2Along(p, .13, sk, [s * .15, .95, .04], [s * .17, .6, .07], 1.8, 1.05);
+    uc2Taper(p, [s * .17, .53, .03], [s * .18, .1, 0], .105, .07, sk);
+    uc2Along(p, .1, sk, [s * .18, .48, -.04], [s * .18, .25, -.04], 1.7, 1);
+    add(new THREE.BoxGeometry(.13, .05, .27), sole, s * .18, .025, .05, p); add(new THREE.BoxGeometry(.13, .025, .02), belt, s * .18, .07, .05, p);
   }
-  // kilt and a broad belt with a brass buckle
-  uc2Lathe(p, [[.31, .74], [.29, .84], [.27, 1.0], [.27, 1.04]], kilt, 0, 0, 0, 18);
-  uc2Lathe(p, [[.285, 1.0], [.29, 1.07], [.28, 1.1]], belt, 0, 0, 0, 18); add(new THREE.BoxGeometry(.12, .09, .03), brass, 0, 1.055, .285, p);
-  // torso: a V-shaped trunk, big chest, abdominals, traps
-  uc2Ball(p, .3, sk, 0, 1.17, 0, 1, .55, .7); uc2Ball(p, .34, sk, 0, 1.43, 0, 1.3, .62, .72);
-  for (const s of [-1, 1]) { uc2Ball(p, .15, sk, s * .14, 1.49, .15, 1.15, .78, .55); uc2Ball(p, .16, sk, s * .25, 1.62, -.02, 1, .5, .8); }
-  for (let r = 0; r < 3; r++) for (const s of [-1, 1]) uc2Ball(p, .055, skD, s * .065, 1.07 + r * .1, .2, 1, .8, .5, 8);
-  // arms raised and flexed: huge shoulders, biceps balls, forearms up, fists by the head
+  // kilt and belt
+  uc2Lathe(p, [[.32, .74], [.3, .84], [.28, 1.0], [.28, 1.04]], kilt, 0, 0, 0, 18);
+  uc2Lathe(p, [[.295, 1.0], [.3, 1.08], [.29, 1.11]], belt, 0, 0, 0, 18); add(new THREE.BoxGeometry(.12, .09, .03), brass, 0, 1.06, .21, p);
+  // trunk: one smooth lathe, narrow waist widening to a broad chest and shoulders, flattened front to back
+  const tr = new THREE.Group(); tr.scale.set(1, 1, .66); p.add(tr);
+  uc2Lathe(tr, [[.27, 1.04], [.26, 1.14], [.29, 1.28], [.35, 1.42], [.37, 1.52], [.33, 1.62], [.2, 1.69], [.1, 1.71]], sk, 0, 0, 0, 24);
+  // pectorals: two broad flat plates, squared off at the bottom, with a shadow line under them
+  for (const s of [-1, 1]) { const pc = uc2Ball(p, .16, sk, s * .125, 1.5, .195, 1.2, .62, .3, 16); pc.rotation.z = s * .12;
+    const ln = add(new THREE.BoxGeometry(.21, .012, .02), skD, s * .125, 1.405, .2, p); ln.rotation.z = -s * .1; }
+  add(new THREE.BoxGeometry(.012, .2, .02), skD, 0, 1.49, .225, p);
+  // six-pack: flat, slightly rounded blocks on a darker belly, in two columns of three
+  uc2Ball(p, .16, skD, 0, 1.22, .14, 1, 1.15, .45, 14);
+  for (let r = 0; r < 3; r++) for (const s of [-1, 1]) { const ab = add(new THREE.BoxGeometry(.085, .07, .04), sk, s * .05, 1.14 + r * .083, .2 - r * .004, p); ab.rotation.x = -.05; }
+  // traps and a thick neck rising out of them
+  for (const s of [-1, 1]) uc2Along(p, .1, sk, [s * .07, 1.74, -.02], [s * .3, 1.64, -.02], 1.9, .85);
+  uc2Taper(p, [0, 1.62, 0], [0, 1.88, .02], .11, .09, sk);
+  // arms in a double-biceps flex: round shoulders, upper arm out sideways, a long bicep along it, forearm up, fist by the head
   for (const s of [-1, 1]) {
-    uc2Ball(p, .16, sk, s * .44, 1.6, 0);
-    uc2Limb(p, [s * .44, 1.6, 0], [s * .8, 1.66, .02], .11, sk); uc2Ball(p, .15, sk, s * .63, 1.71, .03, 1.1, 1, 1);
-    uc2Ball(p, .1, sk, s * .8, 1.66, .02);
-    uc2Limb(p, [s * .8, 1.66, .02], [s * .76, 2.04, .06], .1, sk); uc2Ball(p, .1, sk, s * .77, 2.1, .06, 1, 1.1, 1);
-    add(new THREE.TorusGeometry(.085, .02, 6, 14), brass, s * .79, 1.86, .04, p).rotation.x = Math.PI / 2;
+    uc2Ball(p, .15, sk, s * .4, 1.6, 0, 1.1, 1, 1);
+    uc2Taper(p, [s * .42, 1.6, 0], [s * .76, 1.65, .02], .1, .085, sk);
+    uc2Along(p, .1, sk, [s * .45, 1.66, .04], [s * .72, 1.7, .04], 1.6, 1.1);
+    uc2Taper(p, [s * .76, 1.65, .02], [s * .74, 1.97, .05], .11, .075, sk);
+    // a clenched fist: a squared block of four knuckles with the thumb wrapped across the front
+    const fx = s * .74, fy = 2.04, fz = .06; add(new THREE.BoxGeometry(.13, .12, .11), sk, fx, fy, fz, p);
+    for (let k = 0; k < 4; k++) uc2Ball(p, .026, sk, fx - .045 + k * .03, fy + .05, fz + .045, 1, 1, 1, 8);
+    add(new THREE.BoxGeometry(.03, .025, .09), skD, fx, fy + .035, fz + .045, p);
+    const th = add(new THREE.CapsuleGeometry(.022, .06, 3, 6), sk, fx - s * .02, fy - .01, fz + .065, p); th.rotation.z = Math.PI / 2;
+    add(new THREE.TorusGeometry(.09, .02, 6, 14), brass, s * .755, 1.83, .035, p).rotation.x = Math.PI / 2;
   }
-  // neck, head, beard
-  uc2Limb(p, [0, 1.7, 0], [0, 1.84, .01], .1, sk);
-  uc2Ball(p, .12, sk, 0, 1.96, .01, 1, 1.12, 1.05); uc2Ball(p, .12, hair, 0, 2.01, -.015, 1.02, 1.02, 1.05);
-  uc2Ball(p, .1, hair, 0, 1.88, .05, 1.05, 1, .8);
-  for (const s of [-1, 1]) uc2Ball(p, .016, eye, s * .042, 1.98, .108, 1, .7, .6, 8);
-  uc2Ball(p, .02, sk, 0, 1.95, .12, .8, 1.5, 1, 8);
-  add(new THREE.BoxGeometry(.13, .018, .05), skD, 0, 2.02, .1, p);
+  // head: jaw, short hair, full beard, brow, eyes, nose
+  uc2Ball(p, .12, sk, 0, 1.97, .02, 1, 1.12, 1.05); uc2Ball(p, .122, hair, 0, 2.02, -.005, 1.02, 1, 1.05);
+  uc2Ball(p, .1, hair, 0, 1.89, .06, 1.05, .95, .8);
+  for (const s of [-1, 1]) uc2Ball(p, .016, eye, s * .042, 1.99, .118, 1, .7, .6, 8);
+  uc2Ball(p, .02, sk, 0, 1.96, .13, .8, 1.5, 1, 8);
+  add(new THREE.BoxGeometry(.13, .018, .05), skD, 0, 2.03, .11, p);
   return y + 2.2 * sc;
 }
 
@@ -137,44 +164,53 @@ function uc2Alien(g, x, y, z, ry = 0, sc = 1) {
   return y + 2.15 * sc;
 }
 
-// ---- 1:24 a giant potato: a lumpy brown tuber as big as a barrel, earthy skin with eyes, pale sprouts and soil ----
+// ---- 1:24 a giant potato: a smooth long oval tuber, pale golden-brown skin with dark eyes and a few sprouts,
+// and one half lying beside it cut open to show the pale yellow flesh (rebuilt: the first one read as a rock) ----
 function uc2GiantPotato(g, x, y, z, s = 1) {
-  const rnd = upRng(124), geo = new THREE.IcosahedronGeometry(.5, 4), q = geo.attributes.position;
-  const bumps = []; for (let i = 0; i < 9; i++) { const v = uc2V(rnd() - .5, rnd() - .5, rnd() - .5).normalize(); bumps.push([v, .06 + rnd() * .08, .35 + rnd() * .3]); }
+  const rnd = upRng(124), geo = new THREE.SphereGeometry(.5, 40, 28), q = geo.attributes.position;
+  const bumps = []; for (let i = 0; i < 5; i++) { const v = uc2V(rnd() - .5, (rnd() - .5) * .6, rnd() - .5).normalize(); bumps.push([v, .025 + rnd() * .03, .5 + rnd() * .3]); }
   for (let i = 0; i < q.count; i++) { const v = uc2V(q.getX(i), q.getY(i), q.getZ(i)), n = v.clone().normalize(); let k = 1;
     for (const [b, h, w] of bumps) { const d = n.distanceTo(b); if (d < w) k += h * (1 - d / w) * (1 - d / w) * 3; }
-    v.multiplyScalar(k); q.setXYZ(i, v.x * 1.45, v.y * .82, v.z); }
-  geo.computeVertexNormals(); geo.computeBoundingBox(); const c0 = -geo.boundingBox.min.y - .03;
-  const tex = upTex('uc2potato', 256, 256, (c, w, h, r) => { c.fillStyle = '#a77a4a'; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2600; i++) { const v = 60 + r() * 90 | 0; c.fillStyle = `rgba(${v + 40},${v + 10},${v - 30},${.25 + r() * .3})`; c.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 3); }
-    for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(70,45,25,${.3 + r() * .3})`; c.beginPath(); c.ellipse(r() * w, r() * h, 3 + r() * 6, 1 + r() * 2, r() * 3, 0, 6.3); c.fill(); }
-    for (let i = 0; i < 25; i++) { c.fillStyle = 'rgba(90,70,40,.35)'; c.beginPath(); c.arc(r() * w, r() * h, 6 + r() * 14, 0, 6.3); c.fill(); } });
-  const skin = new THREE.MeshStandardMaterial({ map: tex, roughness: .95, bumpMap: tex, bumpScale: 2 });
+    const pinch = 1 - .06 * Math.sin(n.x * 3.1);   // a slightly kidney-shaped waist
+    v.multiplyScalar(k); q.setXYZ(i, v.x * 1.6, v.y * .68 * pinch, v.z * .9 * pinch); }
+  geo.computeVertexNormals(); geo.computeBoundingBox(); const c0 = -geo.boundingBox.min.y - .02;
+  const tex = upTex('uc2potato2', 256, 256, (c, w, h, r) => { c.fillStyle = '#c4985e'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1800; i++) { const v = 150 + r() * 50 | 0; c.fillStyle = `rgba(${v},${v * .74 | 0},${v * .45 | 0},${.18 + r() * .25})`; c.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); }
+    for (let i = 0; i < 30; i++) { c.fillStyle = `rgba(120,85,45,${.12 + r() * .15})`; c.beginPath(); c.ellipse(r() * w, r() * h, 8 + r() * 18, 4 + r() * 8, r() * 3, 0, 6.3); c.fill(); } });
+  const skin = new THREE.MeshStandardMaterial({ map: tex, roughness: .75, flatShading: false });
   const grp = new THREE.Group(); grp.position.set(x, y, z); grp.scale.setScalar(s); g.add(grp);
-  const body = add(geo, skin, 0, c0, 0, grp); body.rotation.y = .5;
-  // eyes (dark dimples) and pale sprouts growing from a few of them
-  const dk = mat('uc2PotEye', '#4a3018'), spr = mat('uc2Sprout', '#d8d0a0');
-  for (let i = 0; i < 9; i++) { const n = uc2V(rnd() - .5, rnd() * .9 - .2, rnd() - .5).normalize(); const pt = n.clone().multiply(uc2V(.72, .44, .52));
-    uc2Ball(grp, .03, dk, pt.x, c0 + pt.y, pt.z, 1.4, .6, 1, 8);
-    if (i < 3) { const sp = add(new THREE.ConeGeometry(.018, .14, 5), spr, pt.x * 1.08, c0 + pt.y * 1.1 + .04, pt.z * 1.08, grp); sp.rotation.set(n.z * 1.2, 0, -n.x * 1.2); } }
-  // soil crumbs at its foot
+  const body = add(geo, skin, 0, c0, 0, grp); body.rotation.y = .35;
+  // eyes: little dark crescents all over, pale sprouts from three of them
+  const dk = mat('uc2PotEye2', '#5a3c1c', { flatShading: false }), spr = mat('uc2Sprout2', '#e6dcae', { flatShading: false });
+  for (let i = 0; i < 12; i++) { const n = uc2V(rnd() - .5, rnd() * 1 - .25, rnd() - .5).normalize(); const pt = n.clone().multiply(uc2V(.8, .34, .45)).applyAxisAngle(uc2V(0, 1, 0), .35);
+    const e = uc2Ball(grp, .028, dk, pt.x, c0 + pt.y, pt.z, 1.6, .5, 1, 8); e.lookAt(grp.localToWorld(uc2V(pt.x * 2, c0 + pt.y * 2, pt.z * 2)));
+    if (i < 3) { const sp = add(new THREE.CapsuleGeometry(.014, .09, 3, 6), spr, pt.x * 1.06, c0 + pt.y * 1.06 + .05, pt.z * 1.06, grp); sp.rotation.set(n.z * .9, 0, -n.x * .9); } }
+  // the cut half beside it: skin on the round side, a flat pale-yellow face turned up
+  const half = new THREE.Group(); half.position.set(.95, 0, .25); half.rotation.y = -.6; grp.add(half);
+  const hg = new THREE.SphereGeometry(.24, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); hg.scale(1.5, .8, 1);
+  add(hg, skin, 0, .19, 0, half);
+  const face = add(new THREE.CircleGeometry(.24, 24), mat('uc2PotFlesh', '#f1dc96', { roughness: .55, flatShading: false }), 0, .192, 0, half); face.rotation.x = -Math.PI / 2; face.scale.set(1.5, 1, 1);
+  const ring = add(new THREE.RingGeometry(.2, .23, 24), mat('uc2PotRing', '#e4c878', { flatShading: false }), 0, .193, 0, half); ring.rotation.x = -Math.PI / 2; ring.scale.set(1.5, 1, 1);
+  // soil crumbs
   const soil = mat('uc2Soil', '#5a4128');
-  for (let i = 0; i < 10; i++) { const a = rnd() * 6.28, r = .55 + rnd() * .35; add(new THREE.DodecahedronGeometry(.03 + rnd() * .04, 0), soil, Math.cos(a) * r, .02, Math.sin(a) * r * .7, grp); }
+  for (let i = 0; i < 8; i++) { const a = rnd() * 6.28, r = .7 + rnd() * .3; add(new THREE.DodecahedronGeometry(.025 + rnd() * .03, 0), soil, Math.cos(a) * r, .02, Math.sin(a) * r * .6, grp); }
   return y + (c0 + geo.boundingBox.max.y) * s;
 }
 
-// ---- 2:6 stepping stones: a curving path of flat stones that walks from this spot round the front of the statue ----
-// arc: [cx, cz] the statue's centre relative to the spot, the sweep in radians (positive turns towards the viewer)
-function uc2SteppingStones(g, x, y, z, cx = 1.16, cz = -.94, sweep = -1.9, n = 7) {
+// ---- 2:6 stepping stones: from this spot two stones lead in to a ring of stones that walks all the way round the statue in the
+// middle of the room (owner: "go around the statue rather than around the tree"). The ring's centre is the room's own centre
+// (the parent group of a vignette spot); with no room around it (the library page), the defaults put it 1.5 m away.
+function uc2SteppingStones(g, x, y, z, cx = 1.16, cz = -.94, ring = 1.0, n = 13, lift = .1) {   // lift: the courtyard paving stands a little above a room's floor
   const rnd = upRng(206), st = mat('uc2StepS', '#6e675c', { roughness: .95 }), st2 = mat('uc2StepSDk', '#5a544b', { roughness: .95 }), moss = mat('uc2StepMoss', '#6a7448');
-  const r0 = Math.hypot(-cx, -cz), a0 = Math.atan2(-cz, -cx);
-  for (let i = 0; i < n; i++) {
-    const t = i / (n - 1), a = a0 + sweep * t, rr = r0 + (rnd() - .5) * .08;
-    const px = x + cx + Math.cos(a) * rr, pz = z + cz + Math.sin(a) * rr, w = .17 + rnd() * .09;
-    const s = add(new THREE.DodecahedronGeometry(w, 0), i % 3 ? st : st2, px, y + .035, pz, g); s.scale.set(1, .28, .75 + rnd() * .25); s.rotation.y = -a + (rnd() - .5) * .5;
-    if (i % 2) add(new THREE.SphereGeometry(.04, 6, 4), moss, px + w * .8, y + .02, pz, g).scale.set(1.6, .4, 1);
-  }
-  return y + .1;
+  if (g.parent && g.parent.isGroup && g.parent !== scene) { g.updateWorldMatrix(true, false); const c = g.worldToLocal(g.parent.getWorldPosition(uc2V(0, 0, 0))); cx = c.x - x; cz = c.z - z; }
+  const a0 = Math.atan2(-cz, -cx), r0 = Math.hypot(cx, cz);
+  const stone = (px, pz, w, k, rot) => { const s = add(new THREE.DodecahedronGeometry(w, 0), k % 3 ? st : st2, px, y + lift, pz, g); s.scale.set(1, .28, .75 + rnd() * .25); s.rotation.y = rot;
+    if (k % 2) add(new THREE.SphereGeometry(.035, 6, 4), moss, px + w * .8, y + lift - .01, pz, g).scale.set(1.6, .4, 1); };
+  // the lead-in from the spot towards the statue
+  for (let i = 0; i < 2; i++) { const t = i / 2 * (1 - ring / r0); stone(x + cx * t, z + cz * t, .19 + rnd() * .05, i, a0 + rnd()); }
+  // the ring round the statue, starting where the lead-in meets it and turning towards the viewer first
+  for (let i = 0; i < n; i++) { const a = a0 - i / n * Math.PI * 2; stone(x + cx + Math.cos(a) * ring, z + cz + Math.sin(a) * ring, .16 + rnd() * .06, i + 2, -a + (rnd() - .5) * .5); }
+  return y + lift + .06;
 }
 
 // ---- 2:7 a tall cypress (the flame-shaped tree of the courtyard, much bigger), rooted in a ring of stones ----
@@ -201,6 +237,98 @@ function uc2GlowingStatueBasin(g, x, y, z) {
   return top + H + .12;
 }
 
+// ---- 2:11 a short sword driven point-down into a wooden chopping block, with a small axe resting against the block ----
+function uc2SwordInBlock(g, x, y, z) {
+  const rnd = upRng(211), wood = mat('uc2Block', '#8a6440', { map: TEX.wood }), endg = mat('uc2BlockEnd', '#b08a5c'), steel = mat('uc2Steel', '#c9ced4', { metalness: .8, roughness: .25 }),
+    steelDk = mat('uc2SteelDk', '#6c7278', { metalness: .7, roughness: .35 }), grip = mat('uc2Grip', '#4a2c18'), brass = mat('uc2Brass', '#c99a3a', { metalness: .55, roughness: .35 }), iron = mat('uc2AxeIron', '#4a4846', { metalness: .6, roughness: .45 });
+  // the block: a thick round of log with rings on top
+  cyl(.34, .37, .5, 14, wood, x, y, z, g); const top = add(new THREE.CylinderGeometry(.34, .34, .01, 14), endg, x, y + .505, z, g);
+  for (const r of [.1, .2, .28]) { const t = add(new THREE.TorusGeometry(r, .006, 4, 20), mat('uc2Ring', '#8a6440'), x, y + .512, z, g); t.rotation.x = Math.PI / 2; }
+  // the sword, blade stuck in the block, hilt up: a leaf-shaped blade, a broad guard, a ribbed grip and a round pommel
+  const sw = new THREE.Group(); sw.position.set(x + .03, y + .5, z); sw.rotation.z = .06; g.add(sw);
+  const bl = new THREE.Shape(); bl.moveTo(-.035, -.15); bl.lineTo(-.045, .25); bl.quadraticCurveTo(-.05, .5, -.03, .62); bl.lineTo(.03, .62); bl.quadraticCurveTo(.05, .5, .045, .25); bl.lineTo(.035, -.15);
+  const bg = new THREE.ExtrudeGeometry(bl, { depth: .012, bevelEnabled: true, bevelThickness: .006, bevelSize: .008, bevelSegments: 1 }); bg.translate(0, 0, -.006);
+  add(bg, steel, 0, 0, 0, sw); add(new THREE.BoxGeometry(.012, .72, .016), steelDk, 0, .25, 0, sw);
+  add(new THREE.BoxGeometry(.2, .035, .06), brass, 0, .64, 0, sw);
+  for (let i = 0; i < 4; i++) cyl(.026, .026, .035, 8, grip, 0, .66 + i * .038, 0, sw);
+  add(new THREE.SphereGeometry(.045, 12, 8), brass, 0, .83, 0, sw);
+  // a small axe leaning against the block
+  const ax = new THREE.Group(); ax.position.set(x + .42, y, z + .12); ax.rotation.set(0, -.5, .35); g.add(ax);
+  cyl(.022, .025, .62, 7, mat('uc2Haft', '#a07a4c'), 0, 0, 0, ax);
+  const hd = new THREE.Shape(); hd.moveTo(0, -.04); hd.lineTo(.16, -.08); hd.quadraticCurveTo(.2, 0, .16, .08); hd.lineTo(0, .04);
+  const hg = new THREE.ExtrudeGeometry(hd, { depth: .03, bevelEnabled: false }); hg.translate(0, 0, -.015); add(hg, iron, .02, .55, 0, ax);
+  return y + 1.35;
+}
+
+// ---- 2:12 an immersion pool (a mikveh, as in the James synagogue court): a stone tank with steps going down into clear water ----
+function uc2ImmersionPool(g, x, y, z) {
+  // pale dressed stone, a broad coping rim, clear water filling the tank almost to the top, and a stair of five steps along the left
+  // wall going from the rim down under the water (rebuilt: the first version read as a crate)
+  const st = mat('uc2PoolStone2', '#e2d6c0', { roughness: .85 }), lip = mat('uc2PoolLip2', '#f1e8d6', { roughness: .8 }), stepM = mat('uc2PoolStep', '#d6c8ae', { roughness: .85 }),
+    water = new THREE.MeshStandardMaterial({ color: '#6fc3d0', roughness: .05, metalness: .15, transparent: true, opacity: .78, emissive: '#1a4a52', emissiveIntensity: .25 });
+  const W = 1.7, D = 1.2, H = .5, t = .14;
+  for (const [w, d, px, pz] of [[W, t, 0, -D / 2 + t / 2], [W, t, 0, D / 2 - t / 2], [t, D, -W / 2 + t / 2, 0], [t, D, W / 2 - t / 2, 0]]) box(w, H, d, st, x + px, y, z + pz, g);
+  for (const [w, d, px, pz] of [[W + .16, .22, 0, -D / 2], [W + .16, .22, 0, D / 2], [.22, D + .16, -W / 2, 0], [.22, D + .16, W / 2, 0]]) box(w, .07, d, lip, x + px, y + H, z + pz, g);
+  // joints between the blocks
+  for (let i = 1; i < 4; i++) box(.012, H - .02, .01, mat('uc2PoolJoint', '#b8a98e'), x - W / 2 + i * W / 4, y, z + D / 2 + .001, g);
+  // the stair: five steps from the rim down along the left wall, the top two dry, the rest under the water
+  for (let k = 0; k < 5; k++) box(.2, H - .02 - k * .1, D - 2 * t, stepM, x - W / 2 + t + .1 + k * .2, y, z, g);
+  box(W - 2 * t, .03, D - 2 * t, mat('uc2PoolFloor', '#9fd0d4'), x, y, z, g);
+  const wt = box(W - 2 * t - .01, .015, D - 2 * t - .01, water, x, y + H - .16, z, g); wt.userData.nocol = 1;
+  // a step up to the rim outside, centred on the front
+  box(.6, .22, .32, st, x - .3, y, z + D / 2 + .16, g);
+  return y + H + .1;
+}
+
+// the wooden stand of the laurel wreath (objects/up-d.js), on its own: a turned post on a round foot with a head block on top
+function uc2Stand(g, x, y, z) {
+  const wood = 'woodLt';
+  uc2Lathe(g, [[0, 0], [.27, 0], [.285, .03], [.25, .06], [.16, .09], [.075, .13], [.06, .22], [.08, .27], [.055, .33], [.04, .5], [.046, .8], [.04, 1.0], [.062, 1.06], [.05, 1.1], [.06, 1.16]], wood, x, y, z, 10);
+  const sh = add(new THREE.IcosahedronGeometry(.22, 1), wood, x, y + 1.2, z, g); sh.scale.set(1, .32, .62);
+  cyl(.075, .09, .12, 8, wood, x, y + 1.24, z, g);
+  return y + 1.33;
+}
+// ---- 2:13 a skull on the wreath's stand ----
+function uc2SkullOnStand(g, x, y, z) {
+  const top = uc2Stand(g, x, y, z), bone = mat('uc2Bone', '#e8dfc6', { roughness: .7, flatShading: false }), boneDk = mat('uc2BoneDk', '#bfb291', { flatShading: false }), hole = mat('uc2Hole', '#1a1410');
+  const sk = new THREE.Group(); sk.position.set(x, top + .13, z); g.add(sk);
+  // cranium, cheekbones, upper jaw and a separate lower jaw
+  uc2Ball(sk, .14, bone, 0, .04, -.01, 1, 1.02, 1.15, 20);
+  for (const s of [-1, 1]) uc2Ball(sk, .05, bone, s * .085, -.04, .08, 1, .8, 1, 12);
+  uc2Ball(sk, .085, bone, 0, -.07, .07, 1, .8, .9, 14);
+  const jaw = add(new THREE.TorusGeometry(.065, .022, 6, 14, Math.PI), boneDk, 0, -.13, .06, sk); jaw.rotation.set(Math.PI / 2 + .2, 0, Math.PI);
+  uc2Ball(sk, .03, boneDk, 0, -.15, .12, 1.4, .7, .8, 10);
+  // eye sockets, nose hole, teeth
+  for (const s of [-1, 1]) uc2Ball(sk, .042, hole, s * .05, 0, .125, 1, 1.1, .5, 12);
+  const ns = add(new THREE.ConeGeometry(.02, .05, 3), hole, 0, -.055, .148, sk); ns.rotation.x = Math.PI;
+  for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(.014, .022, .012), bone, -.035 + i * .014, -.105, .14 - Math.abs(i - 2.5) * .006, sk);
+  add(new THREE.BoxGeometry(.09, .004, .01), hole, 0, -.118, .14, sk);
+  return top + .3;
+}
+
+// ---- 2:14 a record of debt nailed to a wooden pole: a tall rough post with a written sheet fixed by a big iron nail ----
+function uc2DebtRecord(g, x, y, z) {
+  const wood = mat('uc2Post', '#7a5638', { map: TEX.wood }), iron = mat('uc2Nail', '#2e2c2a', { metalness: .6, roughness: .5 });
+  cyl(.3, .34, .1, 10, mat('uc2PostFoot', '#9a8a72'), x, y, z, g);
+  cyl(.07, .085, 2.05, 8, wood, x, y + .08, z, g);
+  const tex = upTex('uc2debt', 256, 340, (c, w, h, r) => { c.fillStyle = '#ead9b0'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(120,90,50,${r() * .08})`; c.fillRect(r() * w, r() * h, 2, 2); }
+    c.fillStyle = 'rgba(150,110,60,.35)'; c.fillRect(0, 0, w, 6); c.fillRect(0, h - 6, w, 6);
+    c.fillStyle = '#2a1c12'; c.font = 'bold 30px serif'; c.textAlign = 'center'; c.fillText('ΧΕΙΡΟΓΡΑΦΟΝ', w / 2, 52);
+    c.font = '17px serif'; c.textAlign = 'left';
+    for (let i = 0; i < 9; i++) { const yy = 84 + i * 25; c.fillStyle = '#3a2a1a'; let xx = 18; while (xx < w - 70) { const L = 10 + r() * 34; c.fillRect(xx, yy, L, 3); xx += L + 7; } c.font = 'bold 18px serif'; c.fillText(['Δ', 'Χ', 'ΔΔ', 'Η', 'Π', 'ΧΧ', 'Δ', 'Η', 'Π'][i] + '·', w - 58, yy + 5); }
+    c.strokeStyle = '#3a2a1a'; c.lineWidth = 2; c.beginPath(); c.moveTo(20, h - 40); c.lineTo(w - 20, h - 40); c.stroke(); c.font = 'italic 18px serif'; c.fillText('ὀφείλημα', w - 110, h - 18);
+    c.fillStyle = '#8a1a14'; c.beginPath(); c.arc(38, h - 22, 13, 0, 6.3); c.fill(); });
+  const sheet = new THREE.PlaneGeometry(.62, .82, 6, 6), q = sheet.attributes.position;
+  for (let i = 0; i < q.count; i++) { const yy = q.getY(i), xx = q.getX(i); q.setZ(i, .03 * Math.max(0, -yy - .15) * 4 * (1 + Math.abs(xx)) + .01 * Math.sin(xx * 9)); }
+  sheet.computeVertexNormals();
+  const sh = add(sheet, new THREE.MeshStandardMaterial({ map: tex, roughness: .9, side: THREE.DoubleSide }), x, y + 1.42, z + .09, g); sh.rotation.x = -.04;
+  // the nail through the top of the sheet, its head proud of the paper
+  const nl = add(new THREE.CylinderGeometry(.006, .006, .14, 6), iron, x, y + 1.815, z + .06, g); nl.rotation.x = Math.PI / 2;
+  const nh = add(new THREE.CylinderGeometry(.026, .022, .016, 10), iron, x, y + 1.815, z + .13, g); nh.rotation.x = Math.PI / 2;
+  return y + 1.9;
+}
+
 { const T = (id, label, tags, kind, fn) => defObject(id, fn, { label, origin: 'colossae ' + tags[0], tags: tags.slice(1), kind });
   T('broken-pottery', 'Broken pottery: sherds round the foot of a jar', ['1.2', 'pottery', 'gate', 'market'], 'object', uc2BrokenPottery);
   T('man-praying', 'Man kneeling in prayer', ['1.3', 'man', 'prayer', 'gate'], 'person', uc2PrayingMan);
@@ -209,4 +337,8 @@ function uc2GlowingStatueBasin(g, x, y, z) {
   T('giant-potato', 'Giant potato', ['1.24', 'food', 'market', 'vegetable'], 'object', uc2GiantPotato);
   T('stepping-stones', 'Stepping stones curving round a statue, sandals on the first', ['2.6', 'path', 'walking', 'temple'], 'object', uc2SteppingStones);
   T('tall-cypress', 'Tall cypress rooted in a ring of stones', ['2.7', 'tree', 'temple'], 'plant', uc2TallCypress);
+  T('sword-in-block', 'Short sword stuck in a chopping block, with an axe', ['2.11', 'weapon', 'sword', 'axe', 'temple'], 'object', uc2SwordInBlock);
+  T('immersion-pool', 'Immersion pool (mikveh) with steps down into the water', ['2.12', 'water', 'baptism', 'temple', 'synagogue'], 'structure', uc2ImmersionPool);
+  T('skull-on-stand', 'Skull on a turned wooden stand', ['2.13', 'death', 'temple'], 'object', uc2SkullOnStand);
+  T('debt-record-on-pole', 'Record of debt nailed to a wooden pole', ['2.14', 'writing', 'debt', 'temple'], 'object', uc2DebtRecord);
   T('glowing-statue-basin', 'Water basin with a small glowing statue', ['2.9', 'statue', 'water', 'temple', 'glow'], 'object', uc2GlowingStatueBasin); }

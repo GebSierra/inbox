@@ -185,7 +185,7 @@
           "layout": { "spread": [1.3, 1.05], "big": 1.3 },
           "back": 6.4,
           "pitch": 0,
-          "bannerLift": 3.4,
+          "bannerLift": -0.4,
           "objects": [
             { "id": "stepping-stones", "what": "stepping stones round the statue" },
             { "id": "tall-cypress", "what": "tall cypress tree" },
@@ -204,12 +204,12 @@
           "layout": { "spread": [1.3, 1.05], "big": 1.3 },
           "back": 6.4,
           "pitch": 0,
-          "bannerLift": 3.4,
+          "bannerLift": -0.4,
           "objects": [
-            { "id": "fruit-basket", "args": ["#b07a3a", 8], "what": "basket of bread" },
-            { "id": "laurel-garland", "what": "garland with ribbons" },
-            { "id": "laurel-wreath", "what": "laurel wreath" },
-            { "id": "wine-jugs", "what": "wine jugs" },
+            { "id": "sword-in-block", "what": "sword stuck in a block, with an axe" },
+            { "id": "immersion-pool", "what": "immersion pool" },
+            { "id": "skull-on-stand", "what": "skull on a stand" },
+            { "id": "debt-record-on-pole", "what": "record of debt nailed to a pole" },
             { "centre": { "ground": { "from": "temple", "dx": 10, "dz": 5 }, "plus": 4.75 }, "what": "statue of a triumphant warrior, sword raised" }
           ]
         },

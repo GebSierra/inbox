@@ -37,3 +37,23 @@ function gstallFrame(sx, sz, face, tint) {
     else if (n.includes('Wood')) { const k = 'gw' + n; if (!KMAT[k]) { KMAT[k] = o.material.clone(); const t = TEX.wood.clone(); t.repeat.set(3, 3); t.needsUpdate = true; KMAT[k].map = t; KMAT[k].aoMap = null; KMAT[k].color = new THREE.Color(n.includes('Dark') ? '#8a5c3a' : '#b88a5c'); KMAT[k].needsUpdate = true; } o.material = KMAT[k]; }
     else if (n.includes('Cloth') && tint !== '#ffffff') { o.material = o.material.clone(); o.material.map = null; o.material.color = new THREE.Color(tint); o.material.roughness = .95; o.material.needsUpdate = true; } });
   g.add(c); if (tint !== '#ffffff' && typeof ubStallCloth === 'function') ubStallCloth(g, c, tint); const pl = new THREE.PointLight('#ffd9a8', 3, 5, 1.6); pl.position.set(0, 1.6, 2.2); g.add(pl); box(3.4, 1.2, 2.9, 'dark', 0, 0, -.1, g).visible = false; return g; }
+// Take the four counter crates out of one stall (owner 2026-12-08, the Potter: "remove the pottery on that higher level from the crates so that
+// the pottery is just kind of sitting directly on that table"). The crates are part of the stall model's wood meshes, so this stall gets its own
+// copy of those meshes with every triangle inside a counter crate's box removed. Returns the counter crates moved down onto the bare shelf,
+// for fillCrate(). The model's other stalls are untouched.
+function gstallClearHigh(g) {
+  const c = g.children[0], k = 1.35; c.updateMatrixWorld(true); const inv = c.matrixWorld.clone().invert(), M = new THREE.Matrix4(), v = new THREE.Vector3(), tri = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const boxes = CRATES.high.map(h => ({ x0: h.x - h.w / 2 - .07, x1: h.x + h.w / 2 + .07, z0: h.z - h.d / 2 - .07, z1: h.z + h.d / 2 + .07, y0: h.y - .05, y1: h.y + .4 }));
+  const inside = p => boxes.some(b => p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1 && p.y > b.y0 && p.y < b.y1);
+  c.traverse(o => { if (!o.isMesh || !/Wood/.test(o.material.name || '')) return;
+    M.multiplyMatrices(inv, o.matrixWorld);   // the model's own space, where CRATES were measured
+    const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(), pos = geo.attributes.position, keep = [];
+    for (let i = 0; i < pos.count; i += 3) { for (let j = 0; j < 3; j++) tri[j].fromBufferAttribute(pos, i + j).applyMatrix4(M);
+      v.copy(tri[0]).add(tri[1]).add(tri[2]).divideScalar(3); if (!inside(v)) keep.push(i); }
+    const out = new THREE.BufferGeometry();
+    for (const name of Object.keys(geo.attributes)) { const a = geo.attributes[name], n = a.itemSize, arr = new a.array.constructor(keep.length * 3 * n);
+      keep.forEach((i, t) => { for (let j = 0; j < 3 * n; j++) arr[t * 3 * n + j] = a.array[i * n + j]; }); out.setAttribute(name, new THREE.BufferAttribute(arr, n, a.normalized)); }
+    o.geometry = out; });
+  g.updateMatrixWorld(true);
+  return CRATES.high.map(h => { const top = surfaceY(g, h.x * k, h.z * k, h.y * k); return { ...h, y: (top - .1) / k }; });
+}
