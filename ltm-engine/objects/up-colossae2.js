@@ -253,10 +253,11 @@ function uc2SwordInBlock(g, x, y, z) {
   for (let i = 0; i < 4; i++) cyl(.026, .026, .035, 8, grip, 0, .66 + i * .038, 0, sw);
   add(new THREE.SphereGeometry(.045, 12, 8), brass, 0, .83, 0, sw);
   // a small axe leaning against the block
-  const ax = new THREE.Group(); ax.position.set(x + .42, y, z + .12); ax.rotation.set(0, -.5, .35); g.add(ax);
-  cyl(.022, .025, .62, 7, mat('uc2Haft', '#a07a4c'), 0, 0, 0, ax);
+  // the axe leans against the block from outside it: the foot of the haft on the ground, the head up against the block's rim
+  const ax = new THREE.Group(); ax.position.set(x + .62, y, z + .18); ax.rotation.set(0, -.35, .42); g.add(ax);
+  cyl(.026, .03, .62, 8, mat('uc2Haft2', '#c8a070', { flatShading: false }), 0, 0, 0, ax);
   const hd = new THREE.Shape(); hd.moveTo(0, -.04); hd.lineTo(.16, -.08); hd.quadraticCurveTo(.2, 0, .16, .08); hd.lineTo(0, .04);
-  const hg = new THREE.ExtrudeGeometry(hd, { depth: .03, bevelEnabled: false }); hg.translate(0, 0, -.015); add(hg, iron, .02, .55, 0, ax);
+  const hg = new THREE.ExtrudeGeometry(hd, { depth: .035, bevelEnabled: true, bevelThickness: .006, bevelSize: .006, bevelSegments: 1 }); hg.translate(0, 0, -.0175); add(hg, mat('uc2AxeIron2', '#8e949a', { metalness: .7, roughness: .3 }), .02, .52, 0, ax);
   return y + 1.35;
 }
 
@@ -278,6 +279,29 @@ function uc2ImmersionPool(g, x, y, z) {
   // a step up to the rim outside, centred on the front
   box(.6, .22, .32, st, x - .3, y, z + D / 2 + .16, g);
   return y + H + .1;
+}
+
+// ---- 2:12 the immersion pool sunk into the ground: only a low stone kerb shows; inside, steps go down from the side nearest the
+// viewer into clear water that deepens toward the far end. The courtyard paving is solid, so the depth is painted on the water
+// surface (steps fading into blue) rather than dug out. lift: the courtyard paving stands this far above the room's floor ----
+function uc2SunkenPool(g, x, y, z, lift = .1) {
+  const W = 1.2, D = 1.25, yy = y + lift;
+  const tex = upTex('uc2poolDepth', 256, 320, (c, w, h, r) => {
+    const gr = c.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, '#9fd8d8'); gr.addColorStop(.45, '#4aa6b6'); gr.addColorStop(1, '#1a5a78'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    // five steps, the top one at the near (bottom) edge, each one narrower, bluer and darker as it goes down
+    for (let k = 0; k < 5; k++) { const y0 = h - k * h * .1, th = h * .1, a = 1 - k * .18;
+      c.fillStyle = `rgba(${226 - k * 30},${214 - k * 12},${192 - k * 2},${a})`; c.fillRect(w * .06, y0 - th, w * .88, th - 4);
+      c.fillStyle = `rgba(20,60,80,${.35 + k * .08})`; c.fillRect(w * .06, y0 - 6, w * .88, 5); }
+    // ripples and highlights on the surface
+    for (let i = 0; i < 40; i++) { c.strokeStyle = `rgba(255,255,255,${.15 + r() * .25})`; c.lineWidth = 1.5; c.beginPath(); const cx = r() * w, cy = r() * h * .7; c.ellipse(cx, cy, 8 + r() * 18, 2 + r() * 3, 0, 0, Math.PI * (1 + r())); c.stroke(); } });
+  const water = new THREE.MeshStandardMaterial({ map: tex, roughness: .08, metalness: .1, emissive: '#0a3040', emissiveIntensity: .2 });
+  const surf = add(new THREE.PlaneGeometry(W, D), water, x, yy + .03, z, g); surf.rotation.x = -Math.PI / 2;
+  // the stone kerb round it, only a hand's breadth high
+  const kerb = mat('uc2PoolLip2', '#f1e8d6', { roughness: .8 }), t = .18;
+  box(W + 2 * t, .07, t, kerb, x, yy, z - D / 2 - t / 2, g); box(W + 2 * t, .07, t, kerb, x, yy, z + D / 2 + t / 2, g);
+  box(t, .07, D, kerb, x - W / 2 - t / 2, yy, z, g); box(t, .07, D, kerb, x + W / 2 + t / 2, yy, z, g);
+  for (const k of [-1, 1]) add(new THREE.CylinderGeometry(.05, .05, .5, 8), mat('uc2Rail', '#c99a3a', { metalness: .5, roughness: .4 }), x + k * (W / 2 - .05), yy + .25, z + D / 2 + .02, g);
+  return yy + .1;
 }
 
 // the wooden stand of the laurel wreath (objects/up-d.js), on its own: a turned post on a round foot with a head block on top
@@ -347,7 +371,7 @@ function uc2HoneyAndBread(g, x, y0, z, lift = .12) {
   const face = add(new THREE.CircleGeometry(.15, 16), crumb, hx + .002, y + .13, hz, g); face.rotation.set(0, -.4 + Math.PI / 2, 0); face.scale.set(1, .65, 1);
   for (let i = 0; i < 6; i++) add(new THREE.DodecahedronGeometry(.012 + rnd() * .01, 0), crumb, hx + (rnd() - .5) * .25, y + .06, hz + .08 + rnd() * .1, g);
   // the library's hanging scales (the money-changer's balance), standing behind the food (owner: "put the scales there")
-  OBJECTS.get('hanging-scales').fn(g, x + .2, y, z - .55);
+  OBJECTS.get('hanging-scales').fn(g, x + .2, y + .2, z - .55);   // raised to stand on top of the 2:17 shadow
   return Math.max(jarTop, y + .3);
 }
 
@@ -578,7 +602,8 @@ function uc2Servant(g, x, y, z, ry = null) {
 function uc2BoatWithServant(g, x, y, z) {
   const sub = new THREE.Group(); g.add(sub); const top = OBJECTS.get('fishing-boat').fn(sub, x, y, z);
   // stand him in the middle of the boat, wherever the boat builder put it, on its floor boards
-  g.updateWorldMatrix(true, true); const b = new THREE.Box3().setFromObject(sub), c = g.worldToLocal(b.getCenter(uc2V(0, 0, 0))), lo = g.worldToLocal(b.min.clone());
+  g.updateWorldMatrix(true, true); let hull = null, hv = 0; sub.traverse(o => { if (!o.isMesh) return; const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(uc2V(0, 0, 0)), v = sz.x * sz.z; if (v > hv) { hv = v; hull = bb; } });
+  const b = hull || new THREE.Box3().setFromObject(sub), c = g.worldToLocal(b.getCenter(uc2V(0, 0, 0)));
   uc2Servant(g, c.x, c.y - .05, c.z, 0);
   return top + 1.3;
 }
@@ -656,4 +681,5 @@ function uc2Man(g, x, y, z) { const p = new THREE.Group(); p.position.set(x, y, 
   T('door-in-frame', 'Wooden door standing ajar in a stone frame', ['4.3', 'door', 'structure'], 'structure', uc2Door);
   T('laundry-with-ticks', 'Drying laundry covered in ticks', ['4.7', 'river', 'textile', 'insects'], 'object', uc2LaundryTicks);
   T('working-man', 'Working man in a straw hat', ['4.9', 'man', 'river'], 'person', uc2Man);
+  T('sunken-immersion-pool', 'Immersion pool sunk into the ground, steps going down into the water', ['2.12', 'water', 'baptism', 'temple'], 'structure', uc2SunkenPool);
   T('glowing-statue-basin', 'Water basin with a small glowing statue', ['2.9', 'statue', 'water', 'temple', 'glow'], 'object', uc2GlowingStatueBasin); }

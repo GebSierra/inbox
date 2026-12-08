@@ -207,7 +207,7 @@
           "bannerLift": -0.4,
           "objects": [
             { "id": "sword-in-block", "what": "sword stuck in a block, with an axe" },
-            { "id": "immersion-pool", "what": "immersion pool" },
+            { "id": "sunken-immersion-pool", "what": "immersion pool sunk into the ground" },
             { "id": "skull-on-stand", "what": "skull on a stand" },
             { "id": "debt-record-on-pole", "what": "record of debt nailed to a pole" },
             { "centre": { "ground": { "from": "temple", "dx": 10, "dz": 5 }, "plus": 4.75 }, "what": "statue of a triumphant warrior, sword raised" }
