@@ -152,7 +152,8 @@ const PROFILE = [
 ];
 const SX = 1.22, SZ = 0.82; // elliptical body cross-section
 
-export function makeStatue(THREE, { pose = 'philosopher', height = 2.3 } = {}) {
+export function makeStatue(THREE, { pose = 'philosopher', height = 2.3, crown = false } = {}) {
+  // pose: 'philosopher' (scroll), 'festival' (raised cup), 'warrior' (sword raised high, round shield; 2026-12-08). crown: a gold crown on the head
   const { map, bmap } = makeTextures(THREE);
   const group = new THREE.Group();
   group.name = 'statue_' + pose;
@@ -337,12 +338,37 @@ export function makeStatue(THREE, { pose = 'philosopher', height = 2.3 } = {}) {
   sphere([-0.31, SH, 0.0], 0.082, [1, 1, 1]);
 
   // hanging arm (-x side)
+  if (pose === 'warrior') {
+    // shield arm: elbow bent, forearm forward, a round shield with a raised rim and a boss on the outside of the forearm
+    limb([-0.32, SH, 0.0], [-0.4, 1.5, 0.08], 0.072, 0.072);
+    sphere([-0.4, 1.5, 0.08], 0.07, [1, 1, 1]);
+    limb([-0.4, 1.5, 0.08], [-0.33, 1.42, 0.38], 0.066, 0.066);
+    sphere([-0.32, 1.42, 0.41], 0.052, [1, 1, 1], marbleMat);
+    const sh = new THREE.Group(); sh.position.set(-0.46, 1.38, 0.36); sh.rotation.set(0, -0.55, 0); fig.add(sh);
+    const disc = addMesh(new THREE.CylinderGeometry(0.34, 0.34, 0.035, 40), marbleMat, sh); disc.rotation.x = Math.PI / 2;
+    const rim = addMesh(new THREE.TorusGeometry(0.335, 0.025, 8, 40), marbleMat, sh); rim.position.z = 0.02;
+    const ring2 = addMesh(new THREE.TorusGeometry(0.2, 0.012, 6, 32), marbleMat, sh); ring2.position.z = 0.025;
+    const boss = addMesh(new THREE.SphereGeometry(0.075, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), marbleMat, sh); boss.rotation.x = Math.PI / 2; boss.position.z = 0.02;
+  } else {
   limb([-0.32, SH, 0.0], [-0.34, 1.46, 0.03], 0.068, 0.068);
   sphere([-0.34, 1.46, 0.03], 0.067, [1, 1, 1]);
   limb([-0.34, 1.46, 0.03], [-0.335, 1.15, 0.09], 0.064, 0.064);
   sphere([-0.335, 1.10, 0.10], 0.052, [0.9, 1.35, 0.8], marbleMat);
+  }
 
-  if (pose === 'festival') {
+  if (pose === 'warrior') {
+    // sword arm (+x side) raised straight up in victory, the blade pointing to the sky
+    limb([0.32, SH, 0.0], [0.44, 2.13, 0.04], 0.072, 0.072);
+    sphere([0.44, 2.13, 0.04], 0.067, [1, 1, 1]);
+    limb([0.44, 2.13, 0.04], [0.5, 2.46, 0.07], 0.064, 0.064);
+    sphere([0.505, 2.5, 0.07], 0.058, [1, 1.2, 1], marbleMat);
+    const sw = new THREE.Group(); sw.position.set(0.505, 2.5, 0.07); sw.rotation.z = -0.1; fig.add(sw);
+    addMesh(new THREE.CylinderGeometry(0.022, 0.022, 0.16, 12), marbleMat, sw);
+    const pom = addMesh(new THREE.SphereGeometry(0.035, 12, 10), marbleMat, sw); pom.position.y = -0.1;
+    const guard = addMesh(new THREE.BoxGeometry(0.24, 0.035, 0.05), marbleMat, sw); guard.position.y = 0.095;
+    const blade = new THREE.CylinderGeometry(0.006, 0.055, 0.78, 4, 1); blade.scale(1, 1, 0.3);
+    const bl = addMesh(blade, marbleMat, sw); bl.position.y = 0.5; bl.rotation.y = Math.PI / 4;
+  } else if (pose === 'festival') {
     // raised arm (+x side) holding a cup
     limb([0.32, SH, 0.0], [0.5, 1.64, 0.1], 0.068, 0.068);
     sphere([0.5, 1.64, 0.1], 0.067, [1, 1, 1]);
@@ -381,7 +407,7 @@ export function makeStatue(THREE, { pose = 'philosopher', height = 2.3 } = {}) {
   const headC = new THREE.Vector3(0, 2.3 - 0.138, 0.012);
   const head = new THREE.Group();
   head.position.copy(headC);
-  head.rotation.set(pose === 'festival' ? -0.08 : 0.06, pose === 'festival' ? 0.18 : -0.12, 0);
+  head.rotation.set(pose === 'warrior' ? -0.18 : pose === 'festival' ? -0.08 : 0.06, pose === 'warrior' ? 0.25 : pose === 'festival' ? 0.18 : -0.12, 0);
   fig.add(head);
   {
     const skull = new THREE.SphereGeometry(0.108, 32, 24);
@@ -410,7 +436,16 @@ export function makeStatue(THREE, { pose = 'philosopher', height = 2.3 } = {}) {
     }
     hair.computeVertexNormals();
     const hm = addMesh(hair, marbleMat, head); hm.position.set(0, 0.012, -0.012);
-    if (pose === 'festival') {
+    if (pose === 'warrior') {
+      // crested helmet over the hair: a dome with a brim and cheek guards, a tall horsehair crest front to back
+      const helm = new THREE.SphereGeometry(0.13, 32, 18, 0, Math.PI * 2, 0, 1.75); helm.scale(1, 1.15, 1.12);
+      const hlm = addMesh(helm, marbleMat, head); hlm.position.set(0, 0.03, -0.01);
+      const brim = addMesh(new THREE.TorusGeometry(0.125, 0.014, 8, 40), marbleMat, head); brim.rotation.x = Math.PI / 2 - 0.15; brim.position.set(0, 0.04, 0); brim.scale.set(1, 1.15, 1);
+      for (const sx of [-1, 1]) { const ck = addMesh(new THREE.BoxGeometry(0.02, 0.12, 0.09), marbleMat, head); ck.position.set(sx * 0.115, -0.04, 0.03); ck.rotation.z = sx * 0.12; }
+      const crest = new THREE.Shape(); crest.moveTo(-0.17, 0); crest.quadraticCurveTo(-0.16, 0.2, 0.02, 0.21); crest.quadraticCurveTo(0.17, 0.2, 0.2, 0.02); crest.lineTo(0.12, 0.0); crest.quadraticCurveTo(0.08, 0.12, 0.0, 0.12); crest.quadraticCurveTo(-0.1, 0.12, -0.11, 0); crest.lineTo(-0.17, 0);
+      const cg = new THREE.ExtrudeGeometry(crest, { depth: 0.05, bevelEnabled: false, curveSegments: 10 }); cg.translate(0, 0, -0.025);
+      const cm = addMesh(cg, marbleMat, head); cm.rotation.y = -Math.PI / 2; cm.position.set(0, 0.14, -0.01);
+    } else if (pose === 'festival') {
       const bun = new THREE.SphereGeometry(0.05, 16, 12);
       const bnm = addMesh(bun, marbleMat, head); bnm.position.set(0, -0.01, -0.12);
       // laurel-like fillet
@@ -428,6 +463,20 @@ export function makeStatue(THREE, { pose = 'philosopher', height = 2.3 } = {}) {
       beard.computeVertexNormals();
       const bd = addMesh(beard, marbleMat, head); bd.position.set(0, -0.105, 0.045);
     }
+  }
+
+  if (crown) {
+    // a gold crown on the head: a band with a raised rim and eight points, each tipped with a small ball
+    const gold = new THREE.MeshStandardMaterial({ color: 0xd9a93a, metalness: 0.75, roughness: 0.3, emissive: 0x3a2400 });
+    const cr = new THREE.Group(); cr.position.set(0, 0.1, -0.005); cr.rotation.x = -0.08; head.add(cr);
+    const band = new THREE.CylinderGeometry(0.128, 0.122, 0.06, 40, 1, true);
+    const bm = new THREE.Mesh(band, gold); bm.material.side = THREE.DoubleSide; cr.add(bm);
+    for (const y of [-0.03, 0.03]) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.126, 0.008, 6, 40), gold); t.rotation.x = Math.PI / 2; t.position.y = y; cr.add(t); }
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2;
+      const pt = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.1, 4), gold); pt.position.set(Math.sin(a) * 0.126, 0.08, Math.cos(a) * 0.126); cr.add(pt);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), gold); ball.position.set(Math.sin(a) * 0.126, 0.135, Math.cos(a) * 0.126); cr.add(ball);
+      const gem = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), new THREE.MeshStandardMaterial({ color: i % 2 ? 0x2a5aa8 : 0xa8222a, roughness: 0.2, metalness: 0.2 })); gem.position.set(Math.sin(a) * 0.131, 0, Math.cos(a) * 0.131); cr.add(gem); }
+    cr.traverse(o => { if (o.isMesh) o.castShadow = true; });
   }
 
   group.add(fig);

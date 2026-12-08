@@ -16,13 +16,14 @@ defBuilder('colossae.gate', r => { // ROOM 1 — the city gate (seen from outsid
   gateGuardModel(g, -2.3, 0, 2.4);
   // 2 far-left: a big pot in the corner
   { const jg = new THREE.Group(); jg.position.set(-2.4, 0, -2.4); g.add(jg); amph(jg, 0, 0, 1.05); }
-  // 3 far-right: a burning torch on a post
-  gateTorch(g, 2.4, 0, -2.4);   // the library's 'gate-torch' (objects/up-a.js)
+  uc2BrokenPottery(g, -2.4, 0, -2.4, 1.4);   // owner 2026-12-08: broken pieces at its foot ("peace" / pieces, 1:2)
+  // 3 far-right: a man kneeling in prayer, facing out of the gate towards the visitor (owner 2026-12-08, 1:3; was the library's 'gate-torch')
+  uc2PrayingMan(g, 2.4, 0, -2.4, Math.PI, 1.15);
   // 4 near-right: a rack of spears
   spearRack(g, 2.2, 0, 2.4);
   // 5 centre: a Roman seal set into the paving
   romanSeal(g, 0, 0, 0);
-  station(1, r.room, r.name, 0, GZ, [0, 0, GZ - 10], [at(-2.3, 2.4, 1.6, W(0)), at(-2.4, -2.4, 1.4, W(1)), at(2.4, -2.4, 2.75, W(2)), at(2.2, 2.4, 2.45, W(3)), at(0, 0, .15, W(4))]);
+  station(1, r.room, r.name, 0, GZ, [0, 0, GZ - 10], [at(-2.3, 2.4, 1.6, W(0)), at(-2.4, -2.4, 1.4, W(1)), at(2.4, -2.4, 1.6, W(2)), at(2.2, 2.4, 2.45, W(3)), at(0, 0, .15, W(4))]);
 });
 // game-ready stall frame for the other trades: own awning colour, own goods in the crates (GST: colossae-shared.js, the library draws the same)
 defBuilder('colossae.marketStall', r => {   // ROOMS 2-5 — a stall in the market street: args { stall: name in MARKET, slot: index in M1 }
@@ -37,9 +38,13 @@ defBuilder('colossae.marketStall', r => {   // ROOMS 2-5 — a stall in the mark
     station(1, r.room, r.name, sx, sz, [sx + Math.sign(sx) * 6, 2, sz], L); return; }
   if (m.name === 'Pomegranates' && MODELS.gstall) {   // the game-ready fruit stall (BlackMike, CC BY 4.0)
     const [sx, sz, face] = M1[slot], k = 1.35, g = gstallFrame(sx, sz, face, '#ffffff'); g.children[0].traverse(o => { if (o.isMesh && (o.material.name || '').includes('FruitVeg')) o.visible = true; });
-    P.basket(g, -2.35, 0, 1.6, '#c43a2e'); P.basket(g, 2.35, 0, 1.6, '#e0b44a');
+    P.basket(g, -2.35, 0, 1.6, '#c43a2e');
+    // owner 2026-12-08: a giant potato where the yellow basket stood (1:24). The basket is still built, into a group that is never shown, so the
+    // town's random numbers are drawn exactly as before and nothing else moves
+    P.basket(new THREE.Group(), 2.35, 0, 1.6, '#e0b44a'); const potTop = uc2GiantPotato(g, 2.35, 0, 1.45, .85);
     g.updateMatrixWorld(true);
     const L = (CRATES ? [CRATES.low[0], CRATES.high[0], CRATES.high[3], CRATES.low[2], CRATES.low[1]] : []).map((c, j) => { const w = g.localToWorld(new THREE.Vector3(c.x * k, c.y * k + .25, c.z * k)); return { x: w.x, y: w.y, z: w.z, what: W(j) }; });
+    if (r.args.potato) { const w = g.localToWorld(new THREE.Vector3(2.35, potTop, 1.45)); L[3] = { x: w.x, y: w.y, z: w.z, what: W(3) }; }   // spot 4 is the giant potato
     station(1, r.room, r.name, sx, sz, [sx + Math.sign(sx) * 6, 2, sz], L); return; }
   const [sx, sz, face] = M1[slot];
   const g = new THREE.Group(); g.position.set(sx, heightAt(sx, sz), sz); g.rotation.y = face; scene.add(g);

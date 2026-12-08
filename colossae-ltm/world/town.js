@@ -3,7 +3,9 @@ const RAISED = [[BZ, 2.4, BX, 17.6, 1.7]];   // [centre z, half depth, centre x,
 const WALKWAYS = [[-2.6, GZ - 4, 2.6, GZ + 4], [-3.6, TZ + 13.5, 3.6, TZ + 16.5], [HX - 1.3, HZ + 9, HX + 1.3, HZ + 11.5], [HX + 10.5, HZ + .9, HX + 11.8, HZ + 3.1], [BX - 17.6, BZ - 1.7, BX + 17.6, BZ + 1.7], [45, -3.6, 47, 7.6]];   // kept clear of collision: gate, doorways, bridge deck
 { // merchants behind their stalls
   const MER = [['#7a3b6a', 0, 1], ['#3f6f9a', 1, 2], ['#e8dcc4', 2, 3], ['#9a5a3a', 0, 0], ['#c43a2e', 1, 1], ['#5a4a6a', 2, 2]];
-  M1.forEach(([sx, sz, face], i) => { if (i === 2 || i === 3) return; const [c, sk, hr] = MER[i]; const ox = -2.75, oz = .9, lx = sx + ox * Math.cos(face) + oz * Math.sin(face), lz = sz - ox * Math.sin(face) + oz * Math.cos(face); person(lx, lz, face - .5, c, { skin: sk, hair: hr, armsUp: i % 3 === 0 }); });
+  M1.forEach(([sx, sz, face], i) => { if (i === 2 || i === 3) return; const [c, sk, hr] = MER[i]; const ox = -2.75, oz = .9, lx = sx + ox * Math.cos(face) + oz * Math.sin(face), lz = sz - ox * Math.sin(face) + oz * Math.cos(face); if (i === 1) { uc2Alien(scene, lx, groundY(lx, lz), lz, face - .5); return; }   // owner 2026-12-08: an evil alien at the Fruit Stall (1:21)
+    if (i === 4) { const rx = sx + 3.7 * Math.cos(face) + .6 * Math.sin(face), rz = sz - 3.7 * Math.sin(face) + .6 * Math.cos(face); uc2StrongMan(scene, rx, groundY(rx, rz), rz, face + .5, 1.3); return; }   // a very strong man at the Scribe's Table, near-right (1:14)
+    person(lx, lz, face - .5, c, { skin: sk, hair: hr, armsUp: i % 3 === 0 }); });
   // people in the street and around town
   const P0 = [ /* the water carrier at the well is built in world/market.js */ [-3.3, 47, .3, '#8a5a3a', { cloak: '#5a3a2a', hair: 3 }], [3.3, 33, -2.4, '#3f6f9a', { carry: 'basket', skin: 2 }],
     [-3, 6, 1, '#efe6d4', { cloak: '#9a2a2a', hair: 3 }], [3.5, 12, -2, '#e8dcc4', { armsUp: true }], [-6, 11, .4, '#c79a3a', { veil: '#3f6f9a', skin: 2 }],

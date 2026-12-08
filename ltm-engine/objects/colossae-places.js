@@ -53,6 +53,8 @@
   const statueOn = pose => (g, x, y, z) => { const t = pedestal(g, x, y, z); const st = makeStatue(THREE, { pose, height: 2.3 }); st.position.set(x, t, z); st.rotation.y = pose === 'festival' ? -.5 : .5; g.add(st); return t + 2.3 + .35; };
   T(statueOn('philosopher'), 'philosopher-statue', 'Marble philosopher on a pedestal', 'colossae 2.2', 'object', ['statue', 'marble', 'temple']);
   T(statueOn('festival'), 'festival-statue', 'Marble festival figure on a pedestal', 'colossae 2.4', 'object', ['statue', 'marble', 'temple']);
+  T((g, x, y, z) => { const t = pedestal(g, x, y, z); const st = makeStatue(THREE, { pose: 'warrior', height: 2.3 }); st.position.set(x, t, z); st.rotation.y = -.5; g.add(st); return t + 2.3 + .35; }, 'triumphant-warrior-statue', 'Marble warrior, sword raised, with a round shield', 'colossae 2.15', 'object', ['statue', 'marble', 'temple', 'victory']);
+  T((g, x, y, z) => { const t = pedestal(g, x, y, z); const st = makeStatue(THREE, { pose: 'philosopher', height: 2.3, crown: true }); st.position.set(x, t, z); st.rotation.y = .5; g.add(st); return t + 2.3 + .35; }, 'crowned-philosopher-statue', 'Marble philosopher wearing a gold crown', 'colossae 2.10', 'object', ['statue', 'marble', 'temple', 'crown']);
   T(altarWithFire, 'altar-with-fire', 'Stone altar with a burning fire and offerings', 'colossae 2.3', 'structure', ['temple', 'fire', 'altar']);
   T((g, x, y, z) => { box(.7, .45, 3, 'marble', x, y, z, g); box(.8, .12, 3.2, 'marble', x, y + .45, z, g); return y + .57; }, 'marble-bench', 'Marble bench', 'colossae 2.1', 'object', ['temple', 'marble', 'furniture']);
   T(via(() => booth(0, 0, [0, 10], '#efe4cc')), 'tasselled-booth', 'Booth with a tasselled cloth roof', 'colossae 2.1', 'structure', ['temple', 'cloth', 'booth']);

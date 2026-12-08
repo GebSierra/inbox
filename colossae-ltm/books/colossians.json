@@ -47,7 +47,7 @@
           "at": [0, 78],
           "back": 11,
           "pitch": 0.1,
-          "objects": [{ "id": "gate-guard", "what": "gate guard" }, { "id": "amphora", "what": "big pot" }, { "id": "gate-torch", "what": "burning torch" }, { "id": "spear-rack", "what": "rack of spears" }, { "id": "roman-seal", "what": "Roman seal" }]
+          "objects": [{ "id": "gate-guard", "what": "gate guard" }, { "id": "amphora", "what": "big pot with broken pieces at its foot" }, { "id": "man-praying", "what": "man kneeling in prayer" }, { "id": "spear-rack", "what": "rack of spears" }, { "id": "roman-seal", "what": "Roman seal" }]
         },
         {
           "room": 2,
@@ -75,7 +75,7 @@
             { "what": "crate of scrolls" },
             { "what": "wax tablets" },
             { "what": "ink pots and quills" },
-            { "what": "sealed letters" },
+            { "what": "sealed letters, and the strong man" },
             { "what": "scrolls for sale" }
           ]
         },
@@ -100,12 +100,12 @@
           "verses": "1:21–25",
           "kind": "custom",
           "builder": "colossae.marketStall",
-          "args": { "stall": "Pomegranates", "slot": 1 },
+          "args": { "stall": "Pomegranates", "slot": 1, "potato": true },
           "objects": [
-            { "what": "crate of limes" },
+            { "what": "crate of limes, and the evil alien" },
             { "what": "crate of oranges" },
             { "what": "crate of potatoes" },
-            { "what": "crate of lemons" },
+            { "what": "giant potato" },
             { "what": "crate of pink fruit" }
           ]
         },
@@ -170,7 +170,7 @@
           "objects": [
             { "id": "dove-cages", "what": "dove cages with doves on top" },
             { "id": "dove-perch", "what": "doves on a perch" },
-            { "id": "hanging-scales", "what": "money-changer’s scales" },
+            { "id": "big-chest", "what": "treasure chest" },
             { "id": "coin-table", "what": "table of coins" },
             { "id": "grain-sack", "what": "sack of seed" }
           ]
@@ -187,11 +187,11 @@
           "pitch": 0,
           "bannerLift": 3.4,
           "objects": [
-            { "id": "scroll-rack", "what": "rack of scrolls" },
-            { "id": "brazier", "what": "burning brazier" },
+            { "id": "stepping-stones", "what": "stepping stones round the statue" },
+            { "id": "tall-cypress", "what": "tall cypress tree" },
             { "id": "stool-with-tablets", "what": "wax tablets on a stool" },
-            { "id": "water-basin", "what": "water basin" },
-            { "centre": { "ground": { "from": "temple", "dx": 10, "dz": 5 }, "plus": 4.75 }, "what": "statue of the philosopher" }
+            { "id": "glowing-statue-basin", "what": "water basin with a little glowing statue" },
+            { "centre": { "ground": { "from": "temple", "dx": 10, "dz": 5 }, "plus": 4.75 }, "what": "statue of the philosopher wearing a crown" }
           ]
         },
         {
@@ -210,7 +210,7 @@
             { "id": "laurel-garland", "what": "garland with ribbons" },
             { "id": "laurel-wreath", "what": "laurel wreath" },
             { "id": "wine-jugs", "what": "wine jugs" },
-            { "centre": { "ground": { "from": "temple", "dx": 10, "dz": 5 }, "plus": 4.75 }, "what": "festival statue" }
+            { "centre": { "ground": { "from": "temple", "dx": 10, "dz": 5 }, "plus": 4.75 }, "what": "statue of a triumphant warrior, sword raised" }
           ]
         },
         {
