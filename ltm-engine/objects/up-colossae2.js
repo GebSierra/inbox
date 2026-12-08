@@ -331,12 +331,9 @@ function uc2Skull(g, x, y, z, s = 1, ry = 0) {
 // ---- 2:13 a skull on the wreath's stand ----
 function uc2SkullOnStand(g, x, y, z) { const top = uc2Stand(g, x, y, z); return uc2Skull(g, x, top - .02, z) + .02; }
 
-// ---- 2:14 a record of debt nailed to a wooden pole: a tall rough post with a written sheet fixed by a big iron nail ----
-function uc2DebtRecord(g, x, y, z) {
-  const wood = mat('uc2Post', '#7a5638', { map: TEX.wood }), iron = mat('uc2Nail', '#2e2c2a', { metalness: .6, roughness: .5 });
-  cyl(.3, .34, .1, 10, mat('uc2PostFoot', '#9a8a72'), x, y, z, g);
-  cyl(.07, .085, 2.05, 8, wood, x, y + .08, z, g);
-  const tex = upTex('uc2debt', 256, 340, (c, w, h, r) => { c.fillStyle = '#ead9b0'; c.fillRect(0, 0, w, h);
+// the written record of debt (shared by the sheet on the pole and the sheet on the ground)
+function uc2DebtTex() {
+  return upTex('uc2debt', 256, 340, (c, w, h, r) => { c.fillStyle = '#ead9b0'; c.fillRect(0, 0, w, h);
     for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(120,90,50,${r() * .08})`; c.fillRect(r() * w, r() * h, 2, 2); }
     c.fillStyle = 'rgba(150,110,60,.35)'; c.fillRect(0, 0, w, 6); c.fillRect(0, h - 6, w, 6);
     c.fillStyle = '#2a1c12'; c.font = 'bold 30px serif'; c.textAlign = 'center'; c.fillText('ΧΕΙΡΟΓΡΑΦΟΝ', w / 2, 52);
@@ -344,6 +341,33 @@ function uc2DebtRecord(g, x, y, z) {
     for (let i = 0; i < 9; i++) { const yy = 84 + i * 25; c.fillStyle = '#3a2a1a'; let xx = 18; while (xx < w - 70) { const L = 10 + r() * 34; c.fillRect(xx, yy, L, 3); xx += L + 7; } c.font = 'bold 18px serif'; c.fillText(['Δ', 'Χ', 'ΔΔ', 'Η', 'Π', 'ΧΧ', 'Δ', 'Η', 'Π'][i] + '·', w - 58, yy + 5); }
     c.strokeStyle = '#3a2a1a'; c.lineWidth = 2; c.beginPath(); c.moveTo(20, h - 40); c.lineTo(w - 20, h - 40); c.stroke(); c.font = 'italic 18px serif'; c.fillText('ὀφείλημα', w - 110, h - 18);
     c.fillStyle = '#8a1a14'; c.beginPath(); c.arc(38, h - 22, 13, 0, 6.3); c.fill(); });
+}
+// ---- 2:20 the same record of debt lying on the ground, curling up at both ends (lift: the Locked Chest floor height) ----
+function uc2DebtOnGround(g, x, y, z, lift = .28) {
+  const sheet = new THREE.PlaneGeometry(.62, .82, 8, 12), q = sheet.attributes.position;
+  for (let i = 0; i < q.count; i++) { const yy = q.getY(i); const e = Math.max(0, Math.abs(yy) - .28); q.setZ(i, e * e * 1.6 + .004); }
+  sheet.computeVertexNormals();
+  const sh = add(sheet, new THREE.MeshStandardMaterial({ map: uc2DebtTex(), roughness: .9, side: THREE.DoubleSide }), x, y + lift + .01, z, g); sh.rotation.set(-Math.PI / 2, 0, .35);
+  return y + lift + .08;
+}
+
+// ---- 2:20 the skull lying on the ground, no stand (lift: the Locked Chest floor height) ----
+function uc2SkullOnGround(g, x, y, z, lift = .28) { return uc2Skull(g, x, y + lift - .02, z, 1.25, .4); }
+
+// ---- 2:14 a record of debt nailed to a wooden pole: a tall rough post with a written sheet fixed by a big iron nail ----
+function uc2DebtRecord(g, x, y, z) {
+  const wood = mat('uc2Post', '#7a5638', { map: TEX.wood }), iron = mat('uc2Nail', '#2e2c2a', { metalness: .6, roughness: .5 });
+  cyl(.3, .34, .1, 10, mat('uc2PostFoot', '#9a8a72'), x, y, z, g);
+  cyl(.07, .085, 2.05, 8, wood, x, y + .08, z, g);
+  const tex = uc2DebtTex();
+  const _unused = (0 && upTex('uc2debt-old', 256, 340, (c, w, h, r) => { c.fillStyle = '#ead9b0'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(120,90,50,${r() * .08})`; c.fillRect(r() * w, r() * h, 2, 2); }
+    c.fillStyle = 'rgba(150,110,60,.35)'; c.fillRect(0, 0, w, 6); c.fillRect(0, h - 6, w, 6);
+    c.fillStyle = '#2a1c12'; c.font = 'bold 30px serif'; c.textAlign = 'center'; c.fillText('ΧΕΙΡΟΓΡΑΦΟΝ', w / 2, 52);
+    c.font = '17px serif'; c.textAlign = 'left';
+    for (let i = 0; i < 9; i++) { const yy = 84 + i * 25; c.fillStyle = '#3a2a1a'; let xx = 18; while (xx < w - 70) { const L = 10 + r() * 34; c.fillRect(xx, yy, L, 3); xx += L + 7; } c.font = 'bold 18px serif'; c.fillText(['Δ', 'Χ', 'ΔΔ', 'Η', 'Π', 'ΧΧ', 'Δ', 'Η', 'Π'][i] + '·', w - 58, yy + 5); }
+    c.strokeStyle = '#3a2a1a'; c.lineWidth = 2; c.beginPath(); c.moveTo(20, h - 40); c.lineTo(w - 20, h - 40); c.stroke(); c.font = 'italic 18px serif'; c.fillText('ὀφείλημα', w - 110, h - 18);
+    c.fillStyle = '#8a1a14'; c.beginPath(); c.arc(38, h - 22, 13, 0, 6.3); c.fill(); }));
   const sheet = new THREE.PlaneGeometry(.62, .82, 6, 6), q = sheet.attributes.position;
   for (let i = 0; i < q.count; i++) { const yy = q.getY(i), xx = q.getX(i); q.setZ(i, .03 * Math.max(0, -yy - .15) * 4 * (1 + Math.abs(xx)) + .01 * Math.sin(xx * 9)); }
   sheet.computeVertexNormals();
@@ -682,4 +706,6 @@ function uc2Man(g, x, y, z) { const p = new THREE.Group(); p.position.set(x, y, 
   T('laundry-with-ticks', 'Drying laundry covered in ticks', ['4.7', 'river', 'textile', 'insects'], 'object', uc2LaundryTicks);
   T('working-man', 'Working man in a straw hat', ['4.9', 'man', 'river'], 'person', uc2Man);
   T('sunken-immersion-pool', 'Immersion pool sunk into the ground, steps going down into the water', ['2.12', 'water', 'baptism', 'temple'], 'structure', uc2SunkenPool);
+  T('debt-record-on-ground', 'Record of debt lying on the ground', ['2.20', 'writing', 'debt', 'temple'], 'object', uc2DebtOnGround);
+  T('skull-on-ground', 'Skull lying on the ground', ['2.20', 'death', 'temple'], 'object', uc2SkullOnGround);
   T('glowing-statue-basin', 'Water basin with a small glowing statue', ['2.9', 'statue', 'water', 'temple', 'glow'], 'object', uc2GlowingStatueBasin); }
