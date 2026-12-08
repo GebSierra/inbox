@@ -694,7 +694,7 @@ function uc2Man(g, x, y, z) { const p = new THREE.Group(); p.position.set(x, y, 
 function uc2DiggingServant(g, x, y, z) {
   // after the owner's reference picture: feet planted wide, one forward, body bent forward from the hips, both hands low on a
   // pickaxe whose head bites into the ground in front. Built from limbs (not the stock figure tilted), facing +z in its own frame.
-  const w = new THREE.Group(); w.position.set(x, y, z); w.rotation.y = uc2FaceCentre(g, x, z) * .35 + 1.1; g.add(w);
+  const w = new THREE.Group(); w.position.set(x, y, z); w.rotation.y = uc2FaceCentre(g, x, z) - .5; g.add(w);   // swinging toward the middle of the room, not into the wall (owner)
   const sk = mat('skin1', '#a8714c'), tun = mat('uc2ServTunic', '#b8a888', { map: TEX.cloth, flatShading: false }), apron = mat('uc2Apron', '#6a4a2e'), hair = mat('uc2Hair', '#2a1a10'),
     sole = mat('upSole', '#3a2616'), haft = mat('uc2Haft2', '#c8a070', { flatShading: false }), iron = mat('uc2Spade', '#6e7276', { metalness: .6, roughness: .4 });
   const hip = [0, .9, -.05];
