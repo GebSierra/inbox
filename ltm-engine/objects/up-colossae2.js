@@ -289,22 +289,23 @@ function uc2Stand(g, x, y, z) {
   return y + 1.33;
 }
 // ---- 2:13 a skull on the wreath's stand ----
-function uc2SkullOnStand(g, x, y, z) {
-  const top = uc2Stand(g, x, y, z), bone = mat('uc2Bone', '#e8dfc6', { roughness: .7, flatShading: false }), boneDk = mat('uc2BoneDk', '#bfb291', { flatShading: false }), hole = mat('uc2Hole', '#1a1410');
-  const sk = new THREE.Group(); sk.position.set(x, top + .13, z); g.add(sk);
-  // cranium, cheekbones, upper jaw and a separate lower jaw
+// a skull on its own (used on the stand, in the sewing chest and on the spindle stool); s scales it; returns its top
+function uc2Skull(g, x, y, z, s = 1, ry = 0) {
+  const bone = mat('uc2Bone', '#e8dfc6', { roughness: .7, flatShading: false }), boneDk = mat('uc2BoneDk', '#bfb291', { flatShading: false }), hole = mat('uc2Hole', '#1a1410');
+  const sk = new THREE.Group(); sk.position.set(x, y + .15 * s, z); sk.scale.setScalar(s); sk.rotation.y = ry; g.add(sk);
   uc2Ball(sk, .14, bone, 0, .04, -.01, 1, 1.02, 1.15, 20);
-  for (const s of [-1, 1]) uc2Ball(sk, .05, bone, s * .085, -.04, .08, 1, .8, 1, 12);
+  for (const k of [-1, 1]) uc2Ball(sk, .05, bone, k * .085, -.04, .08, 1, .8, 1, 12);
   uc2Ball(sk, .085, bone, 0, -.07, .07, 1, .8, .9, 14);
   const jaw = add(new THREE.TorusGeometry(.065, .022, 6, 14, Math.PI), boneDk, 0, -.13, .06, sk); jaw.rotation.set(Math.PI / 2 + .2, 0, Math.PI);
   uc2Ball(sk, .03, boneDk, 0, -.15, .12, 1.4, .7, .8, 10);
-  // eye sockets, nose hole, teeth
-  for (const s of [-1, 1]) uc2Ball(sk, .042, hole, s * .05, 0, .125, 1, 1.1, .5, 12);
+  for (const k of [-1, 1]) uc2Ball(sk, .042, hole, k * .05, 0, .125, 1, 1.1, .5, 12);
   const ns = add(new THREE.ConeGeometry(.02, .05, 3), hole, 0, -.055, .148, sk); ns.rotation.x = Math.PI;
   for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(.014, .022, .012), bone, -.035 + i * .014, -.105, .14 - Math.abs(i - 2.5) * .006, sk);
   add(new THREE.BoxGeometry(.09, .004, .01), hole, 0, -.118, .14, sk);
-  return top + .3;
+  return y + .34 * s;
 }
+// ---- 2:13 a skull on the wreath's stand ----
+function uc2SkullOnStand(g, x, y, z) { const top = uc2Stand(g, x, y, z); return uc2Skull(g, x, top - .02, z) + .02; }
 
 // ---- 2:14 a record of debt nailed to a wooden pole: a tall rough post with a written sheet fixed by a big iron nail ----
 function uc2DebtRecord(g, x, y, z) {
@@ -425,6 +426,200 @@ function uc2FoodSpread(g, x, y, z) {
   return Math.max(bt || ty + .3, ty + .3);
 }
 
+// ---- 3:1 the loom standing straight up (the library loom leans back), with a stool behind it: the seat where Christ is seated ----
+function uc2LoomUpright(g, x, y, z) {
+  const sub = new THREE.Group(); g.add(sub); const top = OBJECTS.get('loom').fn(sub, x, y, z);
+  for (const c of sub.children) if (Math.abs(c.rotation.x + .22) < .01) c.rotation.x = 0;
+  // the seat: a turned stool with a purple cushion and gold tassels, behind the loom
+  const wood = mat('uc2Seat', '#7a5236', { map: TEX.wood }), purple = mat('uc2Cushion', '#5a2a6e', { roughness: .8, flatShading: false }), gold = mat('uc2Tassel', '#d9a93a', { metalness: .5, roughness: .4 });
+  const sx = x, sz = z - .75; cyl(.26, .24, .07, 14, wood, sx, y + .48, sz, g);
+  for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + .78; const lg = uc2Limb(g, [sx + Math.cos(a) * .17, y + .48, sz + Math.sin(a) * .17], [sx + Math.cos(a) * .23, y, sz + Math.sin(a) * .23], .028, wood); }
+  uc2Ball(g, .25, purple, sx, y + .6, sz, 1, .28, 1, 18);
+  for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + .78; add(new THREE.ConeGeometry(.02, .07, 6), gold, sx + Math.cos(a) * .24, y + .55, sz + Math.sin(a) * .24, g).rotation.x = Math.PI; }
+  return top;
+}
+
+// ---- 3:2 a brain resting on top of the pile of cloth bolts: pink, two halves with a groove down the middle, folded all over ----
+function uc2Brain(g, x, y, z, s = 1) {
+  const geo = new THREE.SphereGeometry(.2, 48, 32), q = geo.attributes.position;
+  for (let i = 0; i < q.count; i++) { const v = uc2V(q.getX(i), q.getY(i), q.getZ(i)), n = v.clone().normalize();
+    let k = 1 + .055 * Math.sin(n.x * 23 + Math.sin(n.z * 9) * 2.2) * Math.sin(n.y * 19 + n.z * 7) + .03 * Math.sin(n.z * 31 + n.y * 11);
+    k -= .2 * Math.exp(-Math.pow(n.x / .07, 2)) * Math.max(0, n.y + .3);
+    v.multiplyScalar(k); q.setXYZ(i, v.x * 1.05, v.y * .72, v.z * 1.3); }
+  geo.computeVertexNormals();
+  const pink = new THREE.MeshStandardMaterial({ color: '#e7a3a6', roughness: .45, metalness: 0, flatShading: false });
+  const b = add(geo, pink, x, y + .14 * s, z, g); b.scale.setScalar(s);
+  const stem = add(new THREE.CylinderGeometry(.04, .03, .1, 10), mat('uc2Stem2', '#d08a8e', { flatShading: false }), x, y + .04 * s, z - .1 * s, g); stem.scale.setScalar(s);
+  return y + .3 * s;
+}
+function uc2BoltsWithBrain(g, x, y, z) { const top = OBJECTS.get('cloth-bolt-pyramid').fn(g, x, y, z); return uc2Brain(g, x, top - .04, z, 1.15); }
+
+// ---- 3:3 the open sewing chest with the skull lying inside it; 3:5 the spindle stool with a skull on top ----
+function uc2SewingChestSkull(g, x, y, z) { const top = OBJECTS.get('open-sewing-chest').fn(g, x, y, z); return Math.max(top, uc2Skull(g, x, y + .2, z + .02, .95, .3)); }
+function uc2SpindleStoolSkull(g, x, y, z) { const top = OBJECTS.get('stool-with-spindle').fn(g, x, y, z); return uc2Skull(g, x - .05, top - .1, z, 1.1, -.3); }
+
+// ---- 3:6 the bed under an eerie red light: a red lamp-glow hanging over it and a red light washing the covers ----
+function uc2BedRedLight(g, x, y, z) {
+  const sub = new THREE.Group(); g.add(sub); const top = OBJECTS.get('bed').fn(sub, x, y, z);
+  { g.updateWorldMatrix(true, true); const b = new THREE.Box3().setFromObject(sub), c = b.getCenter(uc2V(0, 0, 0)); const l = g.worldToLocal(c); x = l.x; z = l.z; }
+  const L = new THREE.PointLight('#ff2a1a', 6, 3.2, 1.6); L.position.set(x, top + .9, z); L.userData.dyn = 1; g.add(L);
+  const orb = add(new THREE.SphereGeometry(.09, 16, 12), new THREE.MeshStandardMaterial({ color: '#ff2010', emissive: '#ff1000', emissiveIntensity: 2.5 }), x, top + .9, z, g); orb.userData.dyn = 1;
+  add(new THREE.CylinderGeometry(.004, .004, 1.2, 4), mat('uc2Chain', '#2a2420'), x, top + 1.5, z, g);
+  uc2Glow(g, x, top + .9, z, 2.4, '#ff1008', .6); uc2Glow(g, x, top + .9, z, .55, '#ff6050', .85);
+  uc2Glow(g, x, top + .25, z, 2.8, '#ff1a10', .22);
+  return top;
+}
+
+// ---- 3:8 a wardrobe standing open: a tall wooden cupboard with both doors swung wide, shelves of folded clothes and robes hanging inside ----
+function uc2OpenWardrobe(g, x, y, z) {
+  const wood = mat('uc2Ward', '#6e4a30', { map: TEX.wood }), dark = mat('uc2WardIn', '#3e2a1c'), brass = mat('uc2Brass', '#c99a3a', { metalness: .55, roughness: .35 });
+  const W = 1.1, H = 1.9, D = .5, t = .05;
+  box(W, t, D, wood, x, y, z, g); box(W + .06, .07, D + .04, wood, x, y + H, z, g);
+  box(t, H, D, wood, x - W / 2 + t / 2, y, z, g); box(t, H, D, wood, x + W / 2 - t / 2, y, z, g); box(W, H, t, dark, x, y, z - D / 2 + t / 2, g);
+  for (const k of [-1, 1]) box(.07, .1, .07, wood, x + k * (W / 2 - .05), y - .1, z + .18, g);
+  box(.02, H - .1, D - .08, wood, x, y + .05, z, g);
+  // left side: shelves of folded cloth; right side: a rail of hanging robes
+  const cols = ['#a8323a', '#3a5a8a', '#d6b24a', '#e8e0cc', '#4a6a3a', '#7a3a6a'];
+  for (let r = 0; r < 3; r++) { box(W / 2 - .07, .025, D - .08, wood, x - W / 4, y + .35 + r * .5, z, g);
+    for (let k = 0; k < 2; k++) box(.18, .07 + (r + k) % 2 * .03, .3, mat('uc2Fold' + ((r * 2 + k) % 6), cols[(r * 2 + k) % 6], { map: TEX.cloth }), x - W / 4 - .1 + k * .2, y + .375 + r * .5, z, g); }
+  cyl(.012, .012, W / 2 - .08, 6, brass, x + W / 4, y + H - .18, z, g).rotation.z = Math.PI / 2;
+  for (let k = 0; k < 3; k++) { const rx = x + .1 + k * .14, c = mat('uc2Robe' + k, cols[(k * 2 + 1) % 6], { map: TEX.cloth, flatShading: false });
+    uc2Lathe(g, [[.0, 0], [.13, .02], [.1, .55], [.07, 1.15], [.03, 1.2]], c, rx, y + .5, z, 10).scale.set(1, 1, .45);
+    add(new THREE.TorusGeometry(.04, .008, 5, 10, Math.PI), brass, rx, y + H - .2, z, g); }
+  // the two doors swung open wide, with brass ring pulls
+  for (const k of [-1, 1]) { const d = new THREE.Group(); d.position.set(x + k * W / 2, y, z + D / 2); d.rotation.y = k * 1.9; g.add(d);   // hinged at the outer edge, swung out toward the viewer
+    box(W / 2, H - .04, .04, wood, -k * W / 4, .02, 0, d);
+    for (const yy of [.3, 1.1]) box(W / 2 - .12, .55, .012, mat('uc2Panel', '#5c3d26'), -k * W / 4, yy, .025, d);
+    const pull = add(new THREE.TorusGeometry(.035, .008, 5, 12), brass, -k * (W / 2 - .06), H / 2, .045, d); }
+  return y + H + .1;
+}
+
+// ---- 3:12–15 a hovering heart: a plump red heart, gently glowing, floating in the air ----
+function uc2Heart(g, x, y, z, s = 1, ry = 0) {
+  const sh = new THREE.Shape(); sh.moveTo(0, -.16); sh.bezierCurveTo(-.06, -.09, -.2, -.02, -.2, .08); sh.bezierCurveTo(-.2, .18, -.08, .21, 0, .12); sh.bezierCurveTo(.08, .21, .2, .18, .2, .08); sh.bezierCurveTo(.2, -.02, .06, -.09, 0, -.16);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: .06, bevelEnabled: true, bevelThickness: .05, bevelSize: .04, bevelSegments: 6, curveSegments: 20 }); geo.translate(0, 0, -.03);
+  const red = new THREE.MeshStandardMaterial({ color: '#d4202e', emissive: '#7a0810', emissiveIntensity: .6, roughness: .25, metalness: .1, flatShading: false });
+  const h = add(geo, red, x, y + .2 * s, z, g); h.scale.setScalar(s); h.rotation.y = ry; h.userData.dyn = 1;
+  uc2Glow(g, x, y + .2 * s, z, .9 * s, '#ff6070', .35);
+  return y + .42 * s;
+}
+// ---- 3:11 a group of people of every kind standing together: an old man with a staff, a dark-skinned man, a woman, a child ----
+function uc2Gathering(g, x, y, z, face = 0) {
+  // upPerson has three skin tones (0-2); the fourth, darker one is swapped in after building
+  const dark = mat('uc2SkinDark', '#5e3a24');
+  const who = [[-.85, 0, '#2a5a9a', { skin: 2, hair: 3, cloak: '#e8e0cc', carry: 'staff' }, 1, 0], [-.28, -.1, '#e8d8a8', { skin: 1, hair: 1, cloak: '#2e7a4a' }, 1.04, 1],
+    [.3, -.05, '#7a3a8a', { skin: 0, hair: 2, fem: true, cloak: '#e0b040' }, .96, 0], [.8, .05, '#e0c040', { skin: 0, hair: 2 }, .62, 0]];
+  for (const [dx, dz, col, o, sc, dk] of who) { const p = new THREE.Group(); p.position.set(x + Math.cos(face) * dx + Math.sin(face) * dz, y, z - Math.sin(face) * dx + Math.cos(face) * dz); p.rotation.y = face + dx * .15; p.scale.setScalar(sc); g.add(p); upPerson(p, col, o);
+    if (dk) { const sm = mat('skin1', '#a8714c'); p.traverse(m => { if (m.isMesh && m.material === sm) m.material = dark; }); } }
+  return y + 1.85;
+}
+
+// the angle that turns a figure at (x, z) in spot group g to face its room's centre (or the viewer side when there is no room)
+function uc2FaceCentre(g, x, z) {
+  if (!g.parent || g.parent === scene) return 0;
+  g.updateWorldMatrix(true, false); const c = g.worldToLocal(g.parent.getWorldPosition(uc2V(0, 0, 0))); return Math.atan2(c.x - x, c.z - z);
+}
+
+// ---- 3:16 the bread oven with musical notes floating over it, bobbing and turning slowly ----
+function uc2Note(g, m, kind) {
+  const n = new THREE.Group(); g.add(n);
+  const head = (hx) => { const h = add(new THREE.SphereGeometry(.055, 14, 10), m, hx, 0, 0, n); h.scale.set(1.3, .9, .5); h.rotation.z = .45; };
+  head(0); add(new THREE.BoxGeometry(.016, .26, .02), m, .062, .13, 0, n);
+  if (kind === 1) { head(.2); add(new THREE.BoxGeometry(.016, .26, .02), m, .262, .13, 0, n); add(new THREE.BoxGeometry(.22, .04, .02), m, .162, .255, 0, n); }
+  else { const f = add(new THREE.BoxGeometry(.016, .13, .02), m, .1, .2, 0, n); f.rotation.z = .9; }
+  return n;
+}
+function uc2OvenWithMusic(g, x, y, z) {
+  const top = OBJECTS.get('bread-oven').fn(g, x, y, z);
+  const m = new THREE.MeshStandardMaterial({ color: '#1e1a2a', emissive: '#3a2a6a', emissiveIntensity: .5, roughness: .3, metalness: .2, flatShading: false });
+  const notes = [];
+  for (let k = 0; k < 4; k++) { const n = uc2Note(g, m, k % 2); const bx = x + (k - 1.5) * .26, by = top + .3 + (k % 2) * .18, bz = z + (k % 3 - 1) * .1; n.position.set(bx, by, bz); n.scale.setScalar(1.1);
+    n.traverse(o => { if (o.isMesh) o.userData.dyn = 1; }); notes.push([n, bx, by, k]); }
+  uc2Glow(g, x, top + .45, z, 1.3, '#c8b8ff', .25);
+  FIRES.push({ update: t => { for (const [n, bx, by, k] of notes) { n.position.y = by + Math.sin(t * 1.6 + k * 1.7) * .06; n.position.x = bx + Math.sin(t * .9 + k) * .03; n.rotation.y = Math.sin(t * .7 + k * 2) * .5; n.rotation.z = Math.sin(t * 1.1 + k) * .12; } } });
+  return top + .62;
+}
+
+// ---- 3:17 a stack of books: leather-bound codices of different sizes piled up, one lying open on top, a scroll leaning on them ----
+function uc2BookStack(g, x, y, z) {
+  const rnd = upRng(317), cols = ['#7a2a22', '#2a4a6a', '#4a5a2a', '#6a3a1a', '#3a2a4a', '#8a6a2a'], page = mat('uc2Page', '#efe4c6'), gilt = mat('uc2Gilt', '#d4a63a', { metalness: .5, roughness: .4 });
+  let yy = y;
+  for (let k = 0; k < 6; k++) { const w = .42 - k * .025 + rnd() * .05, d = .3 - k * .012 + rnd() * .03, h = .06 + rnd() * .04, c = mat('uc2Book' + k, cols[k], { roughness: .6 });
+    const b = new THREE.Group(); b.position.set(x + (rnd() - .5) * .06, yy, z + (rnd() - .5) * .05); b.rotation.y = (rnd() - .5) * .5; g.add(b);
+    box(w, h, d, c, 0, 0, 0, b); box(w - .03, h - .02, d - .015, page, .012, .01, .012, b); box(.012, h + .004, d * .9, gilt, -w / 2 + .03, -.002, 0, b); yy += h; }
+  // an open book on top
+  const ob = new THREE.Group(); ob.position.set(x, yy, z); ob.rotation.y = .3; g.add(ob);
+  for (const k of [-1, 1]) { const pg = box(.18, .025, .26, page, k * .095, 0, 0, ob); pg.rotation.z = -k * .12; box(.19, .012, .27, mat('uc2Book0', cols[0]), k * .095, -.012, 0, ob).rotation.z = -k * .12; }
+  // a scroll leaning against the pile
+  const sc = add(new THREE.CylinderGeometry(.035, .035, .45, 10), page, x + .3, y + .2, z + .05, g); sc.rotation.z = .35;
+  return yy + .06;
+}
+
+// ---- 3:18 a woman and 3:19 her husband, standing and facing the middle of the kitchen ----
+function uc2Wife(g, x, y, z) { const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = uc2FaceCentre(g, x, z) * .35; g.add(p); upPerson(p, '#6a8a5a', { fem: true, hair: 2, skin: 2, cloak: '#c88a4a' }); return y + 1.75; }
+function uc2Husband(g, x, y, z) { const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = uc2FaceCentre(g, x, z) * .35; p.scale.setScalar(.95); g.add(p); upPerson(p, '#5a6a8a', { hair: 3, skin: 0, cloak: '#6a4a32' }); return y + 1.9; }
+
+// ---- 3:20 the stew pot over the fire, with a small boy beside it reaching his arm out toward the flames ----
+function uc2PotWithChild(g, x, y, z) {
+  const top = OBJECTS.get('stew-pot-on-tripod').fn(g, x, y, z);
+  const cx = x + .75, cz = z + .45, p = new THREE.Group(); p.position.set(cx, y, cz); p.rotation.y = Math.atan2(x - cx, z - cz); p.scale.setScalar(.62); g.add(p);
+  upPerson(p, '#c8a040', { arms: 'reach', hair: 1, skin: 2 });
+  return top;
+}
+
+// ---- 3:22 a servant: a plain undyed tunic with a leather apron, a cloth over one shoulder, carrying a basket; 4:1 the same servant in the boat ----
+function uc2Servant(g, x, y, z, ry = null) {
+  const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = ry ?? uc2FaceCentre(g, x, z) * .35; g.add(p);
+  upPerson(p, '#b8a888', { hair: 1, skin: 1, carry: 'basket' });
+  add(new THREE.BoxGeometry(.3, .42, .02), mat('uc2Apron', '#6a4a2e'), 0, .85, .16, p);
+  const tw = add(new THREE.BoxGeometry(.1, .5, .03), mat('uc2Towel', '#e8e2d2', { map: TEX.cloth }), -.17, 1.2, .05, p); tw.rotation.z = .25;
+  return y + 1.8;
+}
+function uc2BoatWithServant(g, x, y, z) {
+  const sub = new THREE.Group(); g.add(sub); const top = OBJECTS.get('fishing-boat').fn(sub, x, y, z);
+  // stand him in the middle of the boat, wherever the boat builder put it, on its floor boards
+  g.updateWorldMatrix(true, true); const b = new THREE.Box3().setFromObject(sub), c = g.worldToLocal(b.getCenter(uc2V(0, 0, 0))), lo = g.worldToLocal(b.min.clone());
+  uc2Servant(g, c.x, c.y - .05, c.z, 0);
+  return top + 1.3;
+}
+
+// ---- 4:3 a door: a wooden plank door standing a little open in a stone frame, on its own ----
+function uc2Door(g, x, y, z) {
+  const st = mat('uc2DoorStone', '#cbbba0', { roughness: .9 }), wood = mat('uc2DoorWood', '#7a5234', { map: TEX.wood }), iron = mat('uc2DoorIron', '#2e2c2a', { metalness: .6, roughness: .5 });
+  const W = 1.0, H = 2.0;
+  box(W + .5, .08, .5, st, x, y, z, g);
+  for (const k of [-1, 1]) box(.22, H, .32, st, x + k * (W / 2 + .11), y + .08, z, g);
+  box(W + .6, .26, .36, st, x, y + H + .08, z, g);
+  const d = new THREE.Group(); d.position.set(x - W / 2, y + .08, z + .1); d.rotation.y = -.55; g.add(d);
+  for (let k = 0; k < 5; k++) box(W / 5 - .006, H - .02, .06, wood, W / 10 + k * W / 5, 0, 0, d);
+  for (const yy of [.35, 1.6]) { box(W - .04, .08, .025, iron, W / 2, yy, .04, d); for (let k = 0; k < 5; k++) add(new THREE.SphereGeometry(.014, 6, 4), iron, .1 + k * .2, yy + .04, .056, d); }
+  const ring = add(new THREE.TorusGeometry(.06, .012, 6, 14), iron, W - .14, 1.0, .07, d);
+  add(new THREE.CylinderGeometry(.025, .025, .02, 10), iron, W - .14, 1.06, .045, d).rotation.x = Math.PI / 2;
+  return y + H + .4;
+}
+
+// ---- 4:7 the drying laundry, crawling with ticks: many tiny dark dots scattered over the cloth ----
+function uc2LaundryTicks(g, x, y, z) {
+  const sub = new THREE.Group(); g.add(sub); const top = OBJECTS.get('laundry-rack').fn(sub, x, y, z);
+  const rnd = upRng(407), tick = mat('uc2Tick2', '#4a2014', { roughness: .35 }), leg = mat('uc2TickLeg', '#3a2418');
+  const tris = []; let total = 0;
+  sub.traverse(o => { if (!o.isMesh || o.material.map === TEX.wood || /[Ww]ood|[Rr]ope|[Pp]ost/.test(o.material.name || '')) return; const pos = o.geometry.attributes.position, idx = o.geometry.index, n = idx ? idx.count / 3 : pos.count / 3;
+    for (let t = 0; t < n; t++) { const a = idx ? idx.getX(t * 3) : t * 3, b = idx ? idx.getX(t * 3 + 1) : t * 3 + 1, c = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+      const A = uc2V().fromBufferAttribute(pos, a), B = uc2V().fromBufferAttribute(pos, b), C = uc2V().fromBufferAttribute(pos, c); const area = B.clone().sub(A).cross(C.clone().sub(A)).length() / 2;
+      if (area > 1e-5) { tris.push([o, A, B, C, area]); total += area; } } });
+  sub.updateWorldMatrix(true, true); g.updateWorldMatrix(true, false);
+  for (let k = 0; k < 260 && tris.length; k++) { let r = rnd() * total, t = tris[0]; for (const tr of tris) { r -= tr[4]; if (r <= 0) { t = tr; break; } }
+    let u = rnd(), v = rnd(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
+    const [o, A, B, C] = t, pnt = A.clone().add(B.clone().sub(A).multiplyScalar(u)).add(C.clone().sub(A).multiplyScalar(v)), nrm = B.clone().sub(A).cross(C.clone().sub(A)).normalize();
+    o.localToWorld(pnt); const wn = nrm.transformDirection(o.matrixWorld); const lp = g.worldToLocal(pnt.add(wn.multiplyScalar(.006 * (rnd() < .5 ? 1 : -1))));
+    const tk = uc2Ball(g, .006 + rnd() * .003, tick, lp.x, lp.y, lp.z, 1, .7, 1.3, 6); tk.rotation.y = rnd() * 6.3; }
+  return top;
+}
+
+// ---- 4:9 a man: a working man in a short brown tunic and a straw hat ----
+function uc2Man(g, x, y, z) { const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = uc2FaceCentre(g, x, z) * .35; g.add(p); upPerson(p, '#8a6a42', { hair: 3, skin: 0, cloak: '#4a5a3a' });
+  const hat = add(new THREE.ConeGeometry(.26, .14, 16), mat('uc2Straw', '#d8b870'), 0, 1.6, 0, p); return y + 1.95; }
+
 { const T = (id, label, tags, kind, fn) => defObject(id, fn, { label, origin: 'colossae ' + tags[0], tags: tags.slice(1), kind });
   T('broken-pottery', 'Broken pottery: sherds round the foot of a jar', ['1.2', 'pottery', 'gate', 'market'], 'object', uc2BrokenPottery);
   T('man-praying', 'Man kneeling in prayer', ['1.3', 'man', 'prayer', 'gate'], 'person', uc2PrayingMan);
@@ -442,4 +637,23 @@ function uc2FoodSpread(g, x, y, z) {
   T('floating-angel', 'Floating, glorious angel with raised wings and a halo', ['2.18', 'angel', 'heaven', 'temple', 'glow'], 'person', uc2Angel);
   T('empty-spot', 'Plain round paving stone (an empty spot)', ['2.19', 'stone', 'temple'], 'object', uc2EmptySpot);
   T('food-spread', 'Tray of food: offerings bowl, loaves, grapes, pomegranates, figs, cheese', ['2.22', 'food', 'temple', 'feast'], 'object', uc2FoodSpread);
+  T('loom-upright-with-seat', 'Upright loom with a cushioned stool behind it', ['3.1', 'textile', 'house', 'seat'], 'object', uc2LoomUpright);
+  T('brain', 'Brain', ['3.2', 'body', 'mind'], 'object', uc2Brain);
+  T('cloth-bolts-with-brain', 'Pile of cloth bolts with a brain on top', ['3.2', 'textile', 'house', 'mind'], 'object', uc2BoltsWithBrain);
+  T('sewing-chest-with-skull', 'Open sewing chest with a skull inside', ['3.3', 'house', 'death'], 'object', uc2SewingChestSkull);
+  T('spindle-stool-with-skull', 'Stool with a spindle and a skull on top', ['3.5', 'house', 'death'], 'object', uc2SpindleStoolSkull);
+  T('bed-red-light', 'Bed under an eerie red light', ['3.6', 'house', 'furniture', 'glow'], 'object', uc2BedRedLight);
+  T('open-wardrobe', 'Wardrobe with its doors open, clothes inside', ['3.8', 'house', 'furniture', 'textile'], 'object', uc2OpenWardrobe);
+  T('hovering-heart', 'Red heart hovering in the air', ['3.14', 'love', 'house', 'glow'], 'object', uc2Heart);
+  T('gathering-of-people', 'Four different people standing together', ['3.11', 'people', 'house'], 'person', uc2Gathering);
+  T('oven-with-music', 'Bread oven with musical notes floating over it', ['3.16', 'music', 'house', 'kitchen'], 'object', uc2OvenWithMusic);
+  T('book-stack', 'Stack of books with an open book and a scroll', ['3.17', 'books', 'house', 'writing'], 'object', uc2BookStack);
+  T('wife', 'Woman in a green dress and orange shawl', ['3.18', 'woman', 'house'], 'person', uc2Wife);
+  T('husband', 'Man in a blue tunic and brown cloak', ['3.19', 'man', 'house'], 'person', uc2Husband);
+  T('stew-pot-with-child', 'Stew pot over the fire, a child reaching toward it', ['3.20', 'child', 'house', 'kitchen', 'fire'], 'object', uc2PotWithChild);
+  T('servant', 'Servant in an apron with a basket', ['3.22', 'person', 'house', 'servant'], 'person', uc2Servant);
+  T('boat-with-servant', 'Fishing boat with a servant standing in it', ['4.1', 'river', 'boat', 'servant'], 'object', uc2BoatWithServant);
+  T('door-in-frame', 'Wooden door standing ajar in a stone frame', ['4.3', 'door', 'structure'], 'structure', uc2Door);
+  T('laundry-with-ticks', 'Drying laundry covered in ticks', ['4.7', 'river', 'textile', 'insects'], 'object', uc2LaundryTicks);
+  T('working-man', 'Working man in a straw hat', ['4.9', 'man', 'river'], 'person', uc2Man);
   T('glowing-statue-basin', 'Water basin with a small glowing statue', ['2.9', 'statue', 'water', 'temple', 'glow'], 'object', uc2GlowingStatueBasin); }

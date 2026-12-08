@@ -294,11 +294,11 @@
           "viewer": { "from": "house", "dx": -8, "dz": 2.6 },
           "layout": { "big": 1.1, "spread": [1.85, 1.75] },
           "objects": [
-            { "id": "loom", "what": "loom" },
-            { "id": "cloth-bolt-pyramid", "what": "cloth bolts" },
-            { "id": "open-sewing-chest", "what": "open sewing chest" },
+            { "id": "loom-upright-with-seat", "what": "loom, with a seat behind it" },
+            { "id": "cloth-bolts-with-brain", "what": "cloth bolts with a brain on top" },
+            { "id": "sewing-chest-with-skull", "what": "open sewing chest with a skull inside" },
             { "id": "wool-basket", "what": "basket of wool" },
-            { "id": "stool-with-spindle", "what": "stool with spindle" }
+            { "id": "spindle-stool-with-skull", "what": "stool with spindle and a skull" }
           ]
         },
         {
@@ -310,11 +310,11 @@
           "viewer": { "from": "house", "dx": -8, "dz": -2.6 },
           "layout": { "big": 0.9, "spread": [1.9, 1.5] },
           "objects": [
-            { "id": "bed", "what": "bed" },
+            { "id": "bed-red-light", "what": "bed under a red light" },
             { "id": "cradle", "what": "baby’s cradle" },
-            { "id": "candelabrum", "what": "lamp stand" },
-            { "id": "water-basin", "what": "washbasin" },
-            { "id": "clothes-rack", "what": "clothes rack" }
+            { "id": "open-wardrobe", "what": "open wardrobe" },
+            { "id": "clothes-rack", "what": "clothes rack" },
+            { "id": "empty-spot", "args": [0.02], "what": "empty spot" }
           ]
         },
         {
@@ -354,11 +354,11 @@
           "viewer": { "from": "house", "dx": 8, "dz": -2.6 },
           "layout": { "big": 1.1, "spread": [1.8, 1.75] },
           "objects": [
-            { "id": "bread-oven", "what": "bread oven" },
-            { "id": "herb-rack", "what": "hanging herbs" },
-            { "id": "flour-sack", "what": "sack of flour" },
-            { "id": "tall-bowl-stack", "what": "stack of bowls" },
-            { "id": "stew-pot-on-tripod", "what": "stew pot over the fire" }
+            { "id": "oven-with-music", "what": "bread oven with music notes floating over it" },
+            { "id": "wall-shelf-of-scrolls", "what": "shelf of scrolls" },
+            { "id": "wife", "what": "the wife" },
+            { "id": "husband", "what": "the husband" },
+            { "id": "stew-pot-with-child", "what": "stew pot over the fire, a child reaching toward it" }
           ]
         },
         {
@@ -371,7 +371,7 @@
           "layout": { "big": 1.1, "spread": [1.8, 1.75] },
           "objects": [
             { "id": "incense-burner", "what": "incense burner" },
-            { "id": "wall-shelf-of-scrolls", "what": "shelf of scrolls" },
+            { "id": "servant", "what": "a servant" },
             { "id": "candelabrum", "what": "oil lamps" },
             { "id": "painted-jar", "what": "painted jar" },
             { "id": "mini-temple", "what": "little shrine" }
@@ -423,10 +423,10 @@
           "viewer": { "from": "bridge", "dx": -8.2, "dz": 4.2 },
           "layout": { "minY": -0.7, "dais": "pier", "spread": [1.7, 1.4] },
           "objects": [
-            { "id": "fishing-boat", "what": "fishing boat" },
+            { "id": "boat-with-servant", "what": "fishing boat with the servant in it" },
             { "id": "fish-drying-rack", "what": "fish drying rack" },
-            { "id": "wicker-basket", "what": "wicker basket" },
-            { "id": "basket-of-fish", "what": "basket of fish" },
+            { "id": "door-in-frame", "what": "a door" },
+            { "id": "empty-spot", "args": [0.02], "what": "empty spot" },
             { "id": "wooden-crate", "what": "wooden crate" }
           ]
         },
@@ -439,10 +439,10 @@
           "viewer": { "from": "bridge", "dx": 15, "dz": 3.6 },
           "layout": { "minY": -0.7, "dais": "planks", "spread": [1.5, 1.3] },
           "objects": [
-            { "id": "washtub", "what": "washtub" },
-            { "id": "laundry-rack", "what": "drying laundry" },
+            { "id": "basket-of-fish", "what": "basket of fish" },
+            { "id": "laundry-with-ticks", "what": "drying laundry crawling with ticks" },
             { "id": "salt-jar", "what": "jar of salt" },
-            { "id": "grain-sack", "what": "sack of grain" },
+            { "id": "working-man", "what": "a man" },
             { "id": "grey-donkey", "what": "donkey" }
           ]
         },

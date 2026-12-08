@@ -23,6 +23,11 @@ defBuilder('colossae.diningRoom', (r, ctx) => {
     const cand = [['medieval_chair_2', 'carved chair'], ['medieval_chair001_19', 'chair with a woven back'], ['medieval_chair003_21', 'chair by the wall'], ['medieval_chair004_22', 'end chair'], ['medieval_fruit_bowl_12', 'bowl of apples and pears'], ['wine_jug_28', 'wine jug'], ['medieval_dish_30', 'plate of food'], ['medieval_mug_13', 'clay mug'], ['medieval_water_jar001_27', 'water jar']].filter(([n]) => g.getObjectByName(n)).map(([n, w]) => ({ ...at(n), what: w }));
     const used = new Set(), pick = (dx, dz) => { let best = null, bd = 1e9; for (const c of cand) { if (used.has(c)) continue; const d = Math.hypot(c.x - (cx + dx), c.z - (cz + dz)); if (d < bd) { bd = d; best = c; } } used.add(best); return best; };
     const cen = L.pop(); L.length = 0; L.push(pick(-1.6, 1.4), pick(-1.6, -1.4), pick(1.6, -1.4), pick(1.6, 1.4), cen); }
+  { // owner 2026-12-08: 3:11 a gathering of different people in that corner, 3:14 a heart hovering over that corner, 3:15 a heart over the table
+    const fy = heightAt(HX, HZ) + .22, c0 = L[0], away = (v, d) => { const dx = v.x - cx, dz = v.z - cz, n = Math.hypot(dx, dz) || 1; return [v.x + dx / n * d, v.z + dz / n * d]; };
+    const [gx, gz] = away(c0, .9); uc2Gathering(scene, gx, fy, gz, Math.atan2(cx - gx, cz - gz) + Math.PI);   // turned away from the table, toward the visitor
+    const ht = uc2Heart(scene, L[3].x, L[3].y + .45, L[3].z, 1.1, Math.atan2(-cx + L[3].x, cz + 4.4 - L[3].z) * 0); L[3] = { ...L[3], y: ht, what: L[3].what + ', with a heart hovering over it' };
+    const ct = uc2Heart(scene, L[4].x, L[4].y + .5, L[4].z, 1.3); L[4] = { ...L[4], y: ct, what: 'a heart hovering over the table' }; }
   station(3, r.room, r.name, cx, cz, [cx, 0, cz - 4.4], L); return; }
   ctx.fallback();
 });
