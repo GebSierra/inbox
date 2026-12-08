@@ -329,6 +329,102 @@ function uc2DebtRecord(g, x, y, z) {
   return y + 1.9;
 }
 
+// ---- 2:16 food and drink: the library honey jar, half again as big, beside a board of round scored loaves and a broken loaf ----
+function uc2HoneyAndBread(g, x, y0, z, lift = .12) {
+  const y = y0 + lift;   // lift: the Locked Chest's floor stands above the room's ground
+  g.userData.uc2Food = [x, z];   // so the 2:17 shadow can find it
+  const rnd = upRng(216), jg = new THREE.Group(); jg.position.set(x - .2, y, z - .05); jg.scale.setScalar(1.6); g.add(jg);
+  const jt = OBJECTS.get('honey-jar').fn(jg, 0, 0, 0), jarTop = y + (jt || .5) * 1.6;
+  const crust = mat('uc2Crust', '#c98a42', { roughness: .9, flatShading: false }), crustDk = mat('uc2CrustDk', '#9a6028', { flatShading: false }),
+    crumb = mat('uc2Crumb', '#f0dcaa', { roughness: 1, flatShading: false }), board = mat('uc2Board', '#9c7148', { map: TEX.wood });
+  const bx = x + .52, bz = z + .12; cyl(.42, .42, .06, 18, board, bx, y, bz, g);
+  for (const [dx, dz, r] of [[-.14, -.08, .21], [.16, .07, .18]]) { const lx = bx + dx, lz = bz + dz;
+    uc2Ball(g, r, crust, lx, y + .06 + r * .45, lz, 1, .62, 1, 18);
+    for (let k = -1; k <= 1; k++) { const cut = add(new THREE.BoxGeometry(r * 1.3, .012, .018), crustDk, lx, y + .05 + r * .45 + r * .6, lz + k * r * .38, g); cut.rotation.y = .3; } }
+  // a loaf broken open, its pale crumb showing
+  const hx = bx + .05, hz = bz + .32; const hl = add(new THREE.SphereGeometry(.15, 16, 10, 0, Math.PI), crust, hx, y + .13, hz, g); hl.rotation.set(0, -.4, Math.PI / 2); hl.scale.set(1, .65, 1);
+  const face = add(new THREE.CircleGeometry(.15, 16), crumb, hx + .002, y + .13, hz, g); face.rotation.set(0, -.4 + Math.PI / 2, 0); face.scale.set(1, .65, 1);
+  for (let i = 0; i < 6; i++) add(new THREE.DodecahedronGeometry(.012 + rnd() * .01, 0), crumb, hx + (rnd() - .5) * .25, y + .06, hz + .08 + rnd() * .1, g);
+  // the library's hanging scales (the money-changer's balance), standing behind the food (owner: "put the scales there")
+  OBJECTS.get('hanging-scales').fn(g, x + .2, y, z - .55);
+  return Math.max(jarTop, y + .3);
+}
+
+// ---- 2:17 a shadow: the long dark shadow of the honey jar and the loaves, stretching across the ground from the 2:16 spot to here ----
+// toward: where the food stands, relative to this spot; defaults to the Locked Chest room's near-left spot when there is no room around it
+function uc2CastShadow(g, x, y, z, tx = 0, tz = 1.98, lift = .3) {
+  // in a room, aim at the 2:16 food (a sibling spot group); otherwise use the defaults
+  const sib = g.parent && g.parent !== scene && g.parent.children.find(c => c !== g && c.userData.uc2Food);
+  if (sib) { g.updateWorldMatrix(true, false); sib.updateWorldMatrix(true, false); const w = sib.localToWorld(uc2V(sib.userData.uc2Food[0], 0, sib.userData.uc2Food[1])), l = g.worldToLocal(w); tx = l.x - x; tz = l.z - z; }
+  const L = Math.hypot(tx, tz) + .45, ang = Math.atan2(tx, tz);
+  const tex = upTex('uc2shadow4', 256, 512, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#fff';
+    // drawn from the foot of the objects (bottom of the canvas) out to the far end (top), stretched long like a low evening sun:
+    // the jug (wide belly, narrow neck, flared lip, a loop handle) and two round loaves beside it
+    const S = (px, py) => [px * w, (1 - py) * h];
+    c.beginPath(); c.moveTo(...S(.2, 0));
+    for (const [px, py] of [[.12, .1], [.08, .25], [.12, .4], [.22, .5], [.25, .62], [.23, .74], [.18, .8], [.2, .84], [.4, .84], [.42, .8], [.37, .74], [.35, .62], [.38, .5], [.48, .4], [.52, .25], [.48, .1], [.4, 0]]) c.lineTo(...S(px, py));
+    c.fill();
+    c.lineWidth = w * .045; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(...S(.36, .72)); c.bezierCurveTo(...S(.58, .74), ...S(.6, .5), ...S(.46, .46)); c.stroke();
+    for (const [cx, cy, rx, ry] of [[.66, .16, .2, .15], [.84, .27, .15, .13], [.8, .06, .16, .08]]) { c.beginPath(); c.ellipse(...S(cx, cy), rx * w, ry * h, 0, 0, 6.3); c.fill(); }
+    c.globalCompositeOperation = 'destination-out'; const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+  // a solid cut-out (alphaTest), not a transparent sheet: the town's render passes drop thin transparent ground sheets
+  const m = new THREE.MeshLambertMaterial({ map: tex, alphaTest: .35, color: '#5e4e3d', polygonOffset: true, polygonOffsetFactor: -2 });
+  const pl = add(new THREE.PlaneGeometry(1.4, L), m, x + tx / 2, y + lift, z + tz / 2, g);
+  pl.rotation.set(-Math.PI / 2, 0, -ang); pl.userData.nocol = 1; pl.userData.dyn = 1; pl.renderOrder = 2;
+  // a flat dark stone under the far end so the spot has something to stand on
+  const st = add(new THREE.CylinderGeometry(.16, .18, .04, 10), mat('uc2ShadowStone', '#bfb39b'), x, y + lift - .01, z, g);
+  return y + lift + .04;
+}
+
+// ---- 2:18 a floating, glorious angel: a figure in a white and gold robe hovering above the ground, arms reaching out,
+// two great feathered wings raised behind, a golden halo, a warm glow and sparkles round it, its shadow on the ground below ----
+function uc2Angel(g, x, y, z, ry = 0, lift = .95) {
+  const rnd = upRng(218), p = new THREE.Group(); p.position.set(x, y + lift, z); p.rotation.y = ry; g.add(p);
+  upPerson(p, '#f7f3e8', { arms: 'reach', hair: 2, cloak: '#e9cf7a', fem: false });
+  const feather = mat('uc2Feather', '#fbfaf4', { roughness: .7, side: THREE.DoubleSide, flatShading: false }), featherSh = mat('uc2FeatherSh', '#e6e1d2', { roughness: .8, side: THREE.DoubleSide, flatShading: false }),
+    goldE = new THREE.MeshStandardMaterial({ color: '#f2c64a', emissive: '#c98a10', emissiveIntensity: .9, metalness: .6, roughness: .3 });
+  // wings: three rows of long feathers fanned up and out from each shoulder blade
+  for (const s of [-1, 1]) {
+    const w = new THREE.Group(); w.position.set(s * .1, 1.3, -.14); w.rotation.set(-.25, s * -.35, 0); p.add(w);
+    const rows = [[11, .95, .12, feather], [9, .62, .13, featherSh], [7, .36, .12, feather]];
+    rows.forEach(([n, len, wid, m], r) => { for (let k = 0; k < n; k++) { const t = k / (n - 1), a = (.15 + t * 1.45) * s;
+      const f = new THREE.SphereGeometry(.5, 10, 6); f.scale(wid, len * (.75 + .25 * Math.sin(t * Math.PI)), .03); f.translate(0, len * .45, 0);
+      const fm = add(f, m, 0, 0, -.01 * r, w); fm.rotation.z = -a + s * (-.2); fm.position.set(s * (.06 + t * .18), r * .05, -.02 * r); } });
+  }
+  // halo and glow
+  const halo = add(new THREE.TorusGeometry(.13, .018, 8, 32), goldE, 0, 1.86, -.03, p); halo.rotation.x = Math.PI / 2 - .25;
+  uc2Glow(p, 0, 1.25, -.1, 2.6, '#ffe7a8', .45); uc2Glow(p, 0, 1.85, 0, .7, '#fff4c8', .7);
+  for (let i = 0; i < 9; i++) { const a = rnd() * 6.28, r = .5 + rnd() * .5; add(new THREE.OctahedronGeometry(.025, 0), goldE, Math.cos(a) * r, .2 + rnd() * 1.8, Math.sin(a) * r * .6, p); }
+  // a soft round shadow on the ground under it
+  const sh = add(new THREE.CircleGeometry(.4, 20), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .22, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), x, y + .11, z, g); sh.rotation.x = -Math.PI / 2;
+  add(new THREE.CylinderGeometry(.22, .24, .05, 14), mat('uc2AngelStone', '#d8cdb8'), x, y + .08, z, g);
+  return y + lift + 2.05;
+}
+
+// ---- an empty spot: a plain round paving stone, for a spot whose object the owner took away ----
+function uc2EmptySpot(g, x, y, z, lift = .28) { add(new THREE.CylinderGeometry(.24, .27, .05, 14), mat('uc2SpotStone', '#b8ab92', { roughness: .9 }), x, y + lift, z, g); return y + lift + .05; }   // lift: the Locked Chest floor stands above the room's ground
+
+// ---- 2:22 a spread of food on a low wooden tray: the library's bowl of offerings, round loaves, grapes, pomegranates, figs and a cheese ----
+function uc2FoodSpread(g, x, y, z) {
+  const rnd = upRng(222), wood = mat('uc2Tray', '#8a6440', { map: TEX.wood });
+  box(1.3, .22, .8, wood, x, y, z, g); box(1.38, .04, .88, wood, x, y + .22, z, g);
+  const ty = y + .26, bt = OBJECTS.get('bowl-of-offerings').fn(g, x, ty, z - .08);
+  const crust = mat('uc2Crust', '#c98a42', { roughness: .9, flatShading: false }), crustDk = mat('uc2CrustDk', '#9a6028', { flatShading: false });
+  for (const [dx, dz, r] of [[-.45, -.18, .12], [-.42, .16, .1]]) { uc2Ball(g, r, crust, x + dx, ty + r * .45, z + dz, 1, .62, 1, 16);
+    for (let k = -1; k <= 1; k++) add(new THREE.BoxGeometry(r * 1.2, .01, .015), crustDk, x + dx, ty + r * 1.05, z + dz + k * r * .35, g).rotation.y = .3; }
+  // grapes hanging over the edge
+  const grape = mat('uc2Grape', '#5a2a5e', { roughness: .35, flatShading: false });
+  for (let i = 0; i < 16; i++) { const row = Math.floor(Math.sqrt(i * 2)); uc2Ball(g, .032, grape, x + .42 + (rnd() - .5) * .1 * (4 - row * .5), ty + .2 - row * .04, z + .22 + (rnd() - .5) * .06, 1, 1, 1, 8); }
+  add(new THREE.CylinderGeometry(.008, .008, .08, 5), mat('uc2Stem', '#5a4a22'), x + .42, ty + .25, z + .22, g);
+  // pomegranates and figs
+  const pom = mat('uc2Pom', '#a8242a', { roughness: .5, flatShading: false }), fig = mat('uc2Fig', '#6a3a5a', { roughness: .6, flatShading: false });
+  for (const [dx, dz] of [[.22, -.25], [.36, -.12]]) { uc2Ball(g, .07, pom, x + dx, ty + .065, z + dz, 1, .95, 1, 12); add(new THREE.ConeGeometry(.025, .04, 6), pom, x + dx, ty + .14, z + dz, g); }
+  for (let i = 0; i < 4; i++) { const f = uc2Ball(g, .04, fig, x - .15 + i * .07, ty + .04, z + .3, 1, 1.2, 1, 10); }
+  // a round cheese with a wedge cut out
+  const ch = add(new THREE.CylinderGeometry(.11, .11, .08, 18, 1, false, .5, 5.4), mat('uc2Cheese', '#ecd27a', { flatShading: false }), x + .5, ty + .04, z + .05, g);
+  return Math.max(bt || ty + .3, ty + .3);
+}
+
 { const T = (id, label, tags, kind, fn) => defObject(id, fn, { label, origin: 'colossae ' + tags[0], tags: tags.slice(1), kind });
   T('broken-pottery', 'Broken pottery: sherds round the foot of a jar', ['1.2', 'pottery', 'gate', 'market'], 'object', uc2BrokenPottery);
   T('man-praying', 'Man kneeling in prayer', ['1.3', 'man', 'prayer', 'gate'], 'person', uc2PrayingMan);
@@ -341,4 +437,9 @@ function uc2DebtRecord(g, x, y, z) {
   T('immersion-pool', 'Immersion pool (mikveh) with steps down into the water', ['2.12', 'water', 'baptism', 'temple', 'synagogue'], 'structure', uc2ImmersionPool);
   T('skull-on-stand', 'Skull on a turned wooden stand', ['2.13', 'death', 'temple'], 'object', uc2SkullOnStand);
   T('debt-record-on-pole', 'Record of debt nailed to a wooden pole', ['2.14', 'writing', 'debt', 'temple'], 'object', uc2DebtRecord);
+  T('honey-and-bread', 'Big honey jar beside a board of loaves, with a pair of scales', ['2.16', 'food', 'drink', 'temple'], 'object', uc2HoneyAndBread);
+  T('cast-shadow', 'Long shadow of a jar and loaves on the ground', ['2.17', 'shadow', 'temple'], 'object', uc2CastShadow);
+  T('floating-angel', 'Floating, glorious angel with raised wings and a halo', ['2.18', 'angel', 'heaven', 'temple', 'glow'], 'person', uc2Angel);
+  T('empty-spot', 'Plain round paving stone (an empty spot)', ['2.19', 'stone', 'temple'], 'object', uc2EmptySpot);
+  T('food-spread', 'Tray of food: offerings bowl, loaves, grapes, pomegranates, figs, cheese', ['2.22', 'food', 'temple', 'feast'], 'object', uc2FoodSpread);
   T('glowing-statue-basin', 'Water basin with a small glowing statue', ['2.9', 'statue', 'water', 'temple', 'glow'], 'object', uc2GlowingStatueBasin); }

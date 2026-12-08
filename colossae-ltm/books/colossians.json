@@ -224,11 +224,11 @@
           "back": 5,
           "pitch": -0.2,
           "objects": [
-            { "id": "honey-jar", "what": "honey jar (\"do not taste\")" },
-            { "id": "cloth-bolts", "what": "folded cloth (\"do not handle\")" },
-            { "id": "padlocked-chest", "what": "chest with gold padlock (\"do not touch\")" },
-            { "id": "stack-of-bowls", "what": "stack of bowls" },
-            { "id": "rope-barrier", "what": "rope barrier" }
+            { "id": "honey-and-bread", "what": "big honey jar and bread (\"do not taste\")" },
+            { "id": "cast-shadow", "what": "the long shadow of the food and the honey jar" },
+            { "id": "floating-angel", "what": "floating, glorious angel" },
+            { "id": "empty-spot", "what": "empty spot" },
+            { "id": "empty-spot", "what": "empty spot" }
           ]
         },
         {
@@ -241,8 +241,8 @@
           "layout": { "spread": [2.3, 1.5], "big": 1.2 },
           "objects": [
             { "id": "brazier", "what": "left brazier" },
-            { "id": "laurel-garland", "what": "garland of laurel" },
-            { "id": "bowl-of-offerings", "what": "bowl of offerings" },
+            { "id": "food-spread", "what": "tray of food" },
+            { "id": "empty-spot", "what": "the man in the red cloak" },
             { "id": "brazier", "extra": true, "what": "right brazier" },
             { "extra": true, "centre": { "ground": { "from": "temple", "dz": 7 }, "plus": 2.4 }, "what": "altar fire" }
           ]
