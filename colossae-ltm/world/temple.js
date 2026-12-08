@@ -28,9 +28,9 @@ const TZ = 2;
     x.lineWidth = 3; for (let i = 14; i < w - 14; i += 16) { x.beginPath(); x.moveTo(i, 16); x.lineTo(i, 28); x.lineTo(i + 10, 28); x.lineTo(i + 10, 20); x.lineTo(i + 5, 20); x.stroke(); x.beginPath(); x.moveTo(i, w - 16); x.lineTo(i, w - 28); x.lineTo(i + 10, w - 28); x.lineTo(i + 10, w - 20); x.stroke(); } for (let i = 0; i < 1500; i++) { x.fillStyle = `rgba(80,60,30,${R(0, .08)})`; x.fillRect(R(0, w), R(0, w), 2, 2); } }));
   const rg = box(4.2, .04, 3.4, new THREE.MeshStandardMaterial({ map: keyTex, roughness: 1 }), -11.5, heightAt(-11.5, TZ + 11) + .19, TZ + 11); rg.rotation.y = Math.atan2(hub[0] + 11.5, hub[1] - TZ - 11); }
   defAnchor('temple', [0, TZ]);   // the book places the five temple rooms relative to this
-  buildRooms(2, 1, 4);   // Dove Sellers, Philosopher, Altar, Festival Statue (their camera tweaks are in the book)
+  buildRooms(2, 1, 3);   // Dove Sellers, Philosopher, Festival Statue (their camera tweaks are in the book)
   booth(11.5, TZ + 11, hub, '#7a2a20');
-  buildRooms(2, 5, 5);   // The Locked Chest
+  buildRooms(2, 4, 5);   // The Locked Chest, then the Altar at the centre (5th stop)
 }
 // path market -> temple
 drape(-2.5, TZ + 14, 2.5, 24, 'path');
