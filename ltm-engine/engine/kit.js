@@ -25,6 +25,7 @@ function vignette({ x, z, viewer, props, dais = 'stone', spread = [1.6, 1.15], c
   });
 }
 const VIA = {};
+const VIA_FACE = {};   // VIA_FACE['ch.room'] = [x, z]: while walking the VIA path into that room, keep looking at this point instead of turning to the direction of travel
 function booth(x, z, viewer, col) { const g = new THREE.Group(); g.position.set(x, heightAt(x, z), z); g.rotation.y = Math.atan2(viewer[0] - x, viewer[1] - z); scene.add(g);
   box(4.4, .18, 3.6, 'stone', 0, 0, 0, g); for (const [a, b] of [[-2, -1.6], [2, -1.6], [-2, 1.6], [2, 1.6]]) { cyl(.12, .14, 3, 8, 'woodLt', a, .18, b, g); }
   const cl = box(4.6, .08, 3.8, mat('booth' + col, col, { map: TEX.cloth, side: THREE.DoubleSide }), 0, 3.15, 0, g); cl.rotation.x = .12;

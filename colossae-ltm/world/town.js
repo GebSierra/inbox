@@ -41,6 +41,7 @@ drape(-2.5, TZ + 15, 2.5, TZ + 21, 'path'); drape(-62, 45, -3, 48.5, 'path', .03
 // walking routes between zones, through doorways
 VIA['2.1'] = [[-3.6, 61], [-3.6, 50], [0, 44], [0, TZ + 21], [0, TZ + 14]];                                   // market -> temple gate
 VIA['2.3'] = [[-4, TZ + 14], [4, TZ + 14]];                                                           // philosopher -> festival statue, south of the altar
+VIA_FACE['2.3'] = [0, TZ + 7];                                                                         // ...and keep looking at the altar while doing it
 VIA['3.1'] = [[0, TZ + 14], [0, TZ + 19], [HX, HZ + 15], [HX, HZ + 8], [HX - 4, HZ + 1.5]];  // temple -> house front door
 VIA['4.1'] = [[HX + 9, HZ + 2], [HX + 13, HZ + 2], [BX - 18, BZ + 2]];                 // house side door -> riverbank
 VIA['4.2'] = [[BX - 15, BZ + 4.6], [BX - 15, BZ - 1], [BX + 17, BZ - 1]];                                           // across the bridge

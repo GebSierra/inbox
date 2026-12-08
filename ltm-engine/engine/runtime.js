@@ -61,7 +61,7 @@ let idx = -1, tween = null, overview = false; const doll = { theta: -.45, phi: .
 function go(d) { const from = idx; idx = Math.max(0, Math.min(STATIONS.length - 1, idx + d)); const s = STATIONS[idx];
   const key = d > 0 ? `${s.ch}.${s.room}` : (STATIONS[from] ? `${STATIONS[from].ch}.${STATIONS[from].room}` : ''); let path = (VIA[key] || []).slice(); if (d < 0) path.reverse(); if (from === idx) path = [];
   const yaw = Math.atan2(-(s.look[0] - s.x), -(s.look[2] - s.z));
-  const back = s.back || (s.banner ? 6 : 6.2); tween = { x: s.x + Math.sin(yaw) * back, z: s.z + Math.cos(yaw) * back, yaw, pitch: s.pitch ?? (s.banner ? (s.ch === 1 ? -0.12 : -0.24) : -0.38), path }; overview = false; }
+  const back = s.back || (s.banner ? 6 : 6.2); tween = { x: s.x + Math.sin(yaw) * back, z: s.z + Math.cos(yaw) * back, yaw, pitch: s.pitch ?? (s.banner ? (s.ch === 1 ? -0.12 : -0.24) : -0.38), path, face: path.length && typeof VIA_FACE !== "undefined" && VIA_FACE[key] || null }; overview = false; }
 document.getElementById('next').onclick = () => go(1); document.getElementById('prev').onclick = () => go(-1);
 const mapbtn = document.getElementById('mapbtn');
 mapbtn.onclick = () => { overview = !overview; tween = null; if (overview) { doll.target.set(player.x, 0, player.z - 20); doll.theta = player.yaw; doll.dist = 110; doll.userTilt = false; } mapbtn.textContent = overview ? 'Walk' : 'Bird’s-eye'; };
@@ -98,7 +98,7 @@ function frame() { window.__fc = (window.__fc || 0) + 1;
     else if (!blocked(player.x + mx, player.z)) player.x += mx;
     else if (!blocked(player.x, player.z + mz)) player.z += mz; }
   if (tween && tween.path && tween.path.length) { const [wx, wz] = tween.path[0], ddx = wx - player.x, ddz = wz - player.z, dd = Math.hypot(ddx, ddz), st = Math.min(dd, (window.__walkSpeed || 14) * dt);
-    if (dd < .6) tween.path.shift(); else { player.x += ddx / dd * st; player.z += ddz / dd * st; let dy = Math.atan2(-ddx, -ddz) - player.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); player.yaw += dy * Math.min(1, dt * 5); player.pitch += (-.05 - player.pitch) * Math.min(1, dt * 4); } }
+    if (dd < .6) tween.path.shift(); else { player.x += ddx / dd * st; player.z += ddz / dd * st; let dy = (tween.face ? Math.atan2(-(tween.face[0] - player.x), -(tween.face[1] - player.z)) : Math.atan2(-ddx, -ddz)) - player.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); player.yaw += dy * Math.min(1, dt * 5); player.pitch += (-.05 - player.pitch) * Math.min(1, dt * 4); } }
   else if (tween) { const k = 1 - Math.exp(-dt * 3); player.x += (tween.x - player.x) * k; player.z += (tween.z - player.z) * k;
     let dy = tween.yaw - player.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); player.yaw += dy * k; player.pitch += (tween.pitch - player.pitch) * k;
     if (Math.hypot(tween.x - player.x, tween.z - player.z) < .03 && Math.abs(dy) < .005) tween = null; }
