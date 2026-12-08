@@ -77,13 +77,13 @@ defBuilder('colossae.well', r => {   // ROOM 6 — the well (seen from the gate 
   const W = i => r.objects[i].what;
   {
   const wz = r.args.z, wy = heightAt(0, wz), at = (x, z, top, what) => ({ x, y: wy + top, z: wz + z, what });
-  station(1, r.room, r.name, 0, wz, [0, 0, wz - 10], [at(-2, 2, .7, W(0)), at(-2.1, -1.8, 1.9, W(1)), at(2.5, -1.5, 3.2, W(2)), at(2.6, 2.6, .8, W(3))]);
+  station(1, r.room, r.name, 0, wz, [0, 0, wz - 10], [at(-2, 2, 1.4, W(0)), at(-2.1, -1.8, 1.9, W(1)), at(2.5, -1.5, 3.2, W(2)), at(2.6, 2.6, .8, W(3))]);
   }
 // well + olive tree + bench
 { const z = r.args.z;
   villageWell(scene, 0, heightAt(0, z), z);
   stoneBench(scene, 2.6, heightAt(3, z), z + 2.6);
-  waterPail(scene, -2, heightAt(-2, z + 2), z + 2);
+  uc2HiddenMystery(scene, -2, heightAt(-2, z + 2), z + 2);   // owner 2026-12-08: in place of the bucket, a lifted slab with a question mark under it (1:26)
   waterCarrierModel(scene, -2.1, heightAt(-2.1, z - 1.8), z - 1.8);   // the woman at the well (was a townsperson in town.js)
   tree(2.5, z - 1.5, .9);
 }

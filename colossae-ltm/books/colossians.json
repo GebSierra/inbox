@@ -117,7 +117,7 @@
           "builder": "colossae.well",
           "args": { "z": 58 },
           "back": 5.8,
-          "objects": [{ "id": "water-pail", "what": "water bucket" }, { "id": "woman-with-water-jar", "what": "woman carrying a jar" }, { "id": "olive-tree", "what": "olive tree" }, { "id": "stone-bench", "what": "stone bench" }]
+          "objects": [{ "id": "hidden-mystery", "what": "a stone slab lifted up, a question mark beneath" }, { "id": "woman-with-water-jar", "what": "woman carrying a jar" }, { "id": "olive-tree", "what": "olive tree" }, { "id": "stone-bench", "what": "stone bench" }]
         }
       ]
     },

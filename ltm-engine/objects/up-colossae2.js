@@ -747,6 +747,33 @@ function uc2JarOfGold(g, x, y, z) {
 // ---- 3:25 a mean-looking man: the strongman's build, a little smaller, in a black kilt, arms folded, scowling, with a scar ----
 function uc2MeanMan(g, x, y, z) { return uc2StrongMan(g, x, y, z, uc2FaceCentre(g, x, z) * .3, .88, true); }
 
+// ---- 1:26 the mystery hidden for ages: a square paving slab prised up on one edge and propped at about 50 degrees, a dark hole
+// beneath it, and a glowing question mark rising out of the dark ----
+function uc2HiddenMystery(g, x, y, z, ry = 0) {
+  const grp = new THREE.Group(); grp.position.set(x, y, z); grp.rotation.y = ry; g.add(grp);
+  const stone = mat('uc2Slab', '#d8ccb4', { roughness: .9 }), stoneDk = mat('uc2SlabEdge', '#a8987c'), dark = mat('uc2Hole2', '#0e0a08');
+  const S = .62;
+  // the hole: a dark pit with stone sides, just below the paving
+  box(S, .02, S, dark, 0, .085, 0, grp);   // just above the paving, so the opening reads as a dark hole
+  for (const [w, d, px, pz] of [[S + .04, .02, 0, -S / 2 - .01], [S + .04, .02, 0, S / 2 + .01], [.02, S, -S / 2 - .01, 0], [.02, S, S / 2 + .01, 0]]) box(w, .1, d, dark, px, 0, pz, grp);
+  // the slab, hinged on its far edge and lifted toward the viewer
+  // hinged on its left edge so it swings aside and the question mark stays in view from the front
+  const hinge = new THREE.Group(); hinge.position.set(-S / 2, .09, 0); hinge.rotation.z = 1.0; grp.add(hinge);
+  box(S, .1, S, mat('uc2Slab2', '#e6dcc6', { roughness: .9 }), S / 2, 0, 0, hinge);
+  for (let k = 0; k < 3; k++) box(.01, .004, S - .04, stoneDk, .12 + k * .18, .072, 0, hinge);
+  // a stick propping it open
+  // the question mark: a hook of tube with a dot, glowing violet-gold, rising from the hole
+  const qm = new THREE.MeshStandardMaterial({ color: '#8a4aff', emissive: '#7a30ff', emissiveIntensity: 1.4, roughness: .3, flatShading: false });
+  const curve = new THREE.CatmullRomCurve3([uc2V(0, .42, 0), uc2V(0, .52, 0), uc2V(.02, .62, 0), uc2V(.12, .7, 0), uc2V(.14, .82, 0), uc2V(.08, .92, 0), uc2V(-.04, .94, 0), uc2V(-.12, .86, 0)]);
+  const tube = add(new THREE.TubeGeometry(curve, 40, .05, 10, false), qm, 0, .0, 0, grp); tube.userData.dyn = 1; tube.scale.setScalar(1.35);
+  const dot = add(new THREE.SphereGeometry(.065, 14, 10), qm, 0, .38, 0, grp); dot.userData.dyn = 1;
+  // a column of violet light rising out of the hole
+  for (let k = 0; k < 4; k++) uc2Glow(grp, 0, .15 + k * .22, 0, .55 - k * .06, '#9a6aff', .35);
+  uc2Glow(grp, 0, .6, 0, 1.0, '#b48cff', .45); uc2Glow(grp, 0, .1, 0, .7, '#6a40c0', .5);
+  const qg = [tube, dot]; FIRES.push({ update: t => { const b = Math.sin(t * 1.4) * .03; tube.position.y = b; dot.position.y = .38 + b; tube.rotation.y = Math.sin(t * .6) * .4; } });
+  return y + 1.4;
+}
+
 { const T = (id, label, tags, kind, fn) => defObject(id, fn, { label, origin: 'colossae ' + tags[0], tags: tags.slice(1), kind });
   T('broken-pottery', 'Broken pottery: sherds round the foot of a jar', ['1.2', 'pottery', 'gate', 'market'], 'object', uc2BrokenPottery);
   T('man-praying', 'Man kneeling in prayer', ['1.3', 'man', 'prayer', 'gate'], 'person', uc2PrayingMan);
@@ -789,4 +816,5 @@ function uc2MeanMan(g, x, y, z) { return uc2StrongMan(g, x, y, z, uc2FaceCentre(
   T('digging-servant', 'Servant bent over a spade, digging, a heart above him', ['3.23', 'servant', 'work', 'house', 'love'], 'person', uc2DiggingServant);
   T('jar-of-gold', 'Painted jar overflowing with gold coins', ['3.24', 'gold', 'reward', 'house'], 'object', uc2JarOfGold);
   T('mean-man', 'Mean-looking muscular man, arms folded, scowling', ['3.25', 'man', 'wrong', 'house'], 'person', uc2MeanMan);
+  T('hidden-mystery', 'Paving slab lifted up, a glowing question mark under it', ['1.26', 'mystery', 'market'], 'object', uc2HiddenMystery);
   T('glowing-statue-basin', 'Water basin with a small glowing statue', ['2.9', 'statue', 'water', 'temple', 'glow'], 'object', uc2GlowingStatueBasin); }
