@@ -692,19 +692,41 @@ function uc2Man(g, x, y, z) { const p = new THREE.Group(); p.position.set(x, y, 
 
 // ---- 3:23 the servant hard at work: bent over a spade, digging into a heap of earth, with a heart hovering over him ----
 function uc2DiggingServant(g, x, y, z) {
-  // standing (no tilt: tilting the whole figure made her look about to fall), arms reaching forward to a spade whose blade is
-  // driven into a heap of earth in front of her, the haft running from the ground up to her hands
-  const ry = uc2FaceCentre(g, x, z) * .35 - .6, w = new THREE.Group(); w.position.set(x, y, z); w.rotation.y = ry; g.add(w);
-  const p = new THREE.Group(); p.rotation.z = -.1; w.add(p);   // the figure's reaching arm points along +x, so the work is on that side
-  upPerson(p, '#b8a888', { hair: 1, skin: 1, arms: 'reach' });
-  add(new THREE.BoxGeometry(.3, .42, .02), mat('uc2Apron', '#6a4a2e'), 0, .85, .16, p);
-  const haft = mat('uc2Haft2', '#c8a070', { flatShading: false }), A = [.95, .12, 0], B = [.52, 1.25, .05];
-  uc2Limb(w, A, B, .022, haft); add(new THREE.BoxGeometry(.16, .035, .035), haft, B[0], B[1] + .02, B[2] - .01, w);
-  const bl = add(new THREE.BoxGeometry(.2, .26, .025), mat('uc2Spade', '#6e7276', { metalness: .6, roughness: .4 }), A[0] + .03, A[1] - .02, A[2], w); bl.rotation.set(0, Math.PI / 2, .4);
-  const soil = mat('uc2Soil', '#5a4128'), soil2 = mat('uc2Soil2', '#6e5032');
-  uc2Ball(w, .42, soil, 1.05, .02, 0, 1, .42, 1.15, 14);
-  const rnd = upRng(323); for (let i = 0; i < 9; i++) add(new THREE.DodecahedronGeometry(.04 + rnd() * .04, 0), soil2, .55 + rnd() * .9, .04, (rnd() - .5) * .9, w);
-  return uc2Heart(g, x, y + 2.05, z, 1.15);
+  // after the owner's reference picture: feet planted wide, one forward, body bent forward from the hips, both hands low on a
+  // pickaxe whose head bites into the ground in front. Built from limbs (not the stock figure tilted), facing +z in its own frame.
+  const w = new THREE.Group(); w.position.set(x, y, z); w.rotation.y = uc2FaceCentre(g, x, z) * .35 + 1.1; g.add(w);
+  const sk = mat('skin1', '#a8714c'), tun = mat('uc2ServTunic', '#b8a888', { map: TEX.cloth, flatShading: false }), apron = mat('uc2Apron', '#6a4a2e'), hair = mat('uc2Hair', '#2a1a10'),
+    sole = mat('upSole', '#3a2616'), haft = mat('uc2Haft2', '#c8a070', { flatShading: false }), iron = mat('uc2Spade', '#6e7276', { metalness: .6, roughness: .4 });
+  const hip = [0, .9, -.05];
+  // legs: back leg straight, front leg bent at the knee
+  uc2Taper(w, [-.1, .9, -.08], [-.14, .48, -.3], .075, .06, sk); uc2Taper(w, [-.14, .48, -.3], [-.15, .06, -.42], .058, .045, sk);
+  uc2Taper(w, [.1, .9, -.02], [.14, .5, .22], .075, .06, sk); uc2Taper(w, [.14, .5, .22], [.15, .06, .2], .058, .045, sk);
+  for (const [fx, fz] of [[-.15, -.38], [.15, .25]]) add(new THREE.BoxGeometry(.1, .05, .24), sole, fx, .025, fz, w);
+  // body bent forward ~35 degrees from the hips: a tunic skirt, then the trunk leaning over
+  uc2Lathe(w, [[.25, .66], [.22, .8], [.19, .95]], tun, 0, 0, -.05, 14);
+  const tr = new THREE.Group(); tr.position.set(...hip); tr.rotation.x = .62; w.add(tr);
+  uc2Lathe(tr, [[.19, 0], [.18, .15], [.2, .38], [.17, .5], [.08, .56]], tun, 0, 0, 0, 14);
+  add(new THREE.BoxGeometry(.28, .4, .02), apron, 0, .2, .16, tr);
+  // the same towel over the shoulder as the servant at 3:22
+  const tw = add(new THREE.BoxGeometry(.1, .42, .03), mat('uc2Towel', '#e8e2d2', { map: TEX.cloth }), -.16, .3, .06, tr); tw.rotation.z = .25;
+  uc2Taper(tr, [0, .52, 0], [0, .62, .03], .05, .045, sk);
+  uc2Ball(tr, .1, sk, 0, .72, .05, 1, 1.12, 1.02); uc2Ball(tr, .102, hair, 0, .76, .02, 1.02, 1, 1.04);
+  // shoulders in world terms, then both arms reaching down to the handle
+  tr.updateMatrix(); const S = (lx, ly, lz) => uc2V(lx, ly, lz).applyMatrix4(tr.matrix).toArray();
+  const hand1 = [-.04, .78, .6], hand2 = [.06, .66, .82];
+  uc2Taper(w, S(-.2, .48, 0), hand1, .05, .04, sk); uc2Taper(w, S(.2, .48, 0), hand2, .05, .04, sk);
+  uc2Ball(w, .045, sk, ...hand1); uc2Ball(w, .045, sk, ...hand2);
+  // the pickaxe: the haft through both hands, its iron head striking the ground ahead
+  const H0 = uc2V(-.12, .86, .44), H1 = uc2V(.2, .3, 1.36); uc2Limb(w, H0.toArray(), H1.toArray(), .022, haft);
+  const ph = new THREE.Group(); ph.position.copy(H1); w.add(ph); ph.lookAt(w.localToWorld(H1.clone().add(H1.clone().sub(H0))));
+  const head = new THREE.Shape(); head.moveTo(-.32, -.04); head.quadraticCurveTo(0, .06, .32, -.04); head.lineTo(.3, .0); head.quadraticCurveTo(0, .1, -.3, 0);
+  const hg = new THREE.ExtrudeGeometry(head, { depth: .035, bevelEnabled: false }); hg.translate(0, 0, -.0175);
+  const hm = add(hg, iron, 0, 0, 0, ph); hm.rotation.set(0, Math.PI / 2, Math.PI / 2);
+  // the broken ground where it strikes
+  const soil = mat('uc2Soil', '#5a4128'), soil2 = mat('uc2Soil2', '#6e5032'), rnd = upRng(323);
+  uc2Ball(w, .32, soil, .2, .0, 1.45, 1.2, .25, 1, 12);
+  for (let i = 0; i < 8; i++) add(new THREE.DodecahedronGeometry(.035 + rnd() * .04, 0), soil2, .2 + (rnd() - .5) * .8, .04, 1.3 + (rnd() - .5) * .7, w);
+  return uc2Heart(g, x, y + 2.0, z, 1.15);
 }
 
 // ---- 3:24 the painted jar overflowing with gold: coins heaped up out of its mouth and spilling down round its foot ----
