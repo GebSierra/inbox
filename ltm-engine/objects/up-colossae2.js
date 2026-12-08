@@ -82,8 +82,8 @@ function uc2StrongMan(g, x, y, z, ry = 0, sc = 1.3) {
     add(new THREE.BoxGeometry(.13, .05, .27), sole, s * .18, .025, .05, p); add(new THREE.BoxGeometry(.13, .025, .02), belt, s * .18, .07, .05, p);
   }
   // kilt and belt
-  uc2Lathe(p, [[.32, .74], [.3, .84], [.28, 1.0], [.28, 1.04]], kilt, 0, 0, 0, 18);
-  uc2Lathe(p, [[.295, 1.0], [.3, 1.08], [.29, 1.11]], belt, 0, 0, 0, 18); add(new THREE.BoxGeometry(.12, .09, .03), brass, 0, 1.06, .21, p);
+  uc2Lathe(p, [[.37, .72], [.355, .84], [.34, 1.0], [.335, 1.05]], kilt, 0, 0, 0, 20);   // wide enough to cover the thighs (owner: hips popping out)
+  uc2Lathe(p, [[.345, 1.0], [.345, 1.08], [.3, 1.12]], belt, 0, 0, 0, 20); add(new THREE.BoxGeometry(.12, .09, .03), brass, 0, 1.06, .34, p);
   // trunk: one smooth lathe, narrow waist widening to a broad chest and shoulders, flattened front to back
   const tr = new THREE.Group(); tr.scale.set(1, 1, .66); p.add(tr);
   uc2Lathe(tr, [[.27, 1.04], [.26, 1.14], [.29, 1.28], [.35, 1.42], [.37, 1.52], [.33, 1.62], [.2, 1.69], [.1, 1.71]], sk, 0, 0, 0, 24);
@@ -503,18 +503,23 @@ function uc2Brain(g, x, y, z, s = 1) {
 function uc2BoltsWithBrain(g, x, y, z) { const top = OBJECTS.get('cloth-bolt-pyramid').fn(g, x, y, z); return uc2Brain(g, x, top - .04, z, 1.15); }
 
 // ---- 3:3 the open sewing chest with the skull lying inside it; 3:5 the spindle stool with a skull on top ----
-function uc2SewingChestSkull(g, x, y, z) { const top = OBJECTS.get('open-sewing-chest').fn(g, x, y, z); return Math.max(top, uc2Skull(g, x, y + .2, z + .02, .95, .3)); }
+function uc2SewingChestSkull(g, x, y, z) { const top = OBJECTS.get('open-sewing-chest').fn(g, x, y, z); return Math.max(top, uc2Skull(g, x, y + .34, z + .02, 1, .3)); }   // raised so it shows over the chest's rim
 function uc2SpindleStoolSkull(g, x, y, z) { const top = OBJECTS.get('stool-with-spindle').fn(g, x, y, z); return uc2Skull(g, x - .05, top - .1, z, 1.1, -.3); }
 
 // ---- 3:6 the bed under an eerie red light: a red lamp-glow hanging over it and a red light washing the covers ----
 function uc2BedRedLight(g, x, y, z) {
   const sub = new THREE.Group(); g.add(sub); const top = OBJECTS.get('bed').fn(sub, x, y, z);
   { g.updateWorldMatrix(true, true); const b = new THREE.Box3().setFromObject(sub), c = b.getCenter(uc2V(0, 0, 0)); const l = g.worldToLocal(c); x = l.x; z = l.z; }
-  const L = new THREE.PointLight('#ff2a1a', 6, 3.2, 1.6); L.position.set(x, top + .9, z); L.userData.dyn = 1; g.add(L);
-  const orb = add(new THREE.SphereGeometry(.09, 16, 12), new THREE.MeshStandardMaterial({ color: '#ff2010', emissive: '#ff1000', emissiveIntensity: 2.5 }), x, top + .9, z, g); orb.userData.dyn = 1;
-  add(new THREE.CylinderGeometry(.004, .004, 1.2, 4), mat('uc2Chain', '#2a2420'), x, top + 1.5, z, g);
-  uc2Glow(g, x, top + .9, z, 2.4, '#ff1008', .6); uc2Glow(g, x, top + .9, z, .55, '#ff6050', .85);
-  uc2Glow(g, x, top + .25, z, 2.8, '#ff1a10', .22);
+  // no lamp and no chain: a slow, pulsing cloud of deep red light hanging over the bed, like smouldering wrath, with a faint red haze
+  // around it and a red light that throbs on the covers
+  const L = new THREE.PointLight('#ff1a0a', 5, 3.4, 1.6); L.position.set(x, top + .6, z); L.userData.dyn = 1; g.add(L);
+  const rnd = upRng(306), puffs = [];
+  for (let k = 0; k < 7; k++) { const px = x + (rnd() - .5) * .9, py = top + .3 + rnd() * .4, pz = z + (rnd() - .5) * .7, sz = .8 + rnd() * .7;
+    puffs.push([uc2Glow(g, px, py, pz, sz, k % 3 ? '#b80a06' : '#ff2a10', .28 + rnd() * .14), px, py, sz, k]); }
+  const core = uc2Glow(g, x, top + .5, z, 1.1, '#ff3a1a', .5), haze = uc2Glow(g, x, top + .3, z, 2.6, '#7a0402', .3);
+  FIRES.push({ update: t => { const p = .75 + .25 * Math.sin(t * 1.3) + .08 * Math.sin(t * 3.7);
+    L.intensity = 5 * p; core.material.opacity = .5 * p; haze.material.opacity = .3 * p;
+    for (const [s, px, py, sz, k] of puffs) { s.position.y = py + Math.sin(t * .6 + k * 1.9) * .06; s.position.x = px + Math.sin(t * .4 + k) * .05; const q = sz * (1 + .12 * Math.sin(t * .9 + k * 2.3)); s.scale.set(q, q, 1); } } });
   return top;
 }
 
