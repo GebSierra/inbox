@@ -134,7 +134,7 @@ if (MD) {
     let via = (v.via || []).map((p, i) => P(p, `${it.id} via ${i}`));
     if (!fromOv && dir < 0 && ideasOf(ch)[prevK]) via = (ideasOf(ch)[prevK].anchor.view.via || []).map((p, i) => P(p, 'via')).reverse();
     if (fromOv) { const s0 = via.length ? via.shift() : [sx, sz]; const n0 = via.length ? via[0] : [sx, sz]; player.x = s0[0]; player.z = s0[1]; player.yaw = Math.atan2(-(n0[0] - s0[0]), -(n0[1] - s0[1])); player.pitch = -.02; }
-    const yaw = Math.atan2(-(ax - sx), -(az - sz)), eye = groundY(sx, sz) + 1.7, ty = groundY(ax, az) + (it.anchor.where.top ?? 4) * (v.aim ?? .5), dist = Math.hypot(ax - sx, az - sz);
+    const yaw = Math.atan2(-(ax - sx), -(az - sz)), eye = groundY(sx, sz) + (CFG.eye ?? 1.7), ty = groundY(ax, az) + (it.anchor.where.top ?? 4) * (v.aim ?? .5), dist = Math.hypot(ax - sx, az - sz);
     const half = Math.tan(camera.fov * Math.PI / 360), my = groundY(ax, az) + (it.anchor.where.top ?? 4) + .6;
     const pitch = v.pitch ?? Math.max(-.6, Math.min(.5, Math.max(Math.atan2(ty - eye, dist) - Math.atan(.3 * half), Math.atan2(my - eye, dist) - Math.atan(.8 * half))));
     tween = { x: sx, z: sz, yaw, pitch, path: via }; renderCard();

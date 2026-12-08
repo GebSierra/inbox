@@ -82,7 +82,9 @@ function groundY(x, z) {
   for (const [cz, hz, cx, hx, top] of RAISED) if (Math.abs(z - cz) < hz && Math.abs(x - cx) < hx) y = Math.max(y, top);   // bridge decks etc. (town part)
   return y;
 }
-function placeCamera() { camera.position.set(player.x, groundY(player.x, player.z) + 1.7, player.z); camera.rotation.set(0, 0, 0); camera.rotation.order = 'YXZ'; camera.rotation.y = player.yaw; camera.rotation.x = player.pitch; }
+// eye height while walking: town.json "eye" (metres), default 1.7 (Colossae uses 2.05, owner 2026-12-08: "as if I were a taller person")
+const EYE = CFG.eye ?? 1.7;
+function placeCamera() { camera.position.set(player.x, groundY(player.x, player.z) + EYE, player.z); camera.rotation.set(0, 0, 0); camera.rotation.order = 'YXZ'; camera.rotation.y = player.yaw; camera.rotation.x = player.pitch; }
 function frame() { window.__fc = (window.__fc || 0) + 1;
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime; WATER_T.value = t; for (const sh of SHIPS) { sh.position.y = sh.userData.y0 + Math.sin(t * .9 + sh.userData.ph) * (sh.userData.amp ?? .12); sh.rotation.z = Math.sin(t * .7 + sh.userData.ph) * (sh.userData.amp ? sh.userData.amp / .12 * .03 : .03); } if (perf.skip > 0) perf.skip--; else if (!perf.done) { perf.n++; perf.sum += dt; if (perf.n === 90) { if (perf.sum / 90 > 1 / 28) perf.done = !slowFrames(); perf.n = perf.sum = 0; } }
   if (window.__smoke) for (const sm of window.__smoke) { const ph = (t * .25 + sm.userData.ph) % 1; sm.position.y = heightAt(0, TZ + 7) + 2.6 + ph * 4; sm.position.x = Math.sin(ph * 6 + sm.userData.ph * 9) * .4 + ph * .8; sm.scale.setScalar(.6 + ph * 2.2); sm.material.opacity = .22 * (1 - ph) * Math.min(1, ph * 6); }
