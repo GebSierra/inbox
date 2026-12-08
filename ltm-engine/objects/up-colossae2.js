@@ -68,10 +68,10 @@ function uc2Along(g, r, m, a, b, len, thick) {   // an ellipsoid lying along the
   const A = uc2V(...a), B = uc2V(...b), d = B.clone().sub(A).normalize();
   const e = uc2Ball(g, r, m, (A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2, thick, len, thick, 14); e.quaternion.setFromUnitVectors(uc2V(0, 1, 0), d); return e;
 }
-function uc2StrongMan(g, x, y, z, ry = 0, sc = 1.3) {
+function uc2StrongMan(g, x, y, z, ry = 0, sc = 1.3, mean = false) {
   const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = ry; p.scale.setScalar(sc); g.add(p);
   const sk = mat('uc2SkinStrong2', '#b37a4e', { roughness: .55, flatShading: false }), skD = mat('uc2SkinStrongDk2', '#94603c', { roughness: .6, flatShading: false }),
-    kilt = mat('uc2Kilt', '#7a2a20', { map: TEX.cloth }), belt = mat('uc2Belt', '#5a3a22'), brass = mat('uc2Brass', '#c99a3a', { metalness: .55, roughness: .35 }),
+    kilt = mean ? mat('uc2KiltMean', '#2a2626', { map: TEX.cloth }) : mat('uc2Kilt', '#7a2a20', { map: TEX.cloth }), belt = mat('uc2Belt', '#5a3a22'), brass = mat('uc2Brass', '#c99a3a', { metalness: .55, roughness: .35 }),
     hair = mat('uc2Hair', '#2a1a10'), eye = mat('uc2Eye', '#1a120c'), sole = mat('upSole', '#3a2616');
   // legs: tapered thighs, knees, calves with a calf muscle, sandals
   for (const s of [-1, 1]) {
@@ -97,6 +97,16 @@ function uc2StrongMan(g, x, y, z, ry = 0, sc = 1.3) {
   // traps and a thick neck rising out of them
   for (const s of [-1, 1]) uc2Along(p, .1, sk, [s * .07, 1.74, -.02], [s * .3, 1.64, -.02], 1.9, .85);
   uc2Taper(p, [0, 1.62, 0], [0, 1.88, .02], .11, .09, sk);
+  if (mean) {
+    // arms folded hard across the chest
+    for (const s of [-1, 1]) {
+      uc2Ball(p, .15, sk, s * .4, 1.6, 0, 1.1, 1, 1);
+      uc2Taper(p, [s * .42, 1.58, 0], [s * .4, 1.3, .2], .1, .088, sk); uc2Along(p, .095, sk, [s * .42, 1.52, .06], [s * .41, 1.36, .16], 1.5, 1.05);
+      uc2Taper(p, [s * .4, 1.3, .2 + (s > 0 ? .02 : 0)], [-s * .22, 1.4, .3 + (s > 0 ? .03 : 0)], .095, .075, sk);
+      uc2Ball(p, .075, sk, -s * .26, 1.41, .3 + (s > 0 ? .03 : 0), 1, .9, 1);
+      add(new THREE.TorusGeometry(.085, .02, 6, 14), brass, s * .41, 1.34, .18, p).rotation.x = .3;
+    }
+  } else
   // arms in a double-biceps flex: round shoulders, upper arm out sideways, a long bicep along it, forearm up, fist by the head
   for (const s of [-1, 1]) {
     uc2Ball(p, .15, sk, s * .4, 1.6, 0, 1.1, 1, 1);
@@ -116,6 +126,12 @@ function uc2StrongMan(g, x, y, z, ry = 0, sc = 1.3) {
   for (const s of [-1, 1]) uc2Ball(p, .016, eye, s * .042, 1.99, .118, 1, .7, .6, 8);
   uc2Ball(p, .02, sk, 0, 1.96, .13, .8, 1.5, 1, 8);
   add(new THREE.BoxGeometry(.13, .018, .05), skD, 0, 2.03, .11, p);
+  if (mean) {
+    // a scowl: brows slanting down to the nose, a downturned mouth, a scar across one eye, a shaved head with a dark stubble cap
+    for (const s of [-1, 1]) { const b = add(new THREE.BoxGeometry(.075, .02, .03), hair, s * .045, 2.015, .122, p); b.rotation.z = s * .45; }
+    for (const s of [-1, 1]) { const m = add(new THREE.BoxGeometry(.04, .012, .02), mat('uc2Mouth', '#3a1a12'), s * .018, 1.905, .128, p); m.rotation.z = -s * .4; }
+    const sc2 = add(new THREE.BoxGeometry(.012, .09, .01), mat('uc2Scar', '#7a3a2a'), .048, 1.99, .123, p); sc2.rotation.z = .3;
+  }
   return y + 2.2 * sc;
 }
 
@@ -674,6 +690,41 @@ function uc2LaundryTicks(g, x, y, z) {
 function uc2Man(g, x, y, z) { const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = uc2FaceCentre(g, x, z) * .35; g.add(p); upPerson(p, '#8a6a42', { hair: 3, skin: 0, cloak: '#4a5a3a' });
   const hat = add(new THREE.ConeGeometry(.26, .14, 16), mat('uc2Straw', '#d8b870'), 0, 1.6, 0, p); return y + 1.95; }
 
+// ---- 3:23 the servant hard at work: bent over a spade, digging into a heap of earth, with a heart hovering over him ----
+function uc2DiggingServant(g, x, y, z) {
+  // standing (no tilt: tilting the whole figure made her look about to fall), arms reaching forward to a spade whose blade is
+  // driven into a heap of earth in front of her, the haft running from the ground up to her hands
+  const ry = uc2FaceCentre(g, x, z) * .35 - .6, w = new THREE.Group(); w.position.set(x, y, z); w.rotation.y = ry; g.add(w);
+  const p = new THREE.Group(); p.rotation.z = -.1; w.add(p);   // the figure's reaching arm points along +x, so the work is on that side
+  upPerson(p, '#b8a888', { hair: 1, skin: 1, arms: 'reach' });
+  add(new THREE.BoxGeometry(.3, .42, .02), mat('uc2Apron', '#6a4a2e'), 0, .85, .16, p);
+  const haft = mat('uc2Haft2', '#c8a070', { flatShading: false }), A = [.95, .12, 0], B = [.52, 1.25, .05];
+  uc2Limb(w, A, B, .022, haft); add(new THREE.BoxGeometry(.16, .035, .035), haft, B[0], B[1] + .02, B[2] - .01, w);
+  const bl = add(new THREE.BoxGeometry(.2, .26, .025), mat('uc2Spade', '#6e7276', { metalness: .6, roughness: .4 }), A[0] + .03, A[1] - .02, A[2], w); bl.rotation.set(0, Math.PI / 2, .4);
+  const soil = mat('uc2Soil', '#5a4128'), soil2 = mat('uc2Soil2', '#6e5032');
+  uc2Ball(w, .42, soil, 1.05, .02, 0, 1, .42, 1.15, 14);
+  const rnd = upRng(323); for (let i = 0; i < 9; i++) add(new THREE.DodecahedronGeometry(.04 + rnd() * .04, 0), soil2, .55 + rnd() * .9, .04, (rnd() - .5) * .9, w);
+  return uc2Heart(g, x, y + 2.05, z, 1.15);
+}
+
+// ---- 3:24 the painted jar overflowing with gold: coins heaped up out of its mouth and spilling down round its foot ----
+function uc2JarOfGold(g, x, y, z) {
+  const top = OBJECTS.get('painted-jar').fn(g, x, y, z), rnd = upRng(324);
+  const gold = new THREE.MeshStandardMaterial({ color: '#f2c444', metalness: .35, roughness: .35, emissive: '#6a4a08', emissiveIntensity: .5 }), coin = new THREE.CylinderGeometry(.045, .045, .012, 14);
+  // the heap in the mouth
+  for (let i = 0; i < 70; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * .2, h = (1 - r / .2) * .16;
+    const c = add(coin, gold, x + Math.cos(a) * r, top - .04 + h + rnd() * .04, z + Math.sin(a) * r, g); c.rotation.set((rnd() - .5) * 1.4, rnd() * 3, (rnd() - .5) * 1.4); }
+  // coins sliding down the side and lying round the foot
+  for (let i = 0; i < 14; i++) { const t = rnd(), a = .5 + (rnd() - .5) * .9; const r = .2 + t * .2;
+    const c = add(coin, gold, x + Math.cos(a) * r, top - .05 - t * (top - y - .1), z + Math.sin(a) * r, g); c.rotation.set(1.2 + (rnd() - .5) * .6, rnd() * 3, 0); }
+  for (let i = 0; i < 40; i++) { const a = rnd() * 6.28, r = .3 + Math.pow(rnd(), 1.5) * .45; const c = add(coin, gold, x + Math.cos(a) * r, y + .007 + (rnd() < .3 ? .012 : 0), z + Math.sin(a) * r, g); c.rotation.set((rnd() - .5) * .3, rnd() * 3, (rnd() - .5) * .3); }
+  uc2Glow(g, x, top + .1, z, .9, '#ffd860', .3);
+  return top + .2;
+}
+
+// ---- 3:25 a mean-looking man: the strongman's build, a little smaller, in a black kilt, arms folded, scowling, with a scar ----
+function uc2MeanMan(g, x, y, z) { return uc2StrongMan(g, x, y, z, uc2FaceCentre(g, x, z) * .3, .88, true); }
+
 { const T = (id, label, tags, kind, fn) => defObject(id, fn, { label, origin: 'colossae ' + tags[0], tags: tags.slice(1), kind });
   T('broken-pottery', 'Broken pottery: sherds round the foot of a jar', ['1.2', 'pottery', 'gate', 'market'], 'object', uc2BrokenPottery);
   T('man-praying', 'Man kneeling in prayer', ['1.3', 'man', 'prayer', 'gate'], 'person', uc2PrayingMan);
@@ -713,4 +764,7 @@ function uc2Man(g, x, y, z) { const p = new THREE.Group(); p.position.set(x, y, 
   T('sunken-immersion-pool', 'Immersion pool sunk into the ground, steps going down into the water', ['2.12', 'water', 'baptism', 'temple'], 'structure', uc2SunkenPool);
   T('debt-record-on-ground', 'Record of debt lying on the ground', ['2.20', 'writing', 'debt', 'temple'], 'object', uc2DebtOnGround);
   T('skull-on-ground', 'Skull lying on the ground', ['2.20', 'death', 'temple'], 'object', uc2SkullOnGround);
+  T('digging-servant', 'Servant bent over a spade, digging, a heart above him', ['3.23', 'servant', 'work', 'house', 'love'], 'person', uc2DiggingServant);
+  T('jar-of-gold', 'Painted jar overflowing with gold coins', ['3.24', 'gold', 'reward', 'house'], 'object', uc2JarOfGold);
+  T('mean-man', 'Mean-looking muscular man, arms folded, scowling', ['3.25', 'man', 'wrong', 'house'], 'person', uc2MeanMan);
   T('glowing-statue-basin', 'Water basin with a small glowing statue', ['2.9', 'statue', 'water', 'temple', 'glow'], 'object', uc2GlowingStatueBasin); }

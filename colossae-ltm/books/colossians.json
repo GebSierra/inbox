@@ -372,9 +372,9 @@
           "objects": [
             { "id": "incense-burner", "what": "incense burner" },
             { "id": "servant", "what": "a servant" },
-            { "id": "candelabrum", "what": "oil lamps" },
-            { "id": "painted-jar", "what": "painted jar" },
-            { "id": "mini-temple", "what": "little shrine" }
+            { "id": "digging-servant", "what": "the servant digging, a heart over him" },
+            { "id": "jar-of-gold", "what": "jar overflowing with gold" },
+            { "id": "mean-man", "what": "a mean-looking man" }
           ]
         }
       ]
