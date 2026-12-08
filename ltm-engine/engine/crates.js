@@ -55,5 +55,10 @@ function gstallClearHigh(g) {
       keep.forEach((i, t) => { for (let j = 0; j < 3 * n; j++) arr[t * 3 * n + j] = a.array[i * n + j]; }); out.setAttribute(name, new THREE.BufferAttribute(arr, n, a.normalized)); }
     o.geometry = out; });
   g.updateMatrixWorld(true);
+  // the cut also takes the shelf boards the crates stood on, so lay a plank tabletop across the whole counter (owner: "the table is gone")
+  { const xs = CRATES.high.map(h => [h.x - h.w / 2, h.x + h.w / 2]).flat(), zs = CRATES.high.map(h => [h.z - h.d / 2, h.z + h.d / 2]).flat(), y0 = Math.min(...CRATES.high.map(h => h.y)) - .04;
+    const x0 = Math.min(...xs) - .06, x1 = Math.max(...xs) + .06, z0 = Math.min(...zs) - .04, z1 = Math.max(...zs) + .04, wood = mat('crTable', '#8a5a34', { map: TEX.wood });
+    const tb = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, .045, z1 - z0), wood); tb.position.set((x0 + x1) / 2, y0, (z0 + z1) / 2); tb.castShadow = tb.receiveShadow = true; c.add(tb);
+    g.updateMatrixWorld(true); }
   return CRATES.high.map(h => { const top = surfaceY(g, h.x * k, h.z * k, h.y * k); return { ...h, y: (top - .1) / k }; });
 }

@@ -102,6 +102,8 @@
   #mdtest.walk .mdbox{pointer-events:auto;width:min(420px,100%);padding:12px 14px 6px;max-height:55vh}
   #mdtest.walk .mdq{font-size:20px;margin:2px 0}
   .mdwhere{font-size:13px;color:#7a6a58;margin:0 0 6px}
+  #mdtest.walk.hid .mdbox{background:none;border:0;box-shadow:none;padding:0;width:auto}
+  .mdpill{font:inherit;font-size:15px;color:#fff8ee;background:var(--terra);border:0;border-radius:999px;padding:10px 20px;min-height:44px;box-shadow:0 4px 18px rgba(0,0,0,.3);cursor:pointer}
   .mdthree{display:flex;gap:6px}.mdthree .mdbig{flex:1;min-height:48px;font-size:15px;padding:6px 4px}
   .mdthree .g0{border-color:#b04a3a;color:#9a3a2a}.mdthree .g1{border-color:#c9952a;color:#8a6410}
   .mdres{list-style:none;padding:0;margin:0 0 6px;text-align:left;font-size:14px}.mdres li{padding:3px 0;border-bottom:1px solid #e4d6bc}.mdres span{color:#7a6a58;font-size:12px}

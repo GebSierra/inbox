@@ -215,7 +215,7 @@ if (MD) {
     refs = refs.slice(); if (TS.order === 'shuffle') shuffle(refs); else refs.sort((a, b) => { const [ac, av] = a.split(':').map(Number), [bc, bv] = b.split(':').map(Number); return ac - bc || av - bv; });
     Object.assign(TS, { q: refs.map(r => ({ ref: r })), res: [], total: refs.length, done: false, shown: false }); testEl.classList.add('walk'); nextCard(); }
   function nextCard() { TS.cur = TS.q.shift() || null; TS.shown = false; if (!TS.cur) { finishQuiz(); return; } goTo(TS.cur.ref); renderTest(); }
-  function finishQuiz() { TS.cur = null; TS.done = true; TS.q = []; testEl.classList.remove('walk'); hilite(null); renderTest(); }
+  function finishQuiz() { TS.cur = null; TS.done = true; TS.q = []; TS.hid = false; testEl.classList.remove('hid'); testEl.classList.remove('walk'); hilite(null); renderTest(); }
   // the camera: glide straight to the verse's room (no walking path), then pulse its gem
   let hl = null;
   function hilite(ref) {
@@ -260,7 +260,10 @@ if (MD) {
         ${TS.res.length ? '<div class="mdtwo"><button class="mdbig alt" data-a="copy">Copy</button><button class="mdbig alt" data-a="pic">Save as picture</button></div>' : '<p class="mdsub">No verses graded yet.</p>'}
         ${weak ? '<button class="mdbig" data-a="redo">Practice these</button>' : ''}<button class="mdbig${weak ? ' alt' : ''}" data-a="again">New quiz</button><button class="mdbig alt" data-a="close">Close</button>`; return; }
     const c = TS.cur, w = whereIs(c.ref), lab = tShort(ver), k = TS.res.length + 1, of = TS.res.length + TS.q.length + 1;
-    testIn.innerHTML = `<div class="mdtop"><span class="mdscore">${k} of ${of}</span><button class="mdlink" data-a="done">Finish Quiz</button></div>
+    // hidden: just a small tab, so the room can be looked around (drag) and walked (keys) freely
+    testEl.classList.toggle('hid', !!TS.hid);
+    if (TS.hid) { testIn.innerHTML = `<button class="mdpill" data-a="unhide">Show quiz · ${esc(c.ref)}</button>`; return; }
+    testIn.innerHTML = `<div class="mdtop"><span class="mdscore">${k} of ${of}</span><span><button class="mdlink" data-a="hide">Hide</button> · <button class="mdlink" data-a="done">Finish Quiz</button></span></div>
       <div class="mdq">${esc(refName(c.ref))}</div>${w ? `<div class="mdwhere">${esc(w.room)}</div>` : ''}
       ${TS.shown ? `<div class="mdans"><div class="mdv">“${esc(vtxt(c.ref) || '')}”</div><small>${lab}</small></div><div class="mdthree">${GRADES.map(([a, l], i) => `<button class="mdbig${i === 2 ? '' : ' alt'} g${i}" data-a="${a}">${l}</button>`).join('')}</div>`
         : '<p class="mdsub">Say the verse, then check.</p><button class="mdbig" data-a="reveal">Show the verse</button>'}`;
@@ -271,6 +274,7 @@ if (MD) {
     switch (b.dataset.a) {
       case 'start': startTest(TS.scope === 'weak' ? weakRefs().filter(r => verseLine(r)) : refsFor(TS.scope)); break; case 'close': hilite(null); testEl.classList.remove('walk'); closeTest(); break;
       case 'reveal': TS.shown = true; renderTest(); break;
+      case 'hide': TS.hid = true; renderTest(); break; case 'unhide': TS.hid = false; renderTest(); break;
       case 'miss': grade(0); break; case 'effort': grade(1); break; case 'got': grade(2); break;
       case 'done': finishQuiz(); break;
       case 'again': TS.cur = null; TS.done = false; renderTest(); break;
