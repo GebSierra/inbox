@@ -203,43 +203,80 @@ if (MD) {
     return { st, zone: `Chapter ${cnum(ch)} · ${ZONE[ch - 1]}`, room: st.name, spot: parts[0] || '', obj: parts.slice(1).join(' · ') }; }
   function openTest() { TS.on = true; TS.q = []; TS.cur = null; TS.done = false; testEl.hidden = false; renderTest(); loadText(ver).then(() => { if (TS.on) renderTest(); }); }
   function closeTest(silent) { if (!TS.on) return; TS.on = false; testEl.hidden = true; if (!silent && MODE === 'test') setMode(avail(prevMode) || prevMode === 'verse' ? prevMode : 'free', { persist: false }); }
+  // ---- Test yourself (rebuilt 2026-12-08, owner's design): it walks you through the palace. For each verse the camera glides to that
+  // room's standing spot and the verse's gem pulses; a small card at the bottom asks for the verse; you reveal it and grade yourself
+  // Missed it / With effort / Got it. Every grade is kept in this browser (HIST: the last 10 per verse), so the setup can offer your
+  // trouble spots. Finish Quiz any time: a results page you can copy as text or save as a picture, with "Practice these".
+  let HIST = {}; try { HIST = JSON.parse(lsGet('test-hist') || '{}') || {}; } catch (e) {}
+  const GRADES = [['miss', 'Missed it'], ['effort', 'With effort'], ['got', 'Got it']];
+  const weakRefs = () => Object.keys(HIST).filter(r => { const h = HIST[r] || [], last = h.slice(-3); return last.length && last.some(g => g < 2); });
+  TS.order = lsGet('t-order') || 'book';
   function startTest(refs) {
-    shuffle(refs); refs.sort((a, b) => (KNOWN[a] === 2) - (KNOWN[b] === 2)); const deck = refs.slice(0, 20);
-    Object.assign(TS, { q: deck.map(r => ({ ref: r, rev: pickDir(), tries: 0 })), got: 0, total: deck.length, first: 0, seen: 0, missed: [], done: false, shown: false }); nextCard(); }
-  function nextCard() { TS.cur = TS.q.shift() || null; TS.shown = false; if (!TS.cur) TS.done = true; renderTest(); }
-  function answer(ok) { const c = TS.cur; if (!c) return; if (c.tries === 0) { TS.seen++; if (ok) TS.first++; else TS.missed.push(c.ref); KNOWN[c.ref] = Math.max(KNOWN[c.ref] || 0, ok ? 2 : 1); lsSet('test', JSON.stringify(KNOWN)); }
-    c.tries++; if (ok) TS.got++; else { c.rev = pickDir(); TS.q.splice(Math.min(TS.q.length, 3 + Math.floor(Math.random() * 3)), 0, c); } nextCard(); }
+    refs = refs.slice(); if (TS.order === 'shuffle') shuffle(refs); else refs.sort((a, b) => { const [ac, av] = a.split(':').map(Number), [bc, bv] = b.split(':').map(Number); return ac - bc || av - bv; });
+    Object.assign(TS, { q: refs.map(r => ({ ref: r })), res: [], total: refs.length, done: false, shown: false }); testEl.classList.add('walk'); nextCard(); }
+  function nextCard() { TS.cur = TS.q.shift() || null; TS.shown = false; if (!TS.cur) { finishQuiz(); return; } goTo(TS.cur.ref); renderTest(); }
+  function finishQuiz() { TS.cur = null; TS.done = true; TS.q = []; testEl.classList.remove('walk'); hilite(null); renderTest(); }
+  // the camera: glide straight to the verse's room (no walking path), then pulse its gem
+  let hl = null;
+  function hilite(ref) {
+    if (hl) { hl.gem.scale.setScalar(1); hl.gem.material = hl.mat; hl = null; }
+    const w = ref && whereIs(ref); if (!w) return; const l = w.st.loci.find(x => x.v === +ref.split(':')[1]); if (!l || !l.gem) return;
+    hl = { gem: l.gem, mat: l.gem.material }; l.gem.material = l.gem.material.clone(); l.gem.material.emissive = new THREE.Color('#ffb020'); l.gem.material.emissiveIntensity = 1.2; }
+  (function pulse() { if (hl) hl.gem.scale.setScalar(1.9 + .5 * Math.sin(performance.now() / 260)); requestAnimationFrame(pulse); })();
+  function goTo(ref) { const w = whereIs(ref); if (!w) { hilite(null); return; } const i = STATIONS.indexOf(w.st);
+    if (i !== idx) { overview = false; idx = i - 1; goOrig(1); if (tween) tween.path = []; }
+    hilite(ref); }
+  function grade(gi) { const c = TS.cur; if (!c) return; TS.res.push({ ref: c.ref, g: gi });
+    (HIST[c.ref] ||= []).push(gi); HIST[c.ref] = HIST[c.ref].slice(-10); lsSet('test-hist', JSON.stringify(HIST));
+    KNOWN[c.ref] = gi === 2 ? 2 : Math.max(KNOWN[c.ref] === 2 ? 1 : KNOWN[c.ref] || 0, 1); lsSet('test', JSON.stringify(KNOWN)); nextCard(); }
   const chips = (k, list, cur) => `<div class="mdchips" data-k="${k}">${list.map(([v, l]) => `<button data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const sorted = list => list.slice().sort((a, b) => { const [ac, av] = a.ref.split(':').map(Number), [bc, bv] = b.ref.split(':').map(Number); return ac - bc || av - bv; });
+  function resultsText() { const by = gi => sorted(TS.res.filter(r => r.g === gi)), whereTxt = r => { const w = whereIs(r.ref); return w ? ` (${w.room}${w.obj ? ', ' + w.obj : ''})` : ''; };
+    const L = [`${BOOK} memory palace: quiz results`, new Date().toLocaleDateString(), `${by(2).length} got it · ${by(1).length} with effort · ${by(0).length} missed · ${TS.res.length} tested`, ''];
+    if (by(0).length) L.push('Missed (work on these):', ...by(0).map(r => '  ' + refName(r.ref) + whereTxt(r)), '');
+    if (by(1).length) L.push('With effort (review):', ...by(1).map(r => '  ' + refName(r.ref) + whereTxt(r)), '');
+    if (by(2).length) L.push('Got it:', '  ' + by(2).map(r => r.ref).join(', '));
+    return L.join('\n'); }
+  function savePicture() { const lines = resultsText().split('\n'), W = 900, lh = 30, H = 60 + lines.length * lh; const c = document.createElement('canvas'); c.width = W; c.height = H; const k = c.getContext('2d');
+    k.fillStyle = '#f4ead6'; k.fillRect(0, 0, W, H); k.fillStyle = '#3b2a1c'; lines.forEach((t, i) => { k.font = (i === 0 ? 'bold 28px' : /:$/.test(t) ? 'bold 22px' : '20px') + ' Georgia, serif'; k.fillText(t, 30, 50 + i * lh, W - 60); });
+    const a = document.createElement('a'); a.download = `${BOOK}-quiz-results.png`; a.href = c.toDataURL('image/png'); a.click(); }
   function renderTest() {
     if (!TS.on) return; const vtxt = ref => verseLine(ref);
-    if (!TS.cur && !TS.done) { // picker
-      const refs = refsFor(TS.scope), known = refs.filter(r => KNOWN[r] === 2).length, have = TEXT[ver] || (trOf(ver).file === 'verses.json' && Object.keys(VTEXT).length);
-      testIn.innerHTML = `<h2>Test yourself</h2><div class="mdlab">What to practice</div>${chips('scope', [['all', 'Whole book'], ...chList2().map(c => [c, `Chapter ${cnum(c)}`])], TS.scope)}
-        <div class="mdlab">Direction</div>${chips('dir', [['ref', 'Reference → text'], ['txt', 'Text → reference'], ['mixed', 'Mixed']], TS.dir)}
+    if (!TS.cur && !TS.done) { // setup
+      const weak = weakRefs().filter(r => verseLine(r)), scopes = [['all', 'Whole book'], ...chList2().map(c => [c, `Chapter ${cnum(c)}`])]; if (weak.length) scopes.push(['weak', `My trouble spots (${weak.length})`]);
+      if (TS.scope === 'weak' && !weak.length) TS.scope = 'all';
+      const refs = TS.scope === 'weak' ? weak : refsFor(TS.scope), have = TEXT[ver] || (trOf(ver).file === 'verses.json' && Object.keys(VTEXT).length);
+      testIn.innerHTML = `<h2>Test yourself</h2><p class="mdsub">You'll walk the palace. At each spot, say the verse, then check yourself.</p><div class="mdlab">What to practice</div>${chips('scope', scopes, TS.scope)}
+        <div class="mdlab">Order</div>${chips('order', [['book', 'Walk in order'], ['shuffle', 'Shuffled']], TS.order)}
         ${TR.length > 1 ? `<div class="mdlab">Bible version</div>${chips('ver', TR.map(t => [t.id, esc(t.label)]), ver)}` : ''}
-        <p class="mdfoot">${have ? `You knew ${known} of ${refs.length} verses so far.` : 'Loading the verses…'}</p>
+        <p class="mdfoot">${have ? `${refs.length} verses` : 'Loading the verses…'}</p>
         <button class="mdbig" data-a="start"${have && refs.length ? '' : ' disabled'}>Start</button><button class="mdbig alt" data-a="close">Close</button>`; return; }
-    if (TS.done) { const miss = TS.missed.length;
-      testIn.innerHTML = `<h2>Done</h2><p class="mdbigtxt">${TS.first} of ${TS.seen}</p><p class="mdsub">right the first time${miss ? `, ${miss} to look at again` : ''}.</p>
-        ${miss ? '<button class="mdbig" data-a="redo">Practice the missed ones</button>' : ''}<button class="mdbig${miss ? ' alt' : ''}" data-a="again">Test again</button><button class="mdbig alt" data-a="close">Close</button>`; return; }
-    const c = TS.cur, r = c.rev, w = TS.shown ? whereIs(c.ref) : null, lab = tShort(ver);
-    const front = r ? `<div class="mdv">“${esc(vtxt(c.ref) || '')}”</div><div class="mdq">Where is this?</div>` : `<div class="mdq">What does ${esc(refName(c.ref))} say?</div>`;
-    let back = '';
-    if (TS.shown) back = r ? `<div class="mdans"><b>${esc(refName(c.ref))}</b>${w ? `<div class="mdwhere">${esc(w.zone)}<br>${esc(w.room)} · ${esc(w.spot)}${w.obj ? ': ' + esc(w.obj) : ''}</div>` : ''}</div>`
-      : `<div class="mdans"><div class="mdv">“${esc(vtxt(c.ref) || '')}”</div><small>${esc(refName(c.ref))} · ${lab}</small></div>`;
-    testIn.innerHTML = `<div class="mdtop"><span class="mdscore">${TS.got} of ${TS.total} got it</span><button class="mdlink" data-a="done">Done</button></div>${front}${back}
-      ${TS.shown ? `${r && w ? '<button class="mdbig alt" data-a="there">Take me there</button>' : ''}<div class="mdtwo"><button class="mdbig alt" data-a="no">Not yet</button><button class="mdbig" data-a="yes">Got it</button></div>` : '<button class="mdbig" data-a="reveal">Reveal answer</button>'}`;
+    if (TS.done) { const n = gi => TS.res.filter(r => r.g === gi).length, list = gi => sorted(TS.res.filter(r => r.g === gi)), weak = TS.res.filter(r => r.g < 2).length;
+      const row = r => { const w = whereIs(r.ref); return `<li><b>${esc(r.ref)}</b>${w ? ` <span>${esc(w.room)}${w.obj ? ' · ' + esc(w.obj) : ''}</span>` : ''}</li>`; };
+      testIn.innerHTML = `<h2>Quiz results</h2><p class="mdbigtxt">${n(2)} of ${TS.res.length}</p><p class="mdsub">got it · ${n(1)} with effort · ${n(0)} missed</p>
+        ${n(0) ? `<div class="mdlab">Missed: work on these</div><ul class="mdres">${list(0).map(row).join('')}</ul>` : ''}
+        ${n(1) ? `<div class="mdlab">With effort: review</div><ul class="mdres">${list(1).map(row).join('')}</ul>` : ''}
+        ${n(2) ? `<div class="mdlab">Got it</div><p class="mdgot">${list(2).map(r => esc(r.ref)).join(', ')}</p>` : ''}
+        ${TS.res.length ? '<div class="mdtwo"><button class="mdbig alt" data-a="copy">Copy</button><button class="mdbig alt" data-a="pic">Save as picture</button></div>' : '<p class="mdsub">No verses graded yet.</p>'}
+        ${weak ? '<button class="mdbig" data-a="redo">Practice these</button>' : ''}<button class="mdbig${weak ? ' alt' : ''}" data-a="again">New quiz</button><button class="mdbig alt" data-a="close">Close</button>`; return; }
+    const c = TS.cur, w = whereIs(c.ref), lab = tShort(ver), k = TS.res.length + 1, of = TS.res.length + TS.q.length + 1;
+    testIn.innerHTML = `<div class="mdtop"><span class="mdscore">${k} of ${of}</span><button class="mdlink" data-a="done">Finish Quiz</button></div>
+      <div class="mdq">${esc(refName(c.ref))}</div>${w ? `<div class="mdwhere">${esc(w.room)}</div>` : ''}
+      ${TS.shown ? `<div class="mdans"><div class="mdv">“${esc(vtxt(c.ref) || '')}”</div><small>${lab}</small></div><div class="mdthree">${GRADES.map(([a, l], i) => `<button class="mdbig${i === 2 ? '' : ' alt'} g${i}" data-a="${a}">${l}</button>`).join('')}</div>`
+        : '<p class="mdsub">Say the verse, then check.</p><button class="mdbig" data-a="reveal">Show the verse</button>'}`;
   }
   const chList2 = () => VERSES.map((n, i) => i + 1).filter(c => c <= BUILT);
   testIn.onclick = e => { const b = e.target.closest('button'); if (!b) return; const chip = b.closest('.mdchips');
-    if (chip) { const k = chip.dataset.k, v = b.dataset.v; if (k === 'ver') { setVer(v); return; } TS[k] = v; lsSet(k === 'scope' ? 't-scope' : 't-dir', v); renderTest(); return; }
+    if (chip) { const k = chip.dataset.k, v = b.dataset.v; if (k === 'ver') { setVer(v); return; } TS[k] = v; lsSet(k === 'scope' ? 't-scope' : k === 'order' ? 't-order' : 't-dir', v); renderTest(); return; }
     switch (b.dataset.a) {
-      case 'start': startTest(refsFor(TS.scope)); break; case 'close': closeTest(); break;
-      case 'reveal': TS.shown = true; renderTest(); break; case 'yes': answer(true); break; case 'no': answer(false); break;
-      case 'done': TS.cur = null; TS.done = true; TS.q = []; renderTest(); break;
+      case 'start': startTest(TS.scope === 'weak' ? weakRefs().filter(r => verseLine(r)) : refsFor(TS.scope)); break; case 'close': hilite(null); testEl.classList.remove('walk'); closeTest(); break;
+      case 'reveal': TS.shown = true; renderTest(); break;
+      case 'miss': grade(0); break; case 'effort': grade(1); break; case 'got': grade(2); break;
+      case 'done': finishQuiz(); break;
       case 'again': TS.cur = null; TS.done = false; renderTest(); break;
-      case 'redo': { const refs = TS.missed.slice(); TS.cur = null; TS.done = false; startTest(refs); break; }
-      case 'there': { const w = whereIs(TS.cur.ref); if (w) flyToStation(STATIONS.indexOf(w.st)); break; }
+      case 'redo': { const refs = TS.res.filter(r => r.g < 2).map(r => r.ref); TS.cur = null; TS.done = false; startTest(refs); break; }
+      case 'copy': { const t = resultsText(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = 'Copied'; }, () => { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); b.textContent = 'Copied'; } catch (e) {} ta.remove(); }); break; }
+      case 'pic': savePicture(); break;
     } };
   function flyToStation(i) { const st = STATIONS[i]; closeTest(true); TS.cur = null; setMode('verse');
     overview = true; tween = null; doll.target.set(st.x, 0, st.z); doll.theta = Math.atan2(st.x - st.look[0], st.z - st.look[2]); doll.dist = 55; doll.userTilt = false;
