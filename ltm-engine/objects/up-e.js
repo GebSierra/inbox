@@ -174,7 +174,8 @@ function ueFishingBoat(g, x, y, z) {
   box(.05, .3 * s, .06, 'wood', 0, -drop + .03, -L, b).rotation.x = .3;
   // two oars laid along the boat, and a heap of net with corks in the stern
   const r = ueRng(5531);
-  for (const sx of [-1, 1]) { const ox = sx * .11 * s, a = [ox, ty + .06, -.9 * s], c = [ox * 1.4, ty + .06, .85 * s]; ueLimb(b, a, c, .017, .017, 'woodLt', 5); const bl = box(.1, .02, .3, 'woodLt', c[0], c[1] - .01, c[2] + .06, b); bl.rotation.y = 0; }
+  // (owner 2026-12-08: the oars used to run past bow and stern and poke out through the narrowing sides; now they lie inside, on the seats)
+  for (const sx of [-1, 1]) { const ox = sx * .1 * s, a = [ox, ty + .06, -.62 * s], c = [ox * 1.15, ty + .06, .38 * s]; ueLimb(b, a, c, .017, .017, 'woodLt', 5); const bl = box(.09, .02, .26, 'woodLt', c[0], c[1] - .01, c[2] + .14, b); bl.rotation.y = 0; }
   const net = add(new THREE.SphereGeometry(.2 * s, 7, 5), mat('netHeap', '#7a6a50'), 0, ty + .02, -.7 * s, b); net.scale.set(1.2, .5, 1.1);
   for (let i = 0; i < 5; i++) add(new THREE.SphereGeometry(.028, 5, 3), 'cork', r(-.16, .16), ty + .1, -.7 * s + r(-.14, .14), b);
   // the mooring pile (off the bow, to the side) and the rope from the bow to it
