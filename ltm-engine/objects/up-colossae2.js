@@ -947,6 +947,31 @@ function uc2Messenger(g, x, y, z) {
   return y + 1.95;
 }
 
+// ---- 4:10 the donkey as an aristocrat: a tall black silk top hat between its ears and round gold spectacles on its face ----
+function uc2AristocratDonkey(g, x, y, z) {
+  const sub = new THREE.Group(); g.add(sub); const top = OBJECTS.get('grey-donkey').fn(sub, x, y, z);
+  // find the head from the donkey's own shape: the top tenth of its height is the head and ears; forward is body centre -> head
+  sub.updateWorldMatrix(true, true); const inv = sub.matrixWorld.clone().invert(), pts = [], v = uc2V(0, 0, 0);
+  sub.traverse(o => { if (!o.isMesh) return; const q = o.geometry.attributes.position; for (let i = 0; i < q.count; i += 3) { v.fromBufferAttribute(q, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); pts.push(v.clone()); } });
+  let ymax = -1e9, ymin = 1e9; for (const p of pts) { ymax = Math.max(ymax, p.y); ymin = Math.min(ymin, p.y); }
+  const H = ymax - ymin, topPts = pts.filter(p => p.y > ymax - H * .22), c = uc2V(0, 0, 0); topPts.forEach(p => c.add(p)); c.divideScalar(topPts.length || 1);
+  const body = uc2V(0, 0, 0); pts.forEach(p => body.add(p)); body.divideScalar(pts.length || 1);
+  const fwd = uc2V(c.x - body.x, 0, c.z - body.z).normalize(), yaw = Math.atan2(fwd.x, fwd.z);
+  // the head's front: the farthest-forward point near head height
+  let front = c.clone(), fd = -1e9; for (const p of pts) { if (p.y < ymax - H * .45) continue; const d = (p.x - c.x) * fwd.x + (p.z - c.z) * fwd.z; if (d > fd) { fd = d; front = p; } }
+  const silk = mat('uc2Silk', '#16141a', { roughness: .35, metalness: .1, flatShading: false }), band = mat('uc2HatBand', '#6a1420'), gold = mat('uc2SpecGold', '#d9a93a', { metalness: .7, roughness: .3 }),
+    glass = new THREE.MeshStandardMaterial({ color: '#cfe6f2', transparent: true, opacity: .35, roughness: .05, metalness: .2 });
+  // the top hat, sat between the ears and tipped back a little
+  const hat = new THREE.Group(); hat.position.set(c.x - fwd.x * .02, ymax - H * .12, c.z - fwd.z * .02); hat.rotation.set(-.15, yaw, 0, 'YXZ'); sub.add(hat);
+  cyl(.15, .15, .015, 24, silk, 0, 0, 0, hat); cyl(.095, .1, .26, 20, silk, 0, .012, 0, hat); cyl(.1, .1, .045, 20, band, 0, .02, 0, hat);
+  // round spectacles on the face, a little behind the front of the muzzle, on the bridge of the nose
+  const sp = new THREE.Group(); const t = .72; sp.position.set(c.x + (front.x - c.x) * t + fwd.x * .05, c.y + (front.y - c.y) * t + .04, c.z + (front.z - c.z) * t + fwd.z * .05); sp.rotation.set(0, yaw, 0); sub.add(sp);
+  for (const k of [-1, 1]) { const r = add(new THREE.TorusGeometry(.042, .011, 8, 20), gold, k * .048, 0, .0, sp); add(new THREE.CircleGeometry(.04, 16), glass, k * .048, 0, .002, sp);
+    const arm = add(new THREE.BoxGeometry(.009, .009, .14), gold, k * .09, 0, -.07, sp); }
+  add(new THREE.BoxGeometry(.012, .01, .01), gold, 0, .01, 0, sp);
+  return Math.max(top, y + ymax - H * .12 + .3);
+}
+
 { const T = (id, label, tags, kind, fn) => defObject(id, fn, { label, origin: 'colossae ' + tags[0], tags: tags.slice(1), kind });
   T('broken-pottery', 'Broken pottery: sherds round the foot of a jar', ['1.2', 'pottery', 'gate', 'market'], 'object', uc2BrokenPottery);
   T('man-praying', 'Man kneeling in prayer', ['1.3', 'man', 'prayer', 'gate'], 'person', uc2PrayingMan);
@@ -997,4 +1022,5 @@ function uc2Messenger(g, x, y, z) {
   T('hidden-mystery', 'Paving slab lifted up, a glowing question mark under it', ['1.26', 'mystery', 'market'], 'object', uc2HiddenMystery);
   T('paving-clock', 'Clock with Roman numerals on a short stone pedestal', ['1.5', 'time', 'gate', 'market'], 'object', uc2PavingClock);
   T('messenger-heart-letter', 'Messenger holding out a letter with a red heart seal', ['4.8', 'messenger', 'letter', 'love', 'river'], 'person', uc2Messenger);
+  T('aristocrat-donkey', 'Donkey in a top hat and round spectacles', ['4.10', 'animal', 'donkey', 'river', 'aristocrat'], 'animal', uc2AristocratDonkey);
   T('glowing-statue-basin', 'Water basin with a small glowing statue', ['2.9', 'statue', 'water', 'temple', 'glow'], 'object', uc2GlowingStatueBasin); }
