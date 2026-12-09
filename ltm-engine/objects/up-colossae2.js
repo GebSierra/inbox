@@ -803,12 +803,28 @@ function uc2AxeStumpCross(g, x, y, z) {
   uc2Lathe(g, [[0, 0], [.62, 0], [.5, .08], [.42, .2], [.4, .55], [0, .55]], bark, x, y - .02, z, 14);
   add(new THREE.CylinderGeometry(.39, .39, .02, 14), cut, x, y + .54, z, g);
   for (const r of [.1, .2, .3]) add(new THREE.TorusGeometry(r, .006, 3, 18), ring, x, y + .552, z, g).rotation.x = Math.PI / 2;
-  // the axe from 2:11 (same pale haft, same steel head), its blade bitten into the front-right of the cut face, the haft slanting up and out
-  const ax = new THREE.Group(); ax.position.set(x + .16, y + .55, z + .08); ax.rotation.set(0, -.6, 0); g.add(ax);
-  const hd = new THREE.Shape(); hd.moveTo(-.05, .12); hd.lineTo(.05, .12); hd.lineTo(.09, -.03); hd.quadraticCurveTo(0, -.08, -.09, -.03); hd.lineTo(-.05, .12);   // the blade, edge down
-  const hg = new THREE.ExtrudeGeometry(hd, { depth: .045, bevelEnabled: true, bevelThickness: .008, bevelSize: .008, bevelSegments: 1 }); hg.translate(0, 0, -.0225);
-  add(hg, head, 0, 0, 0, ax);   // the lower third is sunk in the wood
-  const hgeo = new THREE.CylinderGeometry(.03, .034, .75, 8); hgeo.translate(0, .375, 0); const hm = add(hgeo, haft, 0, .1, 0, ax); hm.rotation.z = -1.0;   // from the head's eye up and out
+  // the axe (owner 2026-12-08: "make the axe head look more real"): a forged head in the same plane as the haft: a squared poll
+  // round the eye, a narrow neck, and a flared blade with a curved cutting edge whose bright sharpened strip is sunk in the wood;
+  // the haft runs out of the eye and slants up away from the stump
+  const ax = new THREE.Group(); ax.position.set(x + .1, y + .74, z + .06); ax.rotation.order = 'YXZ'; ax.rotation.set(-.5, -.6, 0); g.add(ax);
+  const steel = mat('uc2AxeSteel2', '#a4aab0', { metalness: .4, roughness: .35, flatShading: false }), poll = mat('uc2AxePoll2', '#6e7276', { metalness: .35, roughness: .5 }),
+    edge = mat('uc2AxeEdge', '#d8dde2', { metalness: .9, roughness: .15, flatShading: false });
+  const hd = new THREE.Shape();   // x along the haft, y down toward the edge (the edge at about y -.2)
+  hd.moveTo(-.045, .035); hd.lineTo(.045, .035); hd.lineTo(.045, -.02); hd.lineTo(.03, -.075); hd.quadraticCurveTo(.07, -.13, .11, -.2);
+  hd.quadraticCurveTo(0, -.245, -.11, -.2); hd.quadraticCurveTo(-.07, -.13, -.03, -.075); hd.lineTo(-.045, -.02); hd.lineTo(-.045, .035);
+  const hg = new THREE.ExtrudeGeometry(hd, { depth: .03, bevelEnabled: true, bevelThickness: .012, bevelSize: .006, bevelSegments: 2, curveSegments: 10 }); hg.translate(0, 0, -.015);
+  // taper the blade toward the edge: squeeze z as y goes down
+  { const q = hg.attributes.position; for (let i = 0; i < q.count; i++) { const yy = q.getY(i); q.setZ(i, q.getZ(i) * Math.max(.25, 1 + Math.min(0, yy + .02) * 3.6)); } hg.computeVertexNormals(); }
+  const axHead = add(hg, steel, 0, 0, 0, ax); axHead.rotation.y = Math.PI / 2;
+  add(new THREE.BoxGeometry(.075, .05, .1), poll, 0, .012, 0, ax);   // the thick poll round the eye
+  const eg = new THREE.Shape(); eg.moveTo(.11, -.2); eg.quadraticCurveTo(0, -.245, -.11, -.2); eg.lineTo(-.1, -.185); eg.quadraticCurveTo(0, -.225, .1, -.185); eg.lineTo(.11, -.2);
+  const em = add(new THREE.ExtrudeGeometry(eg, { depth: .012, bevelEnabled: false }), edge, 0, 0, -.006, ax); em.rotation.y = Math.PI / 2;
+  // the haft through the eye, its end flared into a knob, rising away from the stump
+  const hgeo = new THREE.CylinderGeometry(.024, .03, .72, 10); hgeo.translate(0, .36, 0);
+  const hm = add(hgeo, haft, 0, 0, 0, ax); hm.rotation.x = -Math.PI / 2 + .0; hm.rotation.set(Math.PI / 2, 0, 0);
+  add(new THREE.SphereGeometry(.036, 10, 8), haft, 0, 0, .72, ax).scale.set(1, .8, 1.2);
+  // a split in the cut face where the blade bites
+  add(new THREE.BoxGeometry(.24, .006, .02), mat('uc2Split', '#3a2416'), x + .1, y + .552, z + .06, g).rotation.y = -.6 + Math.PI / 2;
   // the little cross growing up out of the back-left of the stump, with a soft warm glow
   const cx = x - .12, cz = z - .1, cy0 = y + .55;
   box(.07, .62, .07, cw, cx, cy0, cz, g); box(.36, .07, .07, cw, cx, cy0 + .42, cz, g);
