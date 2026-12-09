@@ -458,8 +458,8 @@
             { "id": "axe-stump-cross", "what": "stump with an axe and a little cross" },
             { "id": "waving-elder", "what": "a bearded man waving" },
             { "id": "signpost", "what": "signpost" },
-            { "id": "travellers-pack", "what": "traveller’s pack" },
-            { "id": "mini-house", "what": "a little house" },
+            { "id": "physician-with-imp", "what": "a doctor in white waving" },
+            { "id": "mini-house-ancient", "what": "a little house" },
             { "id": "milestone", "extra": true, "what": "milestone" }
           ]
         },

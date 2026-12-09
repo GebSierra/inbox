@@ -853,6 +853,62 @@ function uc2MiniHouse(g, x, y, z) {
   return y + .06 + H + Math.tan(pitch) * half + .05;
 }
 
+// ---- 4:15 (second version) a little ancient house: mud-brick walls under ochre plaster, a flat roof of poles and packed earth with
+// the pole ends sticking out, a low parapet, a plank door, a small dark window slit, and a ladder up to the roof ----
+function uc2MiniHouseAncient(g, x, y, z) {
+  const plaster = mat('uc2AncPlaster', '#d8bf94', { roughness: .95 }), brick = mat('uc2AncBrick', '#b89468', { roughness: .95 }), earth = mat('uc2AncRoof', '#9a7c58', { roughness: 1 }),
+    pole = mat('uc2AncPole', '#6a4a2e', { map: TEX.wood }), plank = mat('uc2AncDoor', '#5a3c24', { map: TEX.wood }), dark = mat('uc2AncDark', '#1e1812'), stone = mat('uc2AncStone', '#9a907e', { roughness: .9 });
+  const W = .95, D = .75, H = .62;
+  // a stone footing, then the plastered walls, with patches where the plaster has fallen off to show the bricks
+  box(W + .06, .08, D + .06, stone, x, y, z, g);
+  box(W, H, D, plaster, x, y + .08, z, g);
+  for (const [px, py, w, h] of [[-.3, .45, .12, .08], [.33, .2, .1, .07], [.1, .55, .08, .05]]) box(w, h, .01, brick, x + px, y + .08 + py - h / 2, z + D / 2 + .002, g);
+  for (const [k, py] of [[0, .45], [1, .48], [2, .46]]) { const xx = x + .3 + k * .04; box(.035, .02, .01, mat('uc2AncJoint', '#8a6a48'), xx, y + .08 + py, z + D / 2 + .008, g); }
+  // the flat roof: a slab of packed earth on poles whose ends stick out of the front and back walls, and a low parapet round the top
+  box(W + .04, .06, D + .04, earth, x, y + .08 + H, z, g);
+  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const c = add(new THREE.CylinderGeometry(.022, .022, .1, 6), pole, x - W / 2 + .1 + i * (W - .2) / 5, y + .08 + H - .03, z + s * (D / 2 + .04), g); c.rotation.x = Math.PI / 2; }
+  for (const [w, d, px, pz] of [[W + .04, .04, 0, -(D + .04) / 2 + .02], [W + .04, .04, 0, (D + .04) / 2 - .02], [.04, D + .04, -(W + .04) / 2 + .02, 0], [.04, D + .04, (W + .04) / 2 - .02, 0]]) box(w, .07, d, plaster, x + px, y + .08 + H + .06, z + pz, g);
+  // front: a heavy plank door under a wooden lintel, a high narrow window slit, a worn stone threshold
+  box(.22, .4, .02, plank, x - .18, y + .08, z + D / 2 + .006, g);
+  for (let i = 1; i < 4; i++) box(.004, .4, .022, dark, x - .18 - .11 + i * .055, y + .08, z + D / 2 + .007, g);
+  box(.3, .045, .06, pole, x - .18, y + .5, z + D / 2 + .02, g);
+  box(.06, .14, .02, dark, x + .24, y + .4, z + D / 2 + .004, g);
+  box(.3, .03, .1, stone, x - .18, y, z + D / 2 + .07, g);
+  // a ladder leaning against the right wall, up to the roof
+  const lad = new THREE.Group(); lad.position.set(x + W / 2 + .12, y, z + .05); lad.rotation.set(0, 0, .2); g.add(lad);
+  for (const s of [-1, 1]) cyl(.014, .014, .9, 5, pole, 0, 0, s * .1, lad);
+  for (let i = 0; i < 5; i++) { const r = add(new THREE.CylinderGeometry(.01, .01, .2, 5), pole, 0, .14 + i * .16, 0, lad); r.rotation.x = Math.PI / 2; }
+  // a water jar by the door
+  uc2Lathe(g, [[0, 0], [.05, 0], [.08, .06], [.085, .13], [.05, .2], [.035, .23], [.045, .25], [0, .25]], mat('uc2AncJar', '#b8673e', { roughness: .85 }), x + .08, y + .02, z + D / 2 + .1, 12);
+  return y + .08 + H + .14;
+}
+
+// ---- 4:14 Luke the beloved physician in a white robe, waving, his raised hand wrapped in a bandage, a red heart over him; and a little
+// cartoon red imp at his feet (Demas: "dee-mas", a demon) ----
+function uc2Physician(g, x, y, z) {
+  const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = uc2FaceCentre(g, x, z) * .35; g.add(p);
+  upPerson(p, '#f4f0e4', { hair: 2, skin: 2, cloak: '#e6e0d0', arms: 'wave' });
+  const wrap = mat('uc2Bandage', '#fbfaf4', { roughness: .9 });
+  for (let i = 0; i < 3; i++) { const t = add(new THREE.TorusGeometry(.036, .012, 5, 10), wrap, .44 + i * .008, 1.63 + i * .03, .12, p); t.rotation.set(Math.PI / 2, 0, .1); }
+  // a short brown beard
+  const bd = mat('uc2BeardBrown', '#5a3a22', { roughness: .95 }); uc2Ball(p, .062, bd, 0, 1.335, .095, 1.1, .95, .6, 10);
+  // a heart hovering over his head (beloved)
+  const hs = new THREE.Shape(); hs.moveTo(0, -.12); hs.bezierCurveTo(-.2, .02, -.12, .14, 0, .06); hs.bezierCurveTo(.12, .14, .2, .02, 0, -.12);
+  const hg = new THREE.ExtrudeGeometry(hs, { depth: .04, bevelEnabled: true, bevelThickness: .015, bevelSize: .015, bevelSegments: 2 });
+  add(hg, mat('uc2HeartRed', '#d42a3a', { roughness: .35, emissive: '#5a0810' }), 0, 2.02, 0, p);
+  uc2Glow(p, 0, 2.02, .03, .6, '#ff8a8a', .35);
+  // the imp: knee-high, red, two little horns, a pointed tail, a cheeky grin, standing by his left foot
+  const imp = new THREE.Group(); imp.position.set(-.42, 0, .15); imp.rotation.y = .3; p.add(imp);
+  const red = mat('uc2ImpRed', '#c8281e', { roughness: .5 }), horn = mat('uc2ImpHorn', '#f0e6c8'), black = mat('uc2ImpEye', '#111');
+  uc2Ball(imp, .1, red, 0, .2, 0, 1, 1.15, .9); uc2Ball(imp, .09, red, 0, .4, .01);
+  for (const s of [-1, 1]) { const h = add(new THREE.ConeGeometry(.025, .09, 6), horn, s * .05, .5, 0, imp); h.rotation.z = -s * .4;
+    uc2Ball(imp, .014, black, s * .03, .42, .08); cyl(.022, .02, .1, 6, red, s * .05, 0, 0, imp); const a = add(new THREE.CylinderGeometry(.018, .016, .13, 6), red, s * .12, .23, .02, imp); a.rotation.z = s * .7; }
+  add(new THREE.TorusGeometry(.03, .007, 4, 8, Math.PI), black, 0, .385, .082, imp).rotation.z = Math.PI;
+  const tl = add(new THREE.CylinderGeometry(.008, .012, .2, 5), red, 0, .15, -.12, imp); tl.rotation.x = -1.0;
+  add(new THREE.ConeGeometry(.025, .05, 4), red, 0, .24, -.2, imp).rotation.x = -1.0;
+  return y + 2.2;
+}
+
 { const T = (id, label, tags, kind, fn) => defObject(id, fn, { label, origin: 'colossae ' + tags[0], tags: tags.slice(1), kind });
   T('broken-pottery', 'Broken pottery: sherds round the foot of a jar', ['1.2', 'pottery', 'gate', 'market'], 'object', uc2BrokenPottery);
   T('man-praying', 'Man kneeling in prayer', ['1.3', 'man', 'prayer', 'gate'], 'person', uc2PrayingMan);
@@ -887,7 +943,9 @@ function uc2MiniHouse(g, x, y, z) {
   T('servant', 'Servant in an apron with a basket', ['3.22', 'person', 'house', 'servant'], 'person', uc2Servant);
   T('axe-stump-cross', 'Chopping stump with the axe in it and a small cross rising from it', ['4.11', 'axe', 'cross', 'wood', 'river'], 'object', uc2AxeStumpCross);
   T('waving-elder', 'Bearded older man smiling and waving', ['4.12', 'man', 'greeting', 'river'], 'person', uc2WavingElder);
-  T('mini-house', 'Little whitewashed house with a red roof', ['4.15', 'house', 'church', 'river'], 'structure', uc2MiniHouse);
+  T('mini-house', 'Little modern-looking whitewashed house with a red roof', ['4.15', 'house', 'church', 'river'], 'structure', uc2MiniHouse);
+  T('mini-house-ancient', 'Little ancient house: mud-brick, flat roof, ladder', ['4.15', 'house', 'church', 'river'], 'structure', uc2MiniHouseAncient);
+  T('physician-with-imp', 'Physician in white waving a bandaged hand, a heart above him, a little red imp at his feet', ['4.14', 'man', 'doctor', 'river'], 'person', uc2Physician);
   T('boat-with-servant', 'Fishing boat with a servant standing in it', ['4.1', 'river', 'boat', 'servant'], 'object', uc2BoatWithServant);
   T('door-in-frame', 'Wooden door standing ajar in a stone frame', ['4.3', 'door', 'structure'], 'structure', uc2Door);
   T('laundry-with-ticks', 'Drying laundry covered in ticks', ['4.7', 'river', 'textile', 'insects'], 'object', uc2LaundryTicks);
