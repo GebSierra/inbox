@@ -986,6 +986,33 @@ function uc2AristocratDonkey(g, x, y, z) {
   return Math.max(top, y + ymax - H * .12 + .3);
 }
 
+// ---- 4:12 Epaphras ("a puffy grass"): the bearded man kneeling in prayer, face lifted, brows raised in earnest, among clumps of
+// tall grass topped with soft white puffy plumes ----
+function uc2Epaphras(g, x, y, z) {
+  const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = uc2FaceCentre(g, x, z) * .35; g.add(p);
+  upPerson(p, '#3f6f8a', { pose: 'kneel', arms: 'pray', hair: 3, skin: 0, cloak: '#8a5a2e' });
+  // find the head: the topmost part of the figure
+  p.updateWorldMatrix(true, true); const inv = p.matrixWorld.clone().invert(); let top = 0, hx = 0, hz = 0;
+  p.traverse(o => { if (!o.isMesh) return; const b = new THREE.Box3().setFromObject(o); const t = uc2V(0, b.max.y, 0).applyMatrix4(inv).y; if (t > top) { top = t; const c = b.getCenter(uc2V(0, 0, 0)).applyMatrix4(inv); hx = c.x; hz = c.z; } });
+  const hy = top - .13, fz = hz + .1;
+  // grey beard and moustache, as before
+  const bd = mat('uc2BeardGrey', '#9a9384', { roughness: .95 });
+  uc2Ball(p, .062, bd, hx, hy - .1, fz - .015, 1.1, 1, .6, 12); uc2Ball(p, .045, bd, hx, hy - .155, fz - .005, .95, 1.1, .7, 10);
+  for (const k of [-1, 1]) uc2Ball(p, .03, bd, hx + k * .055, hy - .06, fz - .03, .7, 1.3, .7, 8);
+  add(new THREE.BoxGeometry(.06, .013, .02), bd, hx, hy - .055, fz + .005, p);
+  // earnest: brows raised and drawn up toward the middle, eyes lifted
+  const brow = mat('uc2Brow', '#5a5248');
+  for (const k of [-1, 1]) { const b = add(new THREE.BoxGeometry(.05, .013, .015), brow, hx + k * .032, hy + .06, fz + .003, p); b.rotation.z = -k * .35; }
+  // puffy grass: clumps of long blades with soft white plumes on tall stems, round his knees and beside him
+  const rnd = upRng(412), blade = mat('uc2Blade', '#7a9a48', { side: THREE.DoubleSide }), blade2 = mat('uc2Blade2', '#5e7e36', { side: THREE.DoubleSide }), plume = mat('uc2Plume', '#f4efe0', { roughness: 1, flatShading: false }), stem = mat('uc2Stem3', '#b8a870');
+  for (const [cx, cz, n] of [[-.42, .2, 1], [.45, .15, 1.2], [-.3, -.3, .9], [.38, -.32, .8], [.62, .42, .65]]) {
+    for (let k = 0; k < 14; k++) { const a = rnd() * 6.28, L = (.35 + rnd() * .3) * n; const bl = add(new THREE.ConeGeometry(.02, L, 3), k % 2 ? blade : blade2, cx + Math.cos(a) * .05, L / 2, cz + Math.sin(a) * .05, p); bl.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); }
+    for (let k = 0; k < 3; k++) { const a = rnd() * 6.28, L = (.6 + rnd() * .3) * n, tx = cx + Math.cos(a) * .1, tz = cz + Math.sin(a) * .1;
+      uc2Limb(p, [cx, 0, cz], [tx, L, tz], .006, stem); const pl = uc2Ball(p, .07 * n, plume, tx, L + .06 * n, tz, .75, 1.5, .75, 10); pl.rotation.set(Math.sin(a) * .2, 0, -Math.cos(a) * .2); }
+  }
+  return y + top + .1;
+}
+
 { const T = (id, label, tags, kind, fn) => defObject(id, fn, { label, origin: 'colossae ' + tags[0], tags: tags.slice(1), kind });
   T('broken-pottery', 'Broken pottery: sherds round the foot of a jar', ['1.2', 'pottery', 'gate', 'market'], 'object', uc2BrokenPottery);
   T('man-praying', 'Man kneeling in prayer', ['1.3', 'man', 'prayer', 'gate'], 'person', uc2PrayingMan);
@@ -1037,4 +1064,5 @@ function uc2AristocratDonkey(g, x, y, z) {
   T('paving-clock', 'Clock with Roman numerals on a short stone pedestal', ['1.5', 'time', 'gate', 'market'], 'object', uc2PavingClock);
   T('messenger-heart-letter', 'Messenger holding out a letter with a red heart seal', ['4.8', 'messenger', 'letter', 'love', 'river'], 'person', uc2Messenger);
   T('aristocrat-donkey', 'Donkey in a top hat and round spectacles', ['4.10', 'animal', 'donkey', 'river', 'aristocrat'], 'animal', uc2AristocratDonkey);
+  T('epaphras-praying-grass', 'Bearded man kneeling in earnest prayer among puffy grass', ['4.12', 'man', 'prayer', 'grass', 'river'], 'person', uc2Epaphras);
   T('glowing-statue-basin', 'Water basin with a small glowing statue', ['2.9', 'statue', 'water', 'temple', 'glow'], 'object', uc2GlowingStatueBasin); }

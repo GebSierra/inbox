@@ -456,7 +456,7 @@
           "layout": { "dais": "stones" },
           "objects": [
             { "id": "axe-stump-cross", "what": "stump with an axe and a little cross" },
-            { "id": "waving-elder", "what": "a bearded man waving" },
+            { "id": "epaphras-praying-grass", "what": "a bearded man kneeling in prayer among puffy grass" },
             { "id": "signpost", "what": "signpost" },
             { "id": "physician-with-imp", "what": "a doctor in white waving" },
             { "id": "mini-house-ancient", "what": "a little house" },
