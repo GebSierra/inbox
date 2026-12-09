@@ -21,9 +21,9 @@ defBuilder('colossae.gate', r => { // ROOM 1 — the city gate (seen from outsid
   uc2PrayingMan(g, 2.4, 0, -2.4, 0, 1.15);   // facing into town (owner: "facing the opposite direction")
   // 4 near-right: a rack of spears
   spearRack(g, 2.2, 0, 2.4);
-  // 5 centre: a clock on a short pedestal (owner 2026-12-08; was the library's Roman seal)
-  uc2PavingClock(g, 0, 0, 0);
-  station(1, r.room, r.name, 0, GZ, [0, 0, GZ - 10], [at(-2.3, 2.4, 1.6, W(0)), at(-2.4, -2.4, 1.4, W(1)), at(2.4, -2.4, 1.6, W(2)), at(2.2, 2.4, 2.45, W(3)), at(0, 0, 1.55, W(4))]);
+  // 5 centre: a Roman seal set into the paving
+  romanSeal(g, 0, 0, 0);
+  station(1, r.room, r.name, 0, GZ, [0, 0, GZ - 10], [at(-2.3, 2.4, 1.6, W(0)), at(-2.4, -2.4, 1.4, W(1)), at(2.4, -2.4, 1.6, W(2)), at(2.2, 2.4, 2.45, W(3)), at(0, 0, .15, W(4))]);
 });
 // game-ready stall frame for the other trades: own awning colour, own goods in the crates (GST: colossae-shared.js, the library draws the same)
 defBuilder('colossae.marketStall', r => {   // ROOMS 2-5 — a stall in the market street: args { stall: name in MARKET, slot: index in M1 }
