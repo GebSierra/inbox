@@ -795,6 +795,64 @@ function uc2PavingClock(g, x, y, z, R = .5) {
   return y + .82 + R * 1.25;
 }
 
+// ---- 4:11 a chopping stump with the 2:11 axe sunk in its top, and a small wooden cross standing up out of the stump (Jesus) ----
+function uc2AxeStumpCross(g, x, y, z) {
+  const bark = mat('uc2StumpBark', '#7a6046', { map: TEX.wood }), cut = mat('uc2StumpCut', '#ecd29c'), ring = mat('uc2StumpRing', '#c09a62'),
+    haft = mat('uc2Haft2', '#c8a070', { flatShading: false }), head = mat('uc2AxeIron2', '#8e949a', { metalness: .7, roughness: .3 }), cw = mat('uc2CrossWood', '#6a4428', { map: TEX.wood });
+  // the stump: a short log flaring into the ground, a pale cut face with rings
+  uc2Lathe(g, [[0, 0], [.62, 0], [.5, .08], [.42, .2], [.4, .55], [0, .55]], bark, x, y - .02, z, 14);
+  add(new THREE.CylinderGeometry(.39, .39, .02, 14), cut, x, y + .54, z, g);
+  for (const r of [.1, .2, .3]) add(new THREE.TorusGeometry(r, .006, 3, 18), ring, x, y + .552, z, g).rotation.x = Math.PI / 2;
+  // the axe from 2:11 (same pale haft, same steel head), its blade bitten into the front-right of the cut face, the haft slanting up and out
+  const ax = new THREE.Group(); ax.position.set(x + .16, y + .55, z + .08); ax.rotation.set(0, -.6, 0); g.add(ax);
+  const hd = new THREE.Shape(); hd.moveTo(-.05, .12); hd.lineTo(.05, .12); hd.lineTo(.09, -.03); hd.quadraticCurveTo(0, -.08, -.09, -.03); hd.lineTo(-.05, .12);   // the blade, edge down
+  const hg = new THREE.ExtrudeGeometry(hd, { depth: .045, bevelEnabled: true, bevelThickness: .008, bevelSize: .008, bevelSegments: 1 }); hg.translate(0, 0, -.0225);
+  add(hg, head, 0, 0, 0, ax);   // the lower third is sunk in the wood
+  const hgeo = new THREE.CylinderGeometry(.03, .034, .75, 8); hgeo.translate(0, .375, 0); const hm = add(hgeo, haft, 0, .1, 0, ax); hm.rotation.z = -1.0;   // from the head's eye up and out
+  // the little cross growing up out of the back-left of the stump, with a soft warm glow
+  const cx = x - .12, cz = z - .1, cy0 = y + .55;
+  box(.07, .62, .07, cw, cx, cy0, cz, g); box(.36, .07, .07, cw, cx, cy0 + .42, cz, g);
+  uc2Glow(g, cx, cy0 + .4, cz, .9, '#ffd98a', .45);
+  return y + 1.2;
+}
+
+// ---- 4:12 a mature, bearded man, smiling and waving a big hello with his right hand ----
+function uc2WavingElder(g, x, y, z) {
+  const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = uc2FaceCentre(g, x, z) * .35; g.add(p);
+  upPerson(p, '#3f6f8a', { hair: 3, skin: 0, cloak: '#8a5a2e', arms: 'wave' });
+  // a full, greying beard from ear to ear down to a rounded point, and a moustache
+  const bd = mat('uc2BeardGrey', '#9a9384', { roughness: .95 }), hy = 1.307, fz = .1;
+  uc2Ball(p, .075, bd, 0, hy + .035, fz - .005, 1.12, 1.05, .62, 12);
+  uc2Ball(p, .05, bd, 0, hy - .02, fz + .005, .95, 1.1, .7, 10);
+  for (const s of [-1, 1]) uc2Ball(p, .035, bd, s * .055, hy + .075, fz - .02, .7, 1.3, .7, 8);
+  const mo = add(new THREE.BoxGeometry(.07, .014, .02), bd, 0, hy + .068, fz + .01, p);
+  // a broad smile showing just under the moustache
+  const sm = add(new THREE.TorusGeometry(.022, .005, 4, 10, Math.PI), mat('uc2Smile', '#5a2a1e'), 0, hy + .06, fz + .017, p); sm.rotation.z = Math.PI;
+  return y + 2.0;
+}
+
+// ---- 4:15 a little whitewashed house with a red tiled roof, a blue door and a window: a church meeting in a house ----
+function uc2MiniHouse(g, x, y, z) {
+  const wall = mat('uc2MiniWall', '#f0e8d8', { roughness: .9 }), roof = mat('uc2MiniRoof', '#b8523a', { roughness: .8 }), door = mat('uc2MiniDoor', '#3a6a9a', { map: TEX.wood }),
+    trim = mat('uc2MiniTrim', '#7a5234', { map: TEX.wood }), win = mat('uc2MiniWin', '#2a2420'), base = mat('uc2MiniBase', '#a8987e');
+  const W = .9, D = .75, H = .6;
+  box(W + .1, .06, D + .1, base, x, y, z, g);
+  box(W, H, D, wall, x, y + .06, z, g);
+  // pitched roof: two sloping slabs meeting at a ridge, with a ridge beam
+  const pitch = .55, half = D / 2 + .08, slope = half / Math.cos(pitch);
+  for (const s of [-1, 1]) { const r = add(new THREE.BoxGeometry(W + .14, .05, slope), roof, x, y + .06 + H + Math.tan(pitch) * half / 2, z + s * half / 2, g); r.rotation.x = s * pitch; }
+  box(W + .16, .05, .06, trim, x, y + .06 + H + Math.tan(pitch) * half - .02, z, g);
+  // gable ends filled in
+  for (const s of [-1, 1]) { const tri = new THREE.Shape(); tri.moveTo(-D / 2, 0); tri.lineTo(D / 2, 0); tri.lineTo(0, Math.tan(pitch) * D / 2); const tg = new THREE.ShapeGeometry(tri);
+    const m = add(tg, wall, x + s * (W / 2 - .001), y + .06 + H, z, g); m.rotation.y = s * Math.PI / 2; m.material = wall; }
+  // front: a blue door with a frame, a little window with shutters, a step
+  box(.2, .36, .02, door, x - .15, y + .06, z + D / 2 + .005, g); box(.24, .03, .03, trim, x - .15, y + .43, z + D / 2 + .01, g);
+  box(.16, .14, .02, win, x + .2, y + .28, z + D / 2 + .005, g);
+  for (const s of [-1, 1]) box(.07, .15, .02, door, x + .2 + s * .12, y + .275, z + D / 2 + .012, g);
+  box(.28, .04, .1, base, x - .15, y + .02, z + D / 2 + .08, g);
+  return y + .06 + H + Math.tan(pitch) * half + .05;
+}
+
 { const T = (id, label, tags, kind, fn) => defObject(id, fn, { label, origin: 'colossae ' + tags[0], tags: tags.slice(1), kind });
   T('broken-pottery', 'Broken pottery: sherds round the foot of a jar', ['1.2', 'pottery', 'gate', 'market'], 'object', uc2BrokenPottery);
   T('man-praying', 'Man kneeling in prayer', ['1.3', 'man', 'prayer', 'gate'], 'person', uc2PrayingMan);
@@ -827,6 +885,9 @@ function uc2PavingClock(g, x, y, z, R = .5) {
   T('husband', 'Man in a blue tunic and brown cloak', ['3.19', 'man', 'house'], 'person', uc2Husband);
   T('stew-pot-with-child', 'Stew pot over the fire, a child reaching toward it', ['3.20', 'child', 'house', 'kitchen', 'fire'], 'object', uc2PotWithChild);
   T('servant', 'Servant in an apron with a basket', ['3.22', 'person', 'house', 'servant'], 'person', uc2Servant);
+  T('axe-stump-cross', 'Chopping stump with the axe in it and a small cross rising from it', ['4.11', 'axe', 'cross', 'wood', 'river'], 'object', uc2AxeStumpCross);
+  T('waving-elder', 'Bearded older man smiling and waving', ['4.12', 'man', 'greeting', 'river'], 'person', uc2WavingElder);
+  T('mini-house', 'Little whitewashed house with a red roof', ['4.15', 'house', 'church', 'river'], 'structure', uc2MiniHouse);
   T('boat-with-servant', 'Fishing boat with a servant standing in it', ['4.1', 'river', 'boat', 'servant'], 'object', uc2BoatWithServant);
   T('door-in-frame', 'Wooden door standing ajar in a stone frame', ['4.3', 'door', 'structure'], 'structure', uc2Door);
   T('laundry-with-ticks', 'Drying laundry covered in ticks', ['4.7', 'river', 'textile', 'insects'], 'object', uc2LaundryTicks);

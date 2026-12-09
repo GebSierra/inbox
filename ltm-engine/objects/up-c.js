@@ -154,6 +154,7 @@ function upPoseArm(o, P2, s, bw) { const pr = o.prop;
   if (pr === 'scroll') return [UPV(s * .12, 1.06, .3), UPV(s, -.5, -.3), [0, 1, 0]];
   if (s < 0 && pr === 'net') return [UPV(-.14, 1.4, .06), UPV(-1, 0, -.3), [1, 0, 0]];
   if (s < 0 && pr === 'bowl') return [UPV(-.06, 1.0, .32), UPV(-1, -.5, -.2), [0, 1, 0]];
+  if (o.arms === 'wave') return s > 0 ? [UPV(.44, 1.62, .12), UPV(1, -.7, 0), [0, 0, 1]] : null;   // right hand raised high by the head, palm out (4:12)
   if (o.arms === 'reach') return s > 0 ? [UPV(.14, 1.38, .48), UPV(1, -.3, -.2), [0, 1, 0]] : null;
   if (o.arms === 'pray' || (P2 === 'kneel' && !pr)) return [UPV(s * .025, 1.16, .24), UPV(s, -.6, -.3), [-s, 0, 0]];
   if (P2 === 'sit') return [UPV(s * .16, .92, .36), UPV(s, 0, -.5), [0, 1, 0]];

@@ -455,11 +455,12 @@
           "viewer": { "from": "bridge", "dx": 30, "dz": 2.4 },
           "layout": { "dais": "stones" },
           "objects": [
+            { "id": "axe-stump-cross", "what": "stump with an axe and a little cross" },
+            { "id": "waving-elder", "what": "a bearded man waving" },
             { "id": "signpost", "what": "signpost" },
-            { "id": "water-trough", "what": "water trough" },
-            { "id": "cart-wheel", "what": "cart wheel" },
             { "id": "travellers-pack", "what": "traveller’s pack" },
-            { "id": "milestone", "what": "milestone" }
+            { "id": "mini-house", "what": "a little house" },
+            { "id": "milestone", "extra": true, "what": "milestone" }
           ]
         },
         {
