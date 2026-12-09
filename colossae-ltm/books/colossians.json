@@ -47,7 +47,7 @@
           "at": [0, 78],
           "back": 11,
           "pitch": 0.1,
-          "objects": [{ "id": "gate-guard", "what": "gate guard" }, { "id": "amphora", "what": "big pot with broken pieces at its foot" }, { "id": "man-praying", "what": "man kneeling in prayer" }, { "id": "spear-rack", "what": "rack of spears" }, { "id": "roman-seal", "what": "Roman seal" }]
+          "objects": [{ "id": "gate-guard", "what": "gate guard" }, { "id": "amphora", "what": "big pot with broken pieces at its foot" }, { "id": "man-praying", "what": "man kneeling in prayer" }, { "id": "spear-rack", "what": "rack of spears" }, { "id": "paving-clock", "what": "a clock" }]
         },
         {
           "room": 2,

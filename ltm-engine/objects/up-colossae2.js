@@ -774,6 +774,27 @@ function uc2HiddenMystery(g, x, y, z, ry = 0) {
   return y + 1.4;
 }
 
+// ---- 1:5 a clock set into the paving: a big round face of pale stone in a brass rim, twelve Roman numerals, two hands, a little raised ----
+function uc2PavingClock(g, x, y, z, R = .5) {
+  const tex = upTex('uc2clock', 512, 512, (c, w, h) => { const m = w / 2; c.fillStyle = '#f2e8d2'; c.beginPath(); c.arc(m, m, m, 0, 6.3); c.fill();
+    c.strokeStyle = '#3a2a1a'; c.lineWidth = 6; c.beginPath(); c.arc(m, m, m * .9, 0, 6.3); c.stroke();
+    const N = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']; c.fillStyle = '#2a1c12'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; c.save(); c.translate(m + Math.sin(a) * m * .72, m - Math.cos(a) * m * .72); c.rotate(a); c.font = `bold ${i % 3 ? 44 : 56}px Georgia, serif`; c.fillText(N[i], 0, 0); c.restore();
+      c.save(); c.translate(m, m); c.rotate(a); c.fillRect(-3, -m * .9, 6, i % 3 ? 18 : 30); c.restore(); }
+    for (let i = 0; i < 60; i++) { if (i % 5 === 0) continue; c.save(); c.translate(m, m); c.rotate(i / 60 * Math.PI * 2); c.fillRect(-1.5, -m * .9, 3, 10); c.restore(); } });
+  // on a short stone pedestal, the face tilted back toward the viewer (the -z side) so it reads from the standing spot
+  const stoneM = mat('uc2ClockBase', '#9a8a72'), brass = mat('uc2Brass', '#c99a3a', { metalness: .55, roughness: .35 }), dark = mat('uc2Hand', '#1e1610', { metalness: .3, roughness: .4 });
+  cyl(.42, .5, .12, 16, stoneM, x, y, z, g); cyl(.2, .26, .62, 12, stoneM, x, y + .12, z, g); cyl(.34, .28, .1, 16, stoneM, x, y + .72, z, g);
+  const grp = new THREE.Group(); grp.position.set(x, y + .82 + R * .55, z - .05); grp.rotation.order = 'YXZ'; grp.rotation.set(-.75, 0, 0); g.add(grp);
+  add(new THREE.CylinderGeometry(R + .08, R + .08, .1, 48), stoneM, 0, 0, -.06, grp).rotation.x = Math.PI / 2;
+  add(new THREE.CircleGeometry(R, 48), new THREE.MeshStandardMaterial({ map: tex, roughness: .6 }), 0, 0, .002, grp);
+  add(new THREE.TorusGeometry(R + .02, .045, 8, 48), brass, 0, 0, .01, grp);
+  // hands at ten past ten, and a brass boss in the middle
+  for (const [a, L, wd] of [[-Math.PI / 3, R * .5, .06], [Math.PI / 3, R * .75, .04]]) { const h = add(new THREE.BoxGeometry(wd, L, .02), dark, Math.sin(a) * L / 2, Math.cos(a) * L / 2, .03, grp); h.rotation.z = -a; }
+  add(new THREE.CylinderGeometry(.06, .06, .05, 16), brass, 0, 0, .04, grp).rotation.x = Math.PI / 2;
+  return y + .82 + R * 1.25;
+}
+
 { const T = (id, label, tags, kind, fn) => defObject(id, fn, { label, origin: 'colossae ' + tags[0], tags: tags.slice(1), kind });
   T('broken-pottery', 'Broken pottery: sherds round the foot of a jar', ['1.2', 'pottery', 'gate', 'market'], 'object', uc2BrokenPottery);
   T('man-praying', 'Man kneeling in prayer', ['1.3', 'man', 'prayer', 'gate'], 'person', uc2PrayingMan);
@@ -817,4 +838,5 @@ function uc2HiddenMystery(g, x, y, z, ry = 0) {
   T('jar-of-gold', 'Painted jar overflowing with gold coins', ['3.24', 'gold', 'reward', 'house'], 'object', uc2JarOfGold);
   T('mean-man', 'Mean-looking muscular man, arms folded, scowling', ['3.25', 'man', 'wrong', 'house'], 'person', uc2MeanMan);
   T('hidden-mystery', 'Paving slab lifted up, a glowing question mark under it', ['1.26', 'mystery', 'market'], 'object', uc2HiddenMystery);
+  T('paving-clock', 'Clock with Roman numerals on a short stone pedestal', ['1.5', 'time', 'gate', 'market'], 'object', uc2PavingClock);
   T('glowing-statue-basin', 'Water basin with a small glowing statue', ['2.9', 'statue', 'water', 'temple', 'glow'], 'object', uc2GlowingStatueBasin); }
