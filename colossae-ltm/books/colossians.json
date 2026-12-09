@@ -473,7 +473,7 @@
           "layout": { "dais": "planks", "spread": [1.7, 0.9], "big": 1.2 },
           "objects": [
             { "id": "letter-on-table", "what": "sealed letter on a table" },
-            { "id": "scroll-shelf", "what": "scroll shelf" },
+            { "id": "archer-full-quiver", "what": "an archer with an overflowing quiver (Archippus, fulfil your ministry)" },
             { "id": "chained-hand-pen", "what": "a chained hand holding a fountain pen" }
           ]
         }

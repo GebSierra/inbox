@@ -1017,6 +1017,37 @@ function uc2Epaphras(g, x, y, z) {
 
 // ---- 4:18 "I, Paul, write this greeting with my own hand. Remember my chains": a forearm rising from a stone plinth, an iron manacle
 // on the wrist chained to a ring in the stone, the hand holding a fountain pen over a sheet of writing ----
+// 4:17 "Archippus, fulfil the ministry": an archer (ARCH-ippus) drawing his bow, his quiver so full of arrows it overflows (FULfil)
+function uc2Archer(g, x, y, z) {
+  const add = (geo, m, px, py, pz, par = g) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.castShadow = true; par.add(o); return o; };
+  const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = -.45; g.add(p);
+  upPerson(p, '#4f6b3a', { arms: 'draw', hair: 2, skin: 1, cloak: '#7a5a34' });
+  const wood = mat('uc2BowW', '#6a3f1e', { roughness: .7 }), str = mat('uc2BowS', '#e8dcc0'), shaft = mat('uc2ArrW', '#c8a46a'), fl = [mat('uc2FlR', '#b8322a'), mat('uc2FlW', '#efe8d8'), mat('uc2FlG', '#3a6a3a')], tip = mat('uc2ArrT', '#8a8f96', { metalness: .6, roughness: .35 }), lea = mat('uc2Quiv', '#5a3418', { roughness: .8 }), brass = mat('upBrass', '#b8893a', { metalness: .5, roughness: .4 });
+  // bow: a curved limb in the left hand, string to the drawn right hand
+  const L = new THREE.Vector3(-.66, 1.33, .07), R = new THREE.Vector3(.0, 1.4, .1), pts = [];
+  for (let i = 0; i <= 12; i++) { const t = i / 12 * 2 - 1; pts.push(new THREE.Vector3(L.x - .16 * (1 - t * t) + .16, L.y + t * .62, L.z)); }
+  const curve = new THREE.CatmullRomCurve3(pts); add(new THREE.TubeGeometry(curve, 24, .016, 6), wood, 0, 0, 0, p);
+  add(new THREE.CylinderGeometry(.024, .024, .12, 8), lea, L.x, L.y, L.z, p);
+  const top = pts[0], bot = pts[12];
+  for (const e of [top, bot]) { const d = R.clone().sub(e), m = add(new THREE.CylinderGeometry(.004, .004, d.length(), 4), str, (e.x + R.x) / 2, (e.y + R.y) / 2, (e.z + R.z) / 2, p); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); }
+  const arrow = (par, a, b, k) => { const d = b.clone().sub(a), len = d.length(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+    const s = add(new THREE.CylinderGeometry(.007, .007, len, 5), shaft, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, par); s.quaternion.copy(q);
+    const h = add(new THREE.ConeGeometry(.018, .06, 6), tip, b.x, b.y, b.z, par); h.quaternion.copy(q);
+    for (let j = 0; j < 3; j++) { const f = add(new THREE.BoxGeometry(.002, .08, .03), fl[k % 3], 0, 0, 0, par); f.position.copy(a.clone().add(d.clone().normalize().multiplyScalar(.05))); f.quaternion.copy(q); f.rotateY(j * 2.09); f.translateZ(.016); } };
+  arrow(p, R.clone().add(new THREE.Vector3(.04, 0, 0)), new THREE.Vector3(-.78, 1.34, .08), 0);
+  // quiver on the back, crammed and spilling
+  const qv = new THREE.Group(); qv.position.set(.1, 1.05, -.2); qv.rotation.set(-.15, 0, -.35); p.add(qv);
+  add(new THREE.CylinderGeometry(.085, .065, .52, 12, 1, true), lea, 0, 0, 0, qv).material.side = THREE.DoubleSide;
+  add(new THREE.CylinderGeometry(.066, .066, .02, 12), lea, 0, -.26, 0, qv);
+  add(new THREE.TorusGeometry(.086, .01, 6, 16), brass, 0, .25, 0, qv).rotation.x = Math.PI / 2;
+  add(new THREE.TorusGeometry(.078, .008, 6, 16), brass, 0, -.1, 0, qv).rotation.x = Math.PI / 2;
+  const rng = upRng(417);
+  for (let i = 0; i < 16; i++) { const a = rng() * 6.28, r = rng() * .06, lean = .1 + rng() * .5; const b0 = new THREE.Vector3(Math.cos(a) * r, -.2, Math.sin(a) * r);
+    const top = b0.clone().add(new THREE.Vector3(Math.cos(a) * lean * .5, .62 + rng() * .12, Math.sin(a) * lean * .5)); arrow(qv, top, b0, i); }
+  add(new THREE.BoxGeometry(.03, .5, .01), lea, -.12, 1.1, .02, p).rotation.z = -.75;   // strap across the chest
+  // arrows that spilled out at his feet
+  for (let i = 0; i < 5; i++) { const ax = .25 + rng() * .3, az = -.35 + rng() * .3, an = rng() * 6.28; arrow(p, new THREE.Vector3(ax, .02, az), new THREE.Vector3(ax + Math.cos(an) * .6, .02, az + Math.sin(an) * .6), i + 1); }
+  return y + 2.0; }
 function uc2ChainedHand(g, x, y, z) {
   const stone = mat('uc2Plinth', '#c9bca4', { roughness: .9 }), sk = mat('skin2', '#d6a47c', { flatShading: false }), skD = mat('uc2SkinShade', '#b88a64', { flatShading: false }),
     iron = mat('uc2Iron', '#3a3836', { metalness: .6, roughness: .45, flatShading: false }), pen = mat('uc2PenBlack', '#121014', { metalness: .3, roughness: .2, flatShading: false }),
@@ -1102,5 +1133,6 @@ function uc2ChainedHand(g, x, y, z) {
   T('messenger-heart-letter', 'Messenger holding out a letter with a red heart seal', ['4.8', 'messenger', 'letter', 'love', 'river'], 'person', uc2Messenger);
   T('aristocrat-donkey', 'Donkey in a top hat and round spectacles', ['4.10', 'animal', 'donkey', 'river', 'aristocrat'], 'animal', uc2AristocratDonkey);
   T('epaphras-praying-grass', 'Bearded man kneeling in earnest prayer among puffy grass', ['4.12', 'man', 'prayer', 'grass', 'river'], 'person', uc2Epaphras);
+  T('archer-full-quiver', 'Archer drawing his bow with an overflowing quiver', ['4.17', 'archippus', 'fulfil', 'archer', 'bow'], 'object', uc2Archer);
   T('chained-hand-pen', 'Chained hand holding a fountain pen over a letter', ['4.18', 'writing', 'chains', 'paul', 'letter'], 'object', uc2ChainedHand);
   T('glowing-statue-basin', 'Water basin with a small glowing statue', ['2.9', 'statue', 'water', 'temple', 'glow'], 'object', uc2GlowingStatueBasin); }
