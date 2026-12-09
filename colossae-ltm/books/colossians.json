@@ -168,10 +168,10 @@
           "back": 5,
           "pitch": -0.2,
           "objects": [
-            { "id": "dove-cages", "what": "dove cages with doves on top" },
+            { "id": "dove-cages-mind-mystery", "what": "dove cages with a brain and a question mark floating above" },
             { "id": "dove-perch", "what": "doves on a perch" },
             { "id": "big-chest", "what": "treasure chest" },
-            { "id": "coin-table", "what": "table of coins" },
+            { "id": "hypnotised-man-watch", "what": "a man hypnotized by a pocket watch swinging from thin air" },
             { "id": "grain-sack", "what": "sack of seed" }
           ]
         },

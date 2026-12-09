@@ -1048,6 +1048,44 @@ function uc2Archer(g, x, y, z) {
   // arrows that spilled out at his feet
   for (let i = 0; i < 5; i++) { const ax = .25 + rng() * .3, az = -.35 + rng() * .3, an = rng() * 6.28; arrow(p, new THREE.Vector3(ax, .02, az), new THREE.Vector3(ax + Math.cos(an) * .6, .02, az + Math.sin(an) * .6), i + 1); }
   return y + 2.0; }
+// a glowing violet question mark floating in the air (the 1:26 mystery), gently bobbing and turning
+function uc2QMark(g, x, y, z, sc = 1) {
+  const grp = new THREE.Group(); grp.position.set(x, y, z); grp.scale.setScalar(sc); g.add(grp);
+  const qm = new THREE.MeshStandardMaterial({ color: '#8a4aff', emissive: '#7a30ff', emissiveIntensity: 1.4, roughness: .3, flatShading: false });
+  const curve = new THREE.CatmullRomCurve3([uc2V(0, .06, 0), uc2V(0, .14, 0), uc2V(.02, .22, 0), uc2V(.12, .3, 0), uc2V(.14, .42, 0), uc2V(.08, .52, 0), uc2V(-.04, .54, 0), uc2V(-.12, .46, 0)]);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, .045, 10, false), qm), dot = new THREE.Mesh(new THREE.SphereGeometry(.06, 14, 10), qm);
+  dot.position.y = -.06; for (const m of [tube, dot]) { m.userData.dyn = 1; grp.add(m); }
+  uc2Glow(grp, 0, .25, 0, .8, '#b48cff', .45);
+  FIRES.push({ update: t => { grp.position.y = y + Math.sin(t * 1.3 + x) * .04; grp.rotation.y = Math.sin(t * .6) * .5; } });
+  return y + .6 * sc; }
+// ---- 2:1 the dove cages with a brain floating over them and a glowing question mark beside it (the mind, and the mystery of God, 2:2) ----
+function uc2DoveCagesMind(g, x, y, z) { const top = OBJECTS.get('dove-cages').fn(g, x, y, z);
+  const b = uc2Brain(g, x - .15, top + .2, z, 1.1); uc2QMark(g, x + .38, top + .05, z + .05, 1.1); return b; }
+// ---- 2:4 a man being hypnotised: a gold pocket watch swings on a chain hanging out of thin air, his eyes are spirals ----
+function uc2Hypnotised(g, x, y, z) {
+  const add = (geo, m, px, py, pz, par = g) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); par.add(o); return o; };
+  const p = new THREE.Group(); p.position.set(x - .2, y, z - .1); p.rotation.y = .75; g.add(p);
+  upPerson(p, '#b89a6a', { hair: 2, skin: 2, cloak: '#8a5a3a' });
+  // spiral eyes: white discs with dark rings, a little proud of the face
+  const eyeTex = upTex('uc2spiral', 128, 128, (c, w) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, w); c.strokeStyle = '#1a1410'; c.lineWidth = 7; c.beginPath();
+    for (let a = 0; a < 6 * Math.PI; a += .1) { const r = 4 + a * 3.1; c.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } c.stroke(); });
+  const em = new THREE.MeshBasicMaterial({ map: eyeTex });
+  const eyes = []; for (const s of [-1, 1]) { const e = add(new THREE.CircleGeometry(.03, 20), em, s * .036, 1.43, .124, p); e.userData.dyn = 1; eyes.push(e); }
+  // the watch: hanging from nothing, in front of his face, swinging
+  const gold = mat('uc2WatchG', '#d4a83a', { metalness: .75, roughness: .28 });
+  const piv = new THREE.Group(); piv.position.set(x + .28, y + 2.25, z + .38); g.add(piv);
+  uc2Glow(g, x + .28, y + 2.2, z + .38, .25, '#fff2c0', .6);
+  for (let i = 0; i < 14; i++) { const l = add(new THREE.TorusGeometry(.018, .005, 5, 10), gold, 0, -.03 - i * .045, 0, piv); l.rotation.y = i % 2 ? Math.PI / 2 : 0; l.userData.dyn = 1; }
+  const wy = -.72, face = upTex('uc2watch', 256, 256, (c, w) => { const m = w / 2; c.fillStyle = '#f4ecd6'; c.fillRect(0, 0, w, w); c.fillStyle = '#2a1c10';
+    for (let i = 0; i < 12; i++) { c.save(); c.translate(m, m); c.rotate(i / 12 * 6.283); c.fillRect(-4, -m * .9, 8, i % 3 ? 18 : 30); c.restore(); }
+    c.lineWidth = 9; c.strokeStyle = '#2a1c10'; c.beginPath(); c.moveTo(m, m); c.lineTo(m, m - 70); c.moveTo(m, m); c.lineTo(m + 50, m + 20); c.stroke(); });
+  const body = add(new THREE.CylinderGeometry(.13, .13, .045, 24), gold, 0, wy - .13, 0, piv); body.rotation.x = Math.PI / 2; body.userData.dyn = 1;
+  for (const sz of [1, -1]) { const f = add(new THREE.CircleGeometry(.11, 24), new THREE.MeshStandardMaterial({ map: face, roughness: .5 }), 0, wy - .13, sz * .024, piv); if (sz < 0) f.rotation.y = Math.PI; f.userData.dyn = 1; }
+  const crown = add(new THREE.CylinderGeometry(.025, .025, .04, 10), gold, 0, wy + .015, 0, piv); crown.userData.dyn = 1;
+  const bow = add(new THREE.TorusGeometry(.03, .007, 6, 12), gold, 0, wy + .05, 0, piv); bow.userData.dyn = 1;
+  piv.rotation.y = -.75 + Math.PI;
+  FIRES.push({ update: t => { piv.rotation.z = Math.sin(t * 2.2) * .38; for (const e of eyes) e.rotation.z = -t * 3; } });
+  return y + 2.45; }
 function uc2ChainedHand(g, x, y, z) {
   const stone = mat('uc2Plinth', '#c9bca4', { roughness: .9 }), sk = mat('skin2', '#d6a47c', { flatShading: false }), skD = mat('uc2SkinShade', '#b88a64', { flatShading: false }),
     iron = mat('uc2Iron', '#3a3836', { metalness: .6, roughness: .45, flatShading: false }), pen = mat('uc2PenBlack', '#121014', { metalness: .3, roughness: .2, flatShading: false }),
@@ -1134,5 +1172,7 @@ function uc2ChainedHand(g, x, y, z) {
   T('aristocrat-donkey', 'Donkey in a top hat and round spectacles', ['4.10', 'animal', 'donkey', 'river', 'aristocrat'], 'animal', uc2AristocratDonkey);
   T('epaphras-praying-grass', 'Bearded man kneeling in earnest prayer among puffy grass', ['4.12', 'man', 'prayer', 'grass', 'river'], 'person', uc2Epaphras);
   T('archer-full-quiver', 'Archer drawing his bow with an overflowing quiver', ['4.17', 'archippus', 'fulfil', 'archer', 'bow'], 'object', uc2Archer);
+  T('dove-cages-mind-mystery', 'Dove cages with a brain and a question mark floating above', ['2.1', 'birds', 'mind', 'mystery'], 'object', uc2DoveCagesMind);
+  T('hypnotised-man-watch', 'Man hypnotised by a pocket watch swinging from thin air', ['2.4', 'deceive', 'hypnosis', 'watch', 'person'], 'object', uc2Hypnotised);
   T('chained-hand-pen', 'Chained hand holding a fountain pen over a letter', ['4.18', 'writing', 'chains', 'paul', 'letter'], 'object', uc2ChainedHand);
   T('glowing-statue-basin', 'Water basin with a small glowing statue', ['2.9', 'statue', 'water', 'temple', 'glow'], 'object', uc2GlowingStatueBasin); }
