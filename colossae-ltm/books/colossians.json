@@ -189,7 +189,7 @@
           "objects": [
             { "id": "stepping-stones", "what": "stepping stones round the statue" },
             { "id": "tall-cypress", "what": "tall cypress tree" },
-            { "id": "stool-with-tablets", "what": "wax tablets on a stool" },
+            { "id": "caged-slave", "what": "a slave kneeling in chains inside a large cage (taken captive)" },
             { "id": "glowing-statue-basin", "what": "water basin with a little glowing statue" },
             { "centre": { "ground": { "from": "temple", "dx": 10, "dz": 5 }, "plus": 4.75 }, "what": "statue of the philosopher wearing a crown" }
           ]

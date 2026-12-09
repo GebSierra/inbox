@@ -1059,18 +1059,43 @@ function uc2QMark(g, x, y, z, sc = 1) {
   FIRES.push({ update: t => { grp.position.y = y + Math.sin(t * 1.3 + x) * .04; grp.rotation.y = Math.sin(t * .6) * .5; } });
   return y + .6 * sc; }
 // ---- 2:1 the dove cages with a brain floating over them and a glowing question mark beside it (the mind, and the mystery of God, 2:2) ----
-function uc2DoveCagesMind(g, x, y, z) { const top = OBJECTS.get('dove-cages').fn(g, x, y, z);
-  const b = uc2Brain(g, x - .15, top + .2, z, 1.1); uc2QMark(g, x + .38, top + .05, z + .05, 1.1); return b; }
+// only the top cage is kept, sitting on the ground: the whole stack is built (so the random stream is unchanged), the two bottom cages are dropped
+function uc2DoveCagesMind(g, x, y, z) { const sub = new THREE.Group(); g.add(sub); const top = OBJECTS.get('dove-cages').fn(sub, x, y, z);
+  const cages = sub.children.filter(c => c.isGroup && Math.abs(c.position.y - y) < .01); for (const c of cages) sub.remove(c); sub.position.y = -.62;
+  const t = top - .62; const b = uc2Brain(g, x - .13, t - .1, z, .95); uc2QMark(g, x + .3, t - .25, z + .05, .9); return b; }
+// ---- 2:8 a slave in a large wooden cage: thick bars, an iron lock, a man kneeling inside with an iron collar and chained wrists ----
+function uc2CagedSlave(g, x, y, z) {
+  const wd = mat('uc2CageW', '#6a4a2c', { map: TEX.wood, roughness: .85 }), iron = mat('uc2CageI', '#3a3a3e', { metalness: .6, roughness: .45 });
+  const W = 1.1, D = .95, H = 1.55, add = (geo, m, px, py, pz, par = g) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.castShadow = true; par.add(o); return o; };
+  const bx = (w, h, d, m, px, py, pz) => add(new THREE.BoxGeometry(w, h, d), m, px, py + h / 2, pz);
+  bx(W + .1, .1, D + .1, wd, x, y, z); bx(W + .1, .1, D + .1, wd, x, y + H, z);
+  for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) bx(.1, H, .1, wd, x + cx * W / 2, y + .1, z + cz * D / 2);
+  for (let i = 1; i < 7; i++) for (const cz of [-1, 1]) add(new THREE.CylinderGeometry(.022, .022, H - .1, 6), iron, x - W / 2 + i * W / 7, y + .1 + (H - .1) / 2, z + cz * D / 2);
+  for (let i = 1; i < 6; i++) for (const cx of [-1, 1]) add(new THREE.CylinderGeometry(.022, .022, H - .1, 6), iron, x + cx * W / 2, y + .1 + (H - .1) / 2, z - D / 2 + i * D / 6);
+  for (const hy of [.55, 1.15]) for (const cz of [-1, 1]) bx(W, .05, .05, wd, x, y + hy, z + cz * D / 2);
+  // the padlock on the front
+  add(new THREE.BoxGeometry(.13, .15, .05), iron, x + .2, y + .85, z + D / 2 + .05); const sh = add(new THREE.TorusGeometry(.045, .013, 6, 12, Math.PI), iron, x + .2, y + .93, z + D / 2 + .05);
+  // the prisoner kneeling, head bowed, collar and chain
+  const p = new THREE.Group(); p.position.set(x, y + .1, z - .05); p.rotation.y = .2; g.add(p);
+  upPerson(p, '#8a7a62', { pose: 'kneel', arms: 'pray', hair: 1, skin: 1 });
+  add(new THREE.TorusGeometry(.06, .016, 6, 14), iron, 0, 1.24 - .32, .01, p).rotation.x = Math.PI / 2;
+  add(new THREE.TorusGeometry(.04, .012, 6, 12), iron, 0, 1.16 - .32, .24, p).rotation.x = Math.PI / 2;   // shackle round the wrists
+  const a = uc2V(x, y + .1 + .84, z + .19), b = uc2V(x - .3, y + .12, z - D / 2 + .1);
+  for (let i = 0; i < 12; i++) { const t = i / 11, q = a.clone().lerp(b, t); q.y -= Math.sin(t * Math.PI) * .12; const l = add(new THREE.TorusGeometry(.025, .007, 5, 10), iron, q.x, q.y, q.z); l.rotation.set(i % 2 ? Math.PI / 2 : 0, .6, 0); }
+  add(new THREE.TorusGeometry(.05, .012, 6, 12), iron, b.x, b.y, b.z).rotation.x = Math.PI / 2;
+  return y + H + .1; }
 // ---- 2:4 a man being hypnotised: a gold pocket watch swings on a chain hanging out of thin air, his eyes are spirals ----
 function uc2Hypnotised(g, x, y, z) {
   const add = (geo, m, px, py, pz, par = g) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); par.add(o); return o; };
-  const p = new THREE.Group(); p.position.set(x - .2, y, z - .1); p.rotation.y = .75; g.add(p);
+  const p = new THREE.Group(); p.position.set(x - .2, y + .09, z - .1); p.rotation.y = .75; g.add(p);
   upPerson(p, '#b89a6a', { hair: 2, skin: 2, cloak: '#8a5a3a' });
   // spiral eyes: white discs with dark rings, a little proud of the face
   const eyeTex = upTex('uc2spiral', 128, 128, (c, w) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, w); c.strokeStyle = '#1a1410'; c.lineWidth = 7; c.beginPath();
     for (let a = 0; a < 6 * Math.PI; a += .1) { const r = 4 + a * 3.1; c.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } c.stroke(); });
   const em = new THREE.MeshBasicMaterial({ map: eyeTex });
   const eyes = []; for (const s of [-1, 1]) { const e = add(new THREE.CircleGeometry(.03, 20), em, s * .036, 1.43, .124, p); e.userData.dyn = 1; eyes.push(e); }
+  // a dazed, slack open mouth
+  const mo = add(new THREE.CircleGeometry(.022, 16), new THREE.MeshBasicMaterial({ color: '#2a0e0a' }), 0, 1.356, .108, p); mo.scale.set(1, 1.5, 1); mo.rotation.x = -.15; mo.userData.dyn = 1;
   // the watch: hanging from nothing, in front of his face, swinging
   const gold = mat('uc2WatchG', '#d4a83a', { metalness: .75, roughness: .28 });
   const piv = new THREE.Group(); piv.position.set(x + .28, y + 2.25, z + .38); g.add(piv);
@@ -1084,7 +1109,7 @@ function uc2Hypnotised(g, x, y, z) {
   const crown = add(new THREE.CylinderGeometry(.025, .025, .04, 10), gold, 0, wy + .015, 0, piv); crown.userData.dyn = 1;
   const bow = add(new THREE.TorusGeometry(.03, .007, 6, 12), gold, 0, wy + .05, 0, piv); bow.userData.dyn = 1;
   piv.rotation.y = -.75 + Math.PI;
-  FIRES.push({ update: t => { piv.rotation.z = Math.sin(t * 2.2) * .38; for (const e of eyes) e.rotation.z = -t * 3; } });
+  FIRES.push({ update: t => { piv.rotation.z = Math.sin(t * 1.8) * .5; for (const e of eyes) e.rotation.z = -t * 3; } });
   return y + 2.45; }
 function uc2ChainedHand(g, x, y, z) {
   const stone = mat('uc2Plinth', '#c9bca4', { roughness: .9 }), sk = mat('skin2', '#d6a47c', { flatShading: false }), skD = mat('uc2SkinShade', '#b88a64', { flatShading: false }),
@@ -1173,6 +1198,7 @@ function uc2ChainedHand(g, x, y, z) {
   T('epaphras-praying-grass', 'Bearded man kneeling in earnest prayer among puffy grass', ['4.12', 'man', 'prayer', 'grass', 'river'], 'person', uc2Epaphras);
   T('archer-full-quiver', 'Archer drawing his bow with an overflowing quiver', ['4.17', 'archippus', 'fulfil', 'archer', 'bow'], 'object', uc2Archer);
   T('dove-cages-mind-mystery', 'Dove cages with a brain and a question mark floating above', ['2.1', 'birds', 'mind', 'mystery'], 'object', uc2DoveCagesMind);
+  T('caged-slave', 'Slave kneeling in chains inside a large wooden cage', ['2.8', 'captive', 'slave', 'cage', 'prison'], 'object', uc2CagedSlave);
   T('hypnotised-man-watch', 'Man hypnotised by a pocket watch swinging from thin air', ['2.4', 'deceive', 'hypnosis', 'watch', 'person'], 'object', uc2Hypnotised);
   T('chained-hand-pen', 'Chained hand holding a fountain pen over a letter', ['4.18', 'writing', 'chains', 'paul', 'letter'], 'object', uc2ChainedHand);
   T('glowing-statue-basin', 'Water basin with a small glowing statue', ['2.9', 'statue', 'water', 'temple', 'glow'], 'object', uc2GlowingStatueBasin); }
