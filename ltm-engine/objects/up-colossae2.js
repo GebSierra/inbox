@@ -1061,12 +1061,13 @@ function uc2QMark(g, x, y, z, sc = 1) {
 // ---- 2:1 the dove cages with a brain floating over them and a glowing question mark beside it (the mind, and the mystery of God, 2:2) ----
 // only the top cage is kept, sitting on the ground: the whole stack is built (so the random stream is unchanged), the two bottom cages are dropped
 function uc2DoveCagesMind(g, x, y, z) { const sub = new THREE.Group(); g.add(sub); const top = OBJECTS.get('dove-cages').fn(sub, x, y, z);
-  const cages = sub.children.filter(c => c.isGroup && Math.abs(c.position.y - y) < .01); for (const c of cages) sub.remove(c); sub.position.y = -.62;
-  const t = top - .62; const b = uc2Brain(g, x - .13, t - .1, z, .95); uc2QMark(g, x + .3, t - .25, z + .05, .9); return b; }
+  const cages = sub.children.filter(c => c.isGroup && Math.abs(c.position.y - y) < .01); for (const c of cages) sub.remove(c); sub.position.y = -.62 + .14;
+  const t = top - .62 + .14; const b = uc2Brain(g, x - .13, t - .1, z, .95); uc2QMark(g, x + .3, t - .25, z + .05, .9); return b; }
 // ---- 2:8 a slave in a large wooden cage: thick bars, an iron lock, a man kneeling inside with an iron collar and chained wrists ----
 function uc2CagedSlave(g, x, y, z) {
+  x += .55;   // nudged right, away from the statue
   const wd = mat('uc2CageW', '#6a4a2c', { map: TEX.wood, roughness: .85 }), iron = mat('uc2CageI', '#3a3a3e', { metalness: .6, roughness: .45 });
-  const W = 1.1, D = .95, H = 1.55, add = (geo, m, px, py, pz, par = g) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.castShadow = true; par.add(o); return o; };
+  const W = 1.25, D = 1.35, H = 1.6, add = (geo, m, px, py, pz, par = g) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.castShadow = true; par.add(o); return o; };
   const bx = (w, h, d, m, px, py, pz) => add(new THREE.BoxGeometry(w, h, d), m, px, py + h / 2, pz);
   bx(W + .1, .1, D + .1, wd, x, y, z); bx(W + .1, .1, D + .1, wd, x, y + H, z);
   for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) bx(.1, H, .1, wd, x + cx * W / 2, y + .1, z + cz * D / 2);
@@ -1076,18 +1077,18 @@ function uc2CagedSlave(g, x, y, z) {
   // the padlock on the front
   add(new THREE.BoxGeometry(.13, .15, .05), iron, x + .2, y + .85, z + D / 2 + .05); const sh = add(new THREE.TorusGeometry(.045, .013, 6, 12, Math.PI), iron, x + .2, y + .93, z + D / 2 + .05);
   // the prisoner kneeling, head bowed, collar and chain
-  const p = new THREE.Group(); p.position.set(x, y + .1, z - .05); p.rotation.y = .2; g.add(p);
+  const p = new THREE.Group(); p.position.set(x, y + .1, z + .12); p.rotation.y = .2; g.add(p);
   upPerson(p, '#8a7a62', { pose: 'kneel', arms: 'pray', hair: 1, skin: 1 });
   add(new THREE.TorusGeometry(.06, .016, 6, 14), iron, 0, 1.24 - .32, .01, p).rotation.x = Math.PI / 2;
   add(new THREE.TorusGeometry(.04, .012, 6, 12), iron, 0, 1.16 - .32, .24, p).rotation.x = Math.PI / 2;   // shackle round the wrists
-  const a = uc2V(x, y + .1 + .84, z + .19), b = uc2V(x - .3, y + .12, z - D / 2 + .1);
+  const a = uc2V(x, y + .1 + .84, z + .36), b = uc2V(x - .3, y + .12, z - D / 2 + .1);
   for (let i = 0; i < 12; i++) { const t = i / 11, q = a.clone().lerp(b, t); q.y -= Math.sin(t * Math.PI) * .12; const l = add(new THREE.TorusGeometry(.025, .007, 5, 10), iron, q.x, q.y, q.z); l.rotation.set(i % 2 ? Math.PI / 2 : 0, .6, 0); }
   add(new THREE.TorusGeometry(.05, .012, 6, 12), iron, b.x, b.y, b.z).rotation.x = Math.PI / 2;
   return y + H + .1; }
 // ---- 2:4 a man being hypnotised: a gold pocket watch swings on a chain hanging out of thin air, his eyes are spirals ----
 function uc2Hypnotised(g, x, y, z) {
   const add = (geo, m, px, py, pz, par = g) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); par.add(o); return o; };
-  const p = new THREE.Group(); p.position.set(x - .2, y + .09, z - .1); p.rotation.y = .75; g.add(p);
+  const p = new THREE.Group(); p.position.set(x - .2, y + .16, z - .1); p.rotation.y = .75; g.add(p);
   upPerson(p, '#b89a6a', { hair: 2, skin: 2, cloak: '#8a5a3a' });
   // spiral eyes: white discs with dark rings, a little proud of the face
   const eyeTex = upTex('uc2spiral', 128, 128, (c, w) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, w); c.strokeStyle = '#1a1410'; c.lineWidth = 7; c.beginPath();
