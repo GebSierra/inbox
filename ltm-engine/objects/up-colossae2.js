@@ -1015,6 +1015,41 @@ function uc2Epaphras(g, x, y, z) {
   return y + top + .1;
 }
 
+// ---- 4:18 "I, Paul, write this greeting with my own hand. Remember my chains": a forearm rising from a stone plinth, an iron manacle
+// on the wrist chained to a ring in the stone, the hand holding a fountain pen over a sheet of writing ----
+function uc2ChainedHand(g, x, y, z) {
+  const stone = mat('uc2Plinth', '#c9bca4', { roughness: .9 }), sk = mat('skin2', '#d6a47c', { flatShading: false }), skD = mat('uc2SkinShade', '#b88a64', { flatShading: false }),
+    iron = mat('uc2Iron', '#3a3836', { metalness: .6, roughness: .45, flatShading: false }), pen = mat('uc2PenBlack', '#121014', { metalness: .3, roughness: .2, flatShading: false }),
+    gold = mat('uc2PenGold', '#e0b040', { metalness: .8, roughness: .25, flatShading: false }), ink = mat('uc2Ink', '#1a2244');
+  // the plinth, and a sheet of writing on its top
+  box(.7, .7, .55, stone, x, y, z, g); box(.78, .06, .62, stone, x, y + .7, z, g);
+  const tex = upTex('uc2greeting', 256, 200, (c, w, h, r) => { c.fillStyle = '#f1e6c8'; c.fillRect(0, 0, w, h); c.fillStyle = '#1a2244';
+    for (let i = 0; i < 6; i++) { let xx = 16; const yy = 28 + i * 26; while (xx < w - 30 - (i === 5 ? 90 : 0)) { const L = 8 + r() * 30; c.fillRect(xx, yy, L, 3); xx += L + 6; } } c.font = 'italic 22px Georgia, serif'; c.fillText('Paul', w - 80, h - 18); });
+  const sh = add(new THREE.PlaneGeometry(.42, .32), new THREE.MeshStandardMaterial({ map: tex, roughness: .9 }), x - .08, y + .762, z + .04, g); sh.rotation.set(-Math.PI / 2, 0, .1);
+  // the arm: rising from behind the sheet, leaning forward over it; forearm, wrist, hand
+  const arm = new THREE.Group(); arm.position.set(x + .12, y + .76, z - .2); arm.rotation.set(1.0, 0, .2); g.add(arm);
+  uc2Taper(arm, [0, 0, 0], [0, .32, 0], .055, .042, sk);
+  // the manacle: a thick iron cuff with a rivet, and a chain of links curving down to a ring in the plinth
+  const cuff = add(new THREE.CylinderGeometry(.058, .058, .07, 16, 1, true), iron, 0, .22, 0, arm); cuff.material.side = THREE.DoubleSide;
+  add(new THREE.TorusGeometry(.058, .009, 6, 18), iron, 0, .255, 0, arm).rotation.x = Math.PI / 2; add(new THREE.TorusGeometry(.058, .009, 6, 18), iron, 0, .185, 0, arm).rotation.x = Math.PI / 2;
+  add(new THREE.SphereGeometry(.014, 8, 6), iron, 0, .22, .06, arm);
+  arm.updateMatrix(); const A = uc2V(.06, .22, 0).applyMatrix4(arm.matrix), B = uc2V(x + .33, y + .74, z - .2);
+  const ring = add(new THREE.TorusGeometry(.04, .01, 6, 14), iron, B.x, B.y + .01, B.z, g); ring.rotation.x = Math.PI / 2;
+  const N = 9; for (let i = 0; i <= N; i++) { const t = i / N, P = A.clone().lerp(B, t); P.y -= Math.sin(t * Math.PI) * .12;
+    const lk = add(new THREE.TorusGeometry(.022, .006, 5, 10), iron, P.x, P.y, P.z, g); lk.scale.set(1.4, 1, 1); lk.rotation.set(i % 2 ? Math.PI / 2 : 0, Math.atan2(B.x - A.x, B.z - A.z), 0); }
+  // the hand: back of the hand, curled fingers and a thumb pinching the pen
+  const hand = new THREE.Group(); hand.position.set(0, .34, 0); hand.rotation.set(.5, 0, 0); arm.add(hand);
+  uc2Ball(hand, .05, sk, 0, .04, 0, 1, 1.15, .55, 12);
+  for (let f = 0; f < 4; f++) { const fx = -.03 + f * .02; uc2Taper(hand, [fx, .09, .0], [fx, .12, .035], .012, .011, sk); uc2Taper(hand, [fx, .12, .035], [fx, .1, .06], .011, .01, skD); }
+  uc2Taper(hand, [.04, .04, .02], [.03, .085, .06], .014, .012, sk);
+  // the fountain pen: black barrel, gold band and clip, a gold nib touching the page
+  const pg = new THREE.Group(); pg.position.set(-.005, .1, .06); pg.rotation.set(1.6, 0, -.15); hand.add(pg);
+  cyl(.011, .011, .15, 10, pen, 0, 0, 0, pg); cyl(.012, .012, .012, 10, gold, 0, .1, 0, pg); cyl(.012, .009, .05, 10, pen, 0, .11, 0, pg);
+  add(new THREE.BoxGeometry(.004, .07, .006), gold, .012, .09, 0, pg);
+  const nib = add(new THREE.ConeGeometry(.009, .035, 6), gold, 0, -.017, 0, pg); nib.rotation.x = Math.PI;
+  return y + 1.35;
+}
+
 { const T = (id, label, tags, kind, fn) => defObject(id, fn, { label, origin: 'colossae ' + tags[0], tags: tags.slice(1), kind });
   T('broken-pottery', 'Broken pottery: sherds round the foot of a jar', ['1.2', 'pottery', 'gate', 'market'], 'object', uc2BrokenPottery);
   T('man-praying', 'Man kneeling in prayer', ['1.3', 'man', 'prayer', 'gate'], 'person', uc2PrayingMan);
@@ -1067,4 +1102,5 @@ function uc2Epaphras(g, x, y, z) {
   T('messenger-heart-letter', 'Messenger holding out a letter with a red heart seal', ['4.8', 'messenger', 'letter', 'love', 'river'], 'person', uc2Messenger);
   T('aristocrat-donkey', 'Donkey in a top hat and round spectacles', ['4.10', 'animal', 'donkey', 'river', 'aristocrat'], 'animal', uc2AristocratDonkey);
   T('epaphras-praying-grass', 'Bearded man kneeling in earnest prayer among puffy grass', ['4.12', 'man', 'prayer', 'grass', 'river'], 'person', uc2Epaphras);
+  T('chained-hand-pen', 'Chained hand holding a fountain pen over a letter', ['4.18', 'writing', 'chains', 'paul', 'letter'], 'object', uc2ChainedHand);
   T('glowing-statue-basin', 'Water basin with a small glowing statue', ['2.9', 'statue', 'water', 'temple', 'glow'], 'object', uc2GlowingStatueBasin); }
