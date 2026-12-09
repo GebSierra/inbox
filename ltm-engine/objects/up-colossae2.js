@@ -908,6 +908,20 @@ function uc2Physician(g, x, y, z) {
   for (let i = 0; i < 3; i++) { const t = add(new THREE.TorusGeometry(.036, .012, 5, 10), wrap, .44 + i * .008, 1.63 + i * .03, .12, p); t.rotation.set(Math.PI / 2, 0, .1); }
   // a short brown beard
   const bd = mat('uc2BeardBrown', '#5a3a22', { roughness: .95 }); uc2Ball(p, .062, bd, 0, 1.335, .095, 1.1, .95, .6, 10);
+  // owner 2026-12-08 ("look more like a physician"): a stethoscope round his neck and a doctor's bag with a red cross in his lowered hand
+  { const tube = mat('uc2Steth', '#2a2a30', { roughness: .4, flatShading: false }), chrome = mat('uc2Chrome', '#c8ccd0', { metalness: .85, roughness: .2, flatShading: false });
+    const loop = new THREE.CatmullRomCurve3([uc2V(-.1, 1.19, .12), uc2V(-.12, 1.29, .04), uc2V(-.06, 1.35, -.06), uc2V(.06, 1.35, -.06), uc2V(.12, 1.29, .04), uc2V(.1, 1.19, .12)]);
+    add(new THREE.TubeGeometry(loop, 24, .011, 6, false), tube, 0, 0, 0, p);
+    const tail = new THREE.CatmullRomCurve3([uc2V(-.1, 1.19, .12), uc2V(-.07, 1.08, .15), uc2V(-.05, 0.95, .16)]); add(new THREE.TubeGeometry(tail, 12, .011, 6, false), tube, 0, 0, 0, p);
+    const tail2 = new THREE.CatmullRomCurve3([uc2V(.1, 1.19, .12), uc2V(.08, 1.11, .15), uc2V(.07, 1.03, .155)]); add(new THREE.TubeGeometry(tail2, 12, .011, 6, false), tube, 0, 0, 0, p);
+    add(new THREE.CylinderGeometry(.04, .04, .02, 16), chrome, -.05, .93, .17, p).rotation.x = Math.PI / 2;
+    for (const k of [-1, 1]) add(new THREE.SphereGeometry(.013, 8, 6), chrome, k * .1, 1.19, .12, p); }
+  { const bag = new THREE.Group(); bag.position.set(-.27, .62, .08); p.add(bag);
+    const lea = mat('uc2DocBag', '#2a1a14', { roughness: .55, flatShading: false }), redX = mat('uc2RedCross', '#c81e24'), brass = mat('uc2Brass', '#c99a3a', { metalness: .55, roughness: .35 });
+    const b = new THREE.SphereGeometry(.17, 16, 10); b.scale(1, .72, .55); add(b, lea, 0, 0, 0, bag);
+    box(.32, .018, .17, lea, 0, .1, 0, bag); add(new THREE.TorusGeometry(.06, .012, 6, 14, Math.PI), lea, 0, .12, 0, bag);
+    box(.2, .022, .012, brass, 0, .1, .093, bag);
+    box(.12, .035, .012, redX, 0, -.035, .095, bag); box(.035, .12, .012, redX, 0, -.035, .095, bag); }
   // a heart hovering over his head (beloved)
   const hs = new THREE.Shape(); hs.moveTo(0, -.12); hs.bezierCurveTo(-.2, .02, -.12, .14, 0, .06); hs.bezierCurveTo(.12, .14, .2, .02, 0, -.12);
   const hg = new THREE.ExtrudeGeometry(hs, { depth: .04, bevelEnabled: true, bevelThickness: .015, bevelSize: .015, bevelSegments: 2 });
