@@ -925,6 +925,28 @@ function uc2Physician(g, x, y, z) {
   return y + 2.2;
 }
 
+// ---- 4:8 the messenger (Tychicus, sent "that he may encourage your hearts"): a traveller with a satchel and a walking staff,
+// holding out a folded letter sealed with a red wax heart ----
+function uc2Messenger(g, x, y, z) {
+  const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = uc2FaceCentre(g, x, z) * .3; g.add(p);
+  upPerson(p, '#4a6a8a', { hair: 1, skin: 2, cloak: '#8a6a3a', arms: 'reach' });
+  // the reaching hand (upPerson's 'reach' arm points straight out in front at shoulder height)
+  const hand = uc2V(-.04, 1.4, .5);
+  // the letter: a folded sheet in the hand, turned to face out, with a big red wax heart on it
+  const L = new THREE.Group(); L.position.copy(hand); L.position.z += .02; L.position.y -= .2; p.add(L);   // held up, facing out the way he faces
+  box(.3, .2, .012, mat('uc2Letter', '#f2e6c8', { roughness: .9 }), 0, -.12, 0, L);
+  const fl = box(.3, .012, .1, mat('uc2LetterFold', '#e2d2ae'), 0, .09, .03, L); fl.rotation.x = .9;
+  const sh = new THREE.Shape(); sh.moveTo(0, -.045); sh.bezierCurveTo(-.02, -.025, -.055, -.005, -.055, .02); sh.bezierCurveTo(-.055, .045, -.02, .05, 0, .028); sh.bezierCurveTo(.02, .05, .055, .045, .055, .02); sh.bezierCurveTo(.055, -.005, .02, -.025, 0, -.045);
+  const hg = new THREE.ExtrudeGeometry(sh, { depth: .012, bevelEnabled: true, bevelThickness: .006, bevelSize: .006, bevelSegments: 2 });
+  add(hg, new THREE.MeshStandardMaterial({ color: '#b8141e', emissive: '#4a0408', emissiveIntensity: .5, roughness: .35 }), 0, -.02, .008, L);
+  uc2Glow(L, 0, -.02, .05, .4, '#ff8090', .35);
+  // the satchel on a strap, and a walking staff
+  const lea = mat('uc2Satchel', '#6a4428');
+  box(.22, .2, .08, lea, -.2, .82, .06, p); const st = add(new THREE.BoxGeometry(.03, .7, .015), lea, -.06, 1.15, .1, p); st.rotation.z = -.55;
+  uc2Limb(p, [.32, 0, .12], [.3, 1.75, .1], .022, mat('uc2Staff', '#8a6a42'));
+  return y + 1.95;
+}
+
 { const T = (id, label, tags, kind, fn) => defObject(id, fn, { label, origin: 'colossae ' + tags[0], tags: tags.slice(1), kind });
   T('broken-pottery', 'Broken pottery: sherds round the foot of a jar', ['1.2', 'pottery', 'gate', 'market'], 'object', uc2BrokenPottery);
   T('man-praying', 'Man kneeling in prayer', ['1.3', 'man', 'prayer', 'gate'], 'person', uc2PrayingMan);
@@ -974,4 +996,5 @@ function uc2Physician(g, x, y, z) {
   T('mean-man', 'Mean-looking muscular man, arms folded, scowling', ['3.25', 'man', 'wrong', 'house'], 'person', uc2MeanMan);
   T('hidden-mystery', 'Paving slab lifted up, a glowing question mark under it', ['1.26', 'mystery', 'market'], 'object', uc2HiddenMystery);
   T('paving-clock', 'Clock with Roman numerals on a short stone pedestal', ['1.5', 'time', 'gate', 'market'], 'object', uc2PavingClock);
+  T('messenger-heart-letter', 'Messenger holding out a letter with a red heart seal', ['4.8', 'messenger', 'letter', 'love', 'river'], 'person', uc2Messenger);
   T('glowing-statue-basin', 'Water basin with a small glowing statue', ['2.9', 'statue', 'water', 'temple', 'glow'], 'object', uc2GlowingStatueBasin); }

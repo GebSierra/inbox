@@ -441,7 +441,7 @@
           "objects": [
             { "id": "basket-of-fish", "what": "basket of fish" },
             { "id": "laundry-with-ticks", "what": "drying laundry crawling with ticks" },
-            { "id": "salt-jar", "what": "jar of salt" },
+            { "id": "messenger-heart-letter", "what": "a messenger holding out a letter with a heart seal" },
             { "id": "working-man", "what": "a man" },
             { "id": "grey-donkey", "what": "donkey" }
           ]
