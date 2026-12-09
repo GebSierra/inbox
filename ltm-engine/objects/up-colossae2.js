@@ -921,7 +921,9 @@ function uc2Physician(g, x, y, z) {
     const b = new THREE.SphereGeometry(.17, 16, 10); b.scale(1, .72, .55); add(b, lea, 0, 0, 0, bag);
     box(.32, .018, .17, lea, 0, .1, 0, bag); add(new THREE.TorusGeometry(.06, .012, 6, 14, Math.PI), lea, 0, .12, 0, bag);
     box(.2, .022, .012, brass, 0, .1, .093, bag);
-    box(.12, .035, .012, redX, 0, -.035, .095, bag); box(.035, .12, .012, redX, 0, -.035, .095, bag); }
+    // a full red cross on a white patch, below the clasp so none of it is hidden (it read as a "T")
+    add(new THREE.CircleGeometry(.05, 20), mat('uc2CrossPatch', '#f6f2ea'), 0, .0, .096, bag);
+    box(.066, .02, .01, redX, 0, -.01, .098, bag); box(.02, .066, .01, redX, 0, -.033, .098, bag); }
   // a heart hovering over his head (beloved)
   const hs = new THREE.Shape(); hs.moveTo(0, -.12); hs.bezierCurveTo(-.2, .02, -.12, .14, 0, .06); hs.bezierCurveTo(.12, .14, .2, .02, 0, -.12);
   const hg = new THREE.ExtrudeGeometry(hs, { depth: .04, bevelEnabled: true, bevelThickness: .015, bevelSize: .015, bevelSegments: 2 });
