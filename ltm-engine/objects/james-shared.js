@@ -44,13 +44,13 @@ function tholos(tx, tz) {
 }
 
 // 5 · The Mirror Court: a half-round bench (exedra) with low walls
-function exedra(ex, ez) {
+function exedra(ex, ez, o = {}) {
   // rebuilt 2026-12-10 (owner: "the seating isn't consistent on the bottom, nor is the stone backrest"): one continuous curved seat, backrest and coping
   // instead of 13 separate blocks, opening towards -x as before; no random calls.
   const y = heightAt(ex, ez), g = new THREE.Group(); g.position.set(ex, y, ez); scene.add(g);
   const arc = (r0, r1, h, m, y0) => { const sh = new THREE.Shape(); sh.absarc(0, 0, r1, -Math.PI / 2, Math.PI / 2, false); sh.absarc(0, 0, r0, Math.PI / 2, -Math.PI / 2, true);
     const geo = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 28 }); geo.rotateX(-Math.PI / 2); const m3 = add(geo, m, 0, y0, 0, g); m3.position.y = y0; return m3; };
-  arc(2.35, 3.05, .42, 'marble', 0);                                   // the seat: one continuous curved slab
+  arc(2.35, 3.05, o.seat || .42, 'marble', 0);                         // the seat: one continuous curved slab (o.seat: its height; James's town uses 0.5)
   arc(2.95, 3.45, 2.3, 'wall', 0);                                     // the backrest wall
   arc(2.9, 3.55, .18, 'marble', 2.3).userData.nocol = 1;               // the coping along its top
   for (const s of [-1, 1]) { box(.55, 2.65, .55, 'marble', 0, 0, s * 3.2, g); box(.7, .16, .7, 'marble', 0, 2.65, s * 3.2, g).userData.nocol = 1; }   // end posts

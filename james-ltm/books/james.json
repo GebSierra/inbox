@@ -254,16 +254,35 @@
       9.5,
       48.5
      ],
+     "layout": {
+      "big": 1,
+      "spread": [
+       1.87,
+       2.87
+      ]
+     },
+     "back": 6.0,
+     "pitch": -0.1,
      "objects": [
       {
-       "id": "bridle-post",
-       "what": "bridle and bit on a post",
-       "desc": "leather horse bridle and bit hung on a wooden post"
+       "id": "bridled-donkey",
+       "what": "donkey with a bridle, the bit in its mouth",
+       "desc": "1:26: does not bridle his tongue",
+       "args": [
+        0.75
+       ]
       },
       {
-       "id": "bread-basket",
-       "what": "basket of bread and a toy horse",
-       "desc": "basket of bread loaves with a small child's wooden toy horse beside it"
+       "id": "widow-and-child-seated",
+       "what": "poor widow and child sitting on the bench",
+       "desc": "1:27: visit orphans and widows in their affliction",
+       "args": [
+        -0.96
+       ],
+       "spot": [
+        2.21,
+        -1.35
+       ]
       }
      ]
     }

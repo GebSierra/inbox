@@ -77,7 +77,7 @@ function placeVignette(ch, r, spec = r) {
   if (!spec.objects || !spec.objects.length) bookError(`${tag}: no objects`);
   const at = pos(spec.at || r.at, `${tag} at`), viewer = pos(spec.viewer, `${tag} viewer`);
   // a "place" spot is a feature of the place itself (a step, a pool, a doorway): nothing is built, its marker sits at the room floor + "lift"
-  const opts = { props: spec.objects.map((o, i) => o.centre ? [null, o.what] : o.place ? [(g, x, y, z) => y + (o.lift || 0), o.what] : [objectFn(o, `${tag} object ${i + 1}`), o.what]) };
+  const opts = { props: spec.objects.map((o, i) => o.centre ? [null, o.what] : o.place ? [(g, x, y, z) => y + (o.lift || 0), o.what, o.spot] : [objectFn(o, `${tag} object ${i + 1}`), o.what, o.spot]) };   // o.spot: optional [x, z] metres in the room's frame, overriding the spread position
   for (const k of ['dais', 'spread', 'big', 'rug']) if (lay[k] !== undefined) opts[k] = lay[k];
   if (lay.minY !== undefined) opts.minY = num(lay.minY, `${tag} minY`);
   const c = spec.objects.find(o => o.centre); if (c) opts.centre = { top: num(c.centre, `${tag} centre`), what: c.what };

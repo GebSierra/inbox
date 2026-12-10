@@ -23,7 +23,7 @@ const AG = { x0: -20.5, x1: 20.5, z0: 33, z1: 64, mouth: 13.5, back: 20.5, west:
   for (const zz of AG.west) if (zz !== 48.5) jcBayWall(-AG.back, zz, -AG.mouth, zz);   // (owner, 2026-12-10: no wall between the tower and the dome)
   for (const zz of AG.east) jcBayWall(AG.mouth, zz, AG.back, zz);
   // (owner, 2026-12-10: the lintel across the west bays is gone; the tower and the dome are walk-in halls whose doors face the square)
-  for (let i = 1; i < 3; i++) jcBayLintel(AG.mouth, AG.east[i], AG.mouth, AG.east[i + 1]);
+  // (owner, 2026-12-10: the lintel across the east bays is gone too)
   // back walls of the open bays, either side of the landmark that stands at the back
   jcBayWall(-24.6, 37, -24.6, 60, 4.6); for (const zz of AG.west) if (zz !== 48.5) jcBayWall(-24.6, zz, -AG.back, zz, 4.6);   // the west bays now run back to x -24.6, closed behind the halls
   for (const [z0, z1] of [[44.67, 45.7], [51.3, 52.33]]) jcBayWall(AG.back, z0, AG.back, z1, 4.6);
@@ -33,7 +33,7 @@ const AG = { x0: -20.5, x1: 20.5, z0: 33, z1: 64, mouth: 13.5, back: 20.5, west:
 { // 4 · The Tholos (the Dome), walk-in, its door on the bay mouth (owner, 2026-12-10)
   jwDomeHall(-18.6, 42.75, { r: 4.95 }); }
 { // the curved stone bench (exedra), filling its bay (rebuilt as one continuous seat and back, owner 2026-12-10)
-  exedra(18, 48.5); }
+  exedra(16.8, 48.5, { seat: .5 }); }   // (owner 2026-12-10: forward 1.2 m so its back clears the houses behind; seat at a normal 0.5 m)
 { // 6 · The Almshouse Portico, its porch at the back of its bay
   almshousePortico(24.6, 56.17); }
 { // the sacred centre of the square: a small altar

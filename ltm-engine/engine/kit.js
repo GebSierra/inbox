@@ -18,7 +18,7 @@ function vignette({ x, z, viewer, props, dais = 'stone', spread = [1.6, 1.15], c
   else if (dais === 'rug') { box(spread[0] * 2 + .9, .04, spread[1] * 2 + .9, mat('rug' + rug, rug), 0, 0, 0, g); box(spread[0] * 2 + .5, .05, spread[1] * 2 + .5, mat('rugIn', '#d8b06a'), 0, 0, 0, g); base = .05; }
   g.updateMatrixWorld(true);
   return props.map(([fn, what], i) => {
-    const [lx, lz] = [LOCAL[i][0] * spread[0], LOCAL[i][1] * spread[1]];
+    const [lx, lz] = props[i][2] || [LOCAL[i][0] * spread[0], LOCAL[i][1] * spread[1]];   // props[i][2]: optional [x, z] in the room's own frame (book "spot"; +x = the viewer's right, +z = towards the viewer)
     let w;
     if (i === 4 && centre) w = g.localToWorld(new THREE.Vector3(lx, centre.top - y, lz));
     else { const sg = new THREE.Group(); sg.position.set(lx, base, lz); sg.scale.setScalar(big); g.add(sg); const top = fn(sg, 0, 0, 0); sg.updateMatrixWorld(true); w = sg.localToWorld(new THREE.Vector3(0, top, 0)); } return { x: w.x, y: w.y, z: w.z, what: i === 4 && centre ? centre.what : what };

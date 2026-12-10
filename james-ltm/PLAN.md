@@ -150,3 +150,22 @@ Remaining critic suggestions (not done): a slightly smaller blade or longer hand
 
 ## M. Verse hooks (owner, 2026-12-09: "go through James spot by spot… Flag spots whose current object is just generic filler")
 Proposal for all 108 spots in `VERSE_HOOKS.md` (36 keep, 26 sharpen, 46 filler). Waiting for the owner to pick which to build.
+
+## N. Owner's object ideas for James 1:1–15 (2026-12-10, INSTRUCTIONS #50–#51)
+| Verse | Owner's idea | Build |
+|---|---|---|
+| 1:1 | servant from a tribe holding a spear | new person: tribal servant (striped mantle, headcloth, spear) |
+| 1:2 | the same man, jumping in the air, super happy | same figure mid-leap, arms up, big smile |
+| 1:3 | scroll on the wall: a test with questions and answers, red "A+" | new: test scroll on a wall board |
+| 1:4 | (unchanged) flawless amphora | |
+| 1:5 | someone who lacks wisdom | proposal: bewildered man scratching his head, a question mark over him, by the fountain |
+| 1:6 | toy boat better, rocking in the wind | upgrade boat + gentle rocking; space the court's objects out |
+| 1:7 | remove the object | a "place" spot (no object) |
+| 1:8 | (unchanged) two-faced herm | |
+| 1:9 | short, poor person wearing the gold crown | new person |
+| 1:10 | sunflowers: one big golden upright, 3 bowed in humiliation | new plant group |
+| 1:11 | sundial + sunbeam from the tower ceiling + wilted flower at its base | add a light shaft and a wilted flower |
+| 1:12 | person straining, knees bent, holding up a big heavy crown | new person |
+| 1:13 | giant fish hook dangling on a line | new (hanging from above; confirm "by the ear") |
+| 1:14 | no object | "place" spot |
+| 1:15 | skull + something for birth | proposal: skull beside a swaddled newborn in a small cradle |
