@@ -34,6 +34,8 @@ drape(-2.5, TZ + 15, 2.5, TZ + 21, 'path'); drape(-62, 45, -32, 48.5, 'path', .0
 // walking routes between zones, through doorways
 VIA['1.2'] = [[-1.5, 82], [-1.5, 76]];   // through the gate, between the fountain and the left-hand objects, into the gate court
 VIA['1.3'] = [[-3.9, 73], [-3.9, 65], [-1.6, 64.2], [-1.6, 59], [-6, 56]];   // from the gate court, round its objects, through the inner gateway into the square
+VIA['1.4'] = [[-12.4, 54.25], [-12.4, 42.75]];   // out of the tower door, along the square, in at the dome door
+WALKWAYS.push([-14.6, 53, -12.6, 55.5], [-14.6, 41.5, -12.6, 44]);   // the tower and dome doorways
 VIA['2.1'] = [[-3.6, 61], [-3.6, 50], [0, 44], [0, TZ + 21], [0, TZ + 14]];                                   // market -> temple gate
 VIA['3.1'] = [[0, TZ + 14], [0, TZ + 19], [HX, HZ + 15], [HX, HZ + 8], [HX - 4, HZ + 1.5]];  // temple -> house front door
 VIA['4.1'] = [[HX + 9, HZ + 2], [HX + 13, HZ + 2], [BX - 18, BZ + 2]];                 // house side door -> riverbank

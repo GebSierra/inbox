@@ -9,6 +9,7 @@ const AG = { x0: -20.5, x1: 20.5, z0: 33, z1: 64, mouth: 13.5, back: 20.5, west:
 { // paving: the square and the bays, and the gate court
   drape(AG.x0, AG.z0, AG.x1, AG.z1, 'path', .06);
   drape(-7.5, AG.z1, 7.5, 76, 'path', .06);
+  drape(-24.6, 37, AG.x0, 60, 'path', .06);   // the floors of the walk-in tower and dome
   for (const [x0, z0, x1, z1] of [[-AG.mouth, 36.8, AG.mouth, 37.1], [-AG.mouth, 59.9, AG.mouth, 60.2]]) drape(x0, z0, x1, z1, 'stoneDk', .08);
 }
 // (the stoa builder and the agora buildings are shared with the object library: ltm-engine/objects/james-shared.js, objects/up-james-civic.js)
@@ -19,19 +20,19 @@ const AG = { x0: -20.5, x1: 20.5, z0: 33, z1: 64, mouth: 13.5, back: 20.5, west:
   agoraStoa(-6.25, 64, -6.25, 75.6, { face: -1, cols: 4, depth: 2.5 }); agoraStoa(6.25, 64, 6.25, 75.6, { face: 1, cols: 4, depth: 2.5 });   // 1 · the gate court's side colonnades
   jcPropylon(62);                                                                                                      // the inner gateway from the gate court into the square
   // bay walls (stoa ends) and the lintels across the bay mouths
-  for (const zz of AG.west) jcBayWall(-AG.back, zz, -AG.mouth, zz);
+  for (const zz of AG.west) if (zz !== 48.5) jcBayWall(-AG.back, zz, -AG.mouth, zz);   // (owner, 2026-12-10: no wall between the tower and the dome)
   for (const zz of AG.east) jcBayWall(AG.mouth, zz, AG.back, zz);
-  for (let i = 0; i < 2; i++) jcBayLintel(-AG.mouth, AG.west[i], -AG.mouth, AG.west[i + 1]);
+  // (owner, 2026-12-10: the lintel across the west bays is gone; the tower and the dome are walk-in halls whose doors face the square)
   for (let i = 1; i < 3; i++) jcBayLintel(AG.mouth, AG.east[i], AG.mouth, AG.east[i + 1]);
   // back walls of the open bays, either side of the landmark that stands at the back
-  for (const [z0, z1] of [[37, 39.5], [46, 48.5], [48.5, 51.3], [57.2, 60]]) jcBayWall(-AG.back, z0, -AG.back, z1, 4.6);
+  jcBayWall(-24.6, 37, -24.6, 60, 4.6); for (const zz of AG.west) if (zz !== 48.5) jcBayWall(-24.6, zz, -AG.back, zz, 4.6);   // the west bays now run back to x -24.6, closed behind the halls
   for (const [z0, z1] of [[44.67, 45.7], [51.3, 52.33]]) jcBayWall(AG.back, z0, AG.back, z1, 4.6);
 }
-{ // 2 · Tower of the Winds, at the back of its bay
-  towerOfTheWinds(-23.9, 54.25); }
-{ // 3 · The Tholos, at the back of its bay
-  tholos(-26.4, 42.75); }
-{ // 5 · The Mirror Court (exedra), filling its bay
+{ // 3 · The Tower of the Winds, walk-in, its door on the bay mouth (owner, 2026-12-10)
+  jwTowerHall(-18.6, 54.25); }
+{ // 4 · The Tholos (the Dome), walk-in, its door on the bay mouth (owner, 2026-12-10)
+  jwDomeHall(-18.6, 42.75, { r: 4.95 }); }
+{ // the curved stone bench (exedra), filling its bay (rebuilt as one continuous seat and back, owner 2026-12-10)
   exedra(18, 48.5); }
 { // 6 · The Almshouse Portico, its porch at the back of its bay
   almshousePortico(24.6, 56.17); }
