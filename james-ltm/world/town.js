@@ -32,7 +32,8 @@ stoneWall(-120, 50, -60, 50, 1); stoneWall(-120, 50, -120, 120, 1); stoneWall(90
 
 drape(-2.5, TZ + 15, 2.5, TZ + 21, 'path'); drape(-62, 45, -32, 48.5, 'path', .03); drape(-62, 25, -3, 28.5, 'path', .03); drape(-48, -30, -44.5, 70, 'path', .03); drape(-22, -30, -18.5, 22, 'path', .03);
 // walking routes between zones, through doorways
-VIA['1.2'] = [[-3.9, 73], [-3.9, 66.5], [-1.6, 64.6], [-1.6, 59], [-6, 56]];   // from the gate court, round the fountain, through the inner gateway into the square
+VIA['1.2'] = [[-1.5, 82], [-1.5, 76]];   // through the gate, between the fountain and the left-hand objects, into the gate court
+VIA['1.3'] = [[-3.9, 73], [-3.9, 65], [-1.6, 64.2], [-1.6, 59], [-6, 56]];   // from the gate court, round its objects, through the inner gateway into the square
 VIA['2.1'] = [[-3.6, 61], [-3.6, 50], [0, 44], [0, TZ + 21], [0, TZ + 14]];                                   // market -> temple gate
 VIA['3.1'] = [[0, TZ + 14], [0, TZ + 19], [HX, HZ + 15], [HX, HZ + 8], [HX - 4, HZ + 1.5]];  // temple -> house front door
 VIA['4.1'] = [[HX + 9, HZ + 2], [HX + 13, HZ + 2], [BX - 18, BZ + 2]];                 // house side door -> riverbank

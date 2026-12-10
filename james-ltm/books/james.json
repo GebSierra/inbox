@@ -22,12 +22,19 @@
      "kind": "vignette",
      "at": [
       0,
-      70
+      78
      ],
      "viewer": [
       0,
-      82
+      88.5
      ],
+     "layout": {
+      "spread": [
+       2.05,
+       2.1
+      ]
+     },
+     "pitch": -0.3,
      "objects": [
       {
        "id": "sealed-letter",
@@ -52,22 +59,23 @@
       {
        "id": "lion-head-fountain",
        "what": "lion-head fountain",
-       "desc": "bronze lion-head fountain spouting water into a round basin"
+       "desc": "bronze lion-head fountain spouting water into a round basin",
+       "lift": 0.5
       }
      ]
     },
     {
      "room": 2,
-     "name": "The Tower",
+     "name": "The Gate Court",
      "verses": "1:6–10",
      "kind": "vignette",
      "at": [
-      -17,
-      54.25
+      0,
+      68
      ],
      "viewer": [
-      -9.5,
-      54.25
+      0,
+      75
      ],
      "objects": [
       {
@@ -99,16 +107,16 @@
     },
     {
      "room": 3,
-     "name": "The Dome",
+     "name": "The Tower",
      "verses": "1:11–15",
      "kind": "vignette",
      "at": [
       -17,
-      42.75
+      54.25
      ],
      "viewer": [
       -9.5,
-      42.75
+      54.25
      ],
      "objects": [
       {
@@ -140,16 +148,16 @@
     },
     {
      "room": 4,
-     "name": "The Lamp Porch",
+     "name": "The Dome",
      "verses": "1:16–20",
      "kind": "vignette",
      "at": [
-      17,
-      40.83
+      -17,
+      42.75
      ],
      "viewer": [
-      9.5,
-      40.83
+      -9.5,
+      42.75
      ],
      "objects": [
       {
@@ -177,6 +185,20 @@
        "what": "boiling cauldron over coals",
        "desc": "boiling bronze cauldron over coals, steam pouring out"
       }
+     ]
+    },
+    {
+     "room": 5,
+     "name": "The Porch",
+     "verses": "1:21–25",
+     "kind": "vignette",
+     "at": [
+      17,
+      40.83
+     ],
+     "viewer": [
+      9.5,
+      40.83
      ],
      "layout": {
       "minY": {
@@ -186,21 +208,7 @@
        ],
        "plus": 0.4
       }
-     }
-    },
-    {
-     "room": 5,
-     "name": "The Mirror Bench",
-     "verses": "1:21–25",
-     "kind": "vignette",
-     "at": [
-      17,
-      48.5
-     ],
-     "viewer": [
-      9.5,
-      48.5
-     ],
+     },
      "objects": [
       {
        "id": "soiled-washbasin",
@@ -231,16 +239,16 @@
     },
     {
      "room": 6,
-     "name": "The Almshouse",
+     "name": "The Bench",
      "verses": "1:26–27",
      "kind": "vignette",
      "at": [
       17,
-      56.17
+      48.5
      ],
      "viewer": [
       9.5,
-      56.17
+      48.5
      ],
      "objects": [
       {
@@ -1013,8 +1021,8 @@
      ],
      "layout": {
       "spread": [
-        2.5,
-        2.0
+       2.5,
+       2.0
       ],
       "minY": {
        "ground": [
@@ -1067,8 +1075,8 @@
      ],
      "layout": {
       "spread": [
-        2.3,
-        2.0
+       2.3,
+       2.0
       ]
      },
      "objects": [

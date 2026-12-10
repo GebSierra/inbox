@@ -4,6 +4,7 @@
 // you stand on the square at the mouth and look in. The Gate Stoa is the walled court between the gate towers and an inner gateway (propylon).
 //   square: x -13.5..13.5 (bay mouths), z 37 (south stoa) .. 60 (north stoa).  bays: x 13.5..20.5 each side.
 //   west: 3 Tholos z 37..48.5, 2 Tower of the Winds z 48.5..60.   east: 4 Lamp Stoa z 37..44.67, 5 Mirror Court 44.67..52.33, 6 Almshouse Portico 52.33..60.
+// Rooms (owner, 2026-12-09): 1 The Gate is under the gate arch itself; 2 The Gate Court; then west bays 3 (z 48.5..60) and 4 (37..48.5), east bays 5 (37..44.67) and 6 (44.67..52.33). The almshouse bay is scenery.
 const AG = { x0: -20.5, x1: 20.5, z0: 33, z1: 64, mouth: 13.5, back: 20.5, west: [37, 48.5, 60], east: [37, 44.67, 52.33, 60] };
 { // paving: the square and the bays, and the gate court
   drape(AG.x0, AG.z0, AG.x1, AG.z1, 'path', .06);
