@@ -17,7 +17,7 @@
 //   banners    true hangs a cloth banner from each tower, facing +z (false)
 //   stone, stoneDk, trim, dark   material keys or materials for the wall stone, the dark merlon stone, the keystone and the slits ('stone', 'stoneDk', 'marble', 'dark')
 //   bannerColor  banner cloth colour ('#a83a2a'),  bannerTrim  its fringe ('#d9a640')
-const GATE_STYLES = { colossae: { inscription: '\u039A\u039F\u039B\u039F\u03A3\u03A3\u0391\u0399' }, james: { inscription: '\u0391\u0393\u039F\u03A1\u0391' } };
+const GATE_STYLES = { colossae: { inscription: '\u039A\u039F\u039B\u039F\u03A3\u03A3\u0391\u0399' }, james: { inscription: '\u0391\u0393\u039F\u03A1\u0391', groundLift: true } };
 function cityGate(GZ, opts = {}) {
   const o = Object.assign({ towerH: 10, battlements: true, voussoirs: true, keystone: true, slits: true, torches: false, banners: false, wallH: 3.6,
     stone: 'stone', stoneDk: 'stoneDk', trim: 'marble', dark: 'dark', bannerColor: '#a83a2a', bannerTrim: '#d9a640' }, GATE_STYLES[opts.style || 'colossae'], opts);
@@ -33,7 +33,9 @@ function cityGate(GZ, opts = {}) {
     if (o.battlements) for (let i = -1; i <= 1; i++) for (const [a, b] of [[i * 2, 2.6], [i * 2, -2.6], [2.6, i * 2], [-2.6, i * 2]]) box(1, 1, 1, sd, a, H, b, g);
     if (o.banners) { const sg = Math.sign(x), bx = -sg * 1.4; box(1.5, 2.6, .06, mat('gateBanner', o.bannerColor, { side: THREE.DoubleSide }), bx, 3.4, 3.06, g); box(1.5, .14, .08, mat('gateBannerTrim', o.bannerTrim), bx, 3.26, 3.07, g); box(1.7, .1, .1, 'wood', bx, 6.1, 3.08, g); } };
   tower(-6.5); tower(6.5);
-  box(7, 3, 6, st, 0, 6.5, GZ); for (const sx of [-2.8, 2.8]) box(1.7, .3, 6.3, drl, sx, 8.95, GZ); box(7.3, .3, .3, drl, 0, 8.95, GZ - 3); if (o.battlements) for (let i = -2; i <= 2; i++) box(.9, .9, .9, sd, i * 1.5, 9.5, GZ + 2.5);
+  // the wall over the arch (o.groundLift, James 2026-12-10: built on the gate's own ground, so on a raised site it still carries the inscription instead of sinking below the arch)
+  const yb = o.groundLift ? heightAt(0, GZ) : 0;
+  box(7, 3, 6, st, 0, yb + 6.5, GZ); for (const sx of [-2.8, 2.8]) box(1.7, .3, 6.3, drl, sx, yb + 8.95, GZ); box(7.3, .3, .3, drl, 0, yb + 8.95, GZ - 3); if (o.battlements) for (let i = -2; i <= 2; i++) box(.9, .9, .9, sd, i * 1.5, yb + 9.5, GZ + 2.5);
   { const gy0 = heightAt(0, GZ), sh = new THREE.Shape(); sh.moveTo(-3.5, 0); sh.lineTo(-3.3, 0); sh.lineTo(-3.3, 3.2); sh.absarc(0, 3.2, 3.3, Math.PI, 0, true); sh.lineTo(3.3, 0); sh.lineTo(3.5, 0); sh.lineTo(3.5, 6.6); sh.lineTo(-3.5, 6.6); sh.lineTo(-3.5, 0);   // one outline with the passage open at the bottom: a hole touching the bottom edge left a floor slab across the passage
     const vg = new THREE.ExtrudeGeometry(sh, { depth: 6, bevelEnabled: false, curveSegments: 14 }); vg.translate(0, 0, -3); add(vg, st, 0, gy0, GZ);
     if (o.voussoirs) {
