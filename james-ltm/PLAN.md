@@ -147,3 +147,6 @@ Status: plateaued at 7.0–7.9, the same pattern as chapter 4. Best single runs:
 | 3 | 7.4, 7.4, 7.5 | **7.4: passed** | blade about 30% smaller, dark iron with a bright cutting edge, a skin-tone fist |
 
 Remaining critic suggestions (not done): a slightly smaller blade or longer handle, and a forearm tilted forward as if mid-cut.
+
+## M. Verse hooks (owner, 2026-12-09: "go through James spot by spot… Flag spots whose current object is just generic filler")
+Proposal for all 108 spots in `VERSE_HOOKS.md` (36 keep, 26 sharpen, 46 filler). Waiting for the owner to pick which to build.
