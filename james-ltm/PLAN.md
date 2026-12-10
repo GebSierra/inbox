@@ -169,3 +169,10 @@ Proposal for all 108 spots in `VERSE_HOOKS.md` (36 keep, 26 sharpen, 46 filler).
 | 1:13 | giant fish hook dangling on a line | new (hanging from above; confirm "by the ear") |
 | 1:14 | no object | "place" spot |
 | 1:15 | skull + something for birth | proposal: skull beside a swaddled newborn in a small cradle |
+| 1:16 | improve the conjurer's table: better cups, ball and side pieces; a nefarious-looking man leaning over it, one hand on the table | rebuild the table set + new person |
+| 1:17 | a big gift slowly descending from the ceiling, lights shining down around it, a shadow beneath it | new: wrapped gift box (period-appropriate: a cloth-wrapped bundle or a chest tied with ribbon), bobbing down, glow beams, a shadow disc |
+| 1:18 | a baby sitting on a big open book that looks like a Bible | new: baby on a large open codex |
+| 1:19 | the ear must look like an ear (now reads as a question mark); keep improving with the blind critic | rebuild the marble ear |
+| 1:20 | (no change asked) boiling cauldron | |
+| 1:26–27 | child's legs still sunk into the bench; the widow's held-out hand looks like a crab claw, too big; her shawl looks good (keep) | fix |
+

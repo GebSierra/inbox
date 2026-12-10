@@ -60,11 +60,10 @@ function jhWidowAndChild(g, x, y, z, turn = 0) {
   const patch = (p, col, px, py, pz, w, hh) => { const m = add(new THREE.BoxGeometry(w, hh, .012), mat('jhPatch' + col, col, { map: TEX.cloth }), px, py, pz, p); return m; };
   // the widow: grey hair under a dark, worn mantle, a faded patched tunic, an empty bowl in her lap
   const w = new THREE.Group(); w.position.set(-.3, 0, 0); w.rotation.y = .25; root.add(w);
-  upPerson(w, '#5e5a54', { pose: 'sit', fem: true, veil: '#3e3c3a', hair: 3, skin: 1, arms: 'reach' });   // dark grey rags against the sandstone, one hand held out
-  { const bowl = add(new THREE.SphereGeometry(.09, 10, 5, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat('jhBowl', '#9a6a3c', { side: THREE.DoubleSide }), .15, 1.0, .52, w); bowl.rotation.x = .2; }   // an empty begging bowl in that hand
+  upPerson(w, '#5e5a54', { pose: 'sit', fem: true, veil: '#3e3c3a', hair: 3, skin: 1, prop: 'bowl' });   // dark grey rags against the sandstone, an empty bowl in her lap
   patch(w, '#8a7a5c', .1, .66, .21, .12, .11); patch(w, '#7a6a4c', -.12, .5, .23, .1, .13);
   // the child: smaller, a torn, too-big tunic in dun brown, bare head, leaning in at her side
-  const c = new THREE.Group(); c.position.set(.36, .46 - .46 * .66, .02); c.rotation.y = -.3; c.scale.setScalar(.66); root.add(c);   // raised so the child sits ON the seat, feet dangling
+  const c = new THREE.Group(); c.position.set(.36, .46 - .46 * .66, .2); c.rotation.y = -.3; c.scale.setScalar(.66); root.add(c);   // raised so the child sits ON the seat, feet dangling
   upPerson(c, '#d6c7a4', { pose: 'sit', hair: 2, skin: 1 });   // a pale, too-big, ragged tunic that stands out beside her
   patch(c, '#7a6a4c', .08, .78, .19, .14, .12); patch(c, '#9a8a6a', -.1, .6, .2, .1, .1);
   return y + 1.45; }
