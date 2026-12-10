@@ -16,7 +16,7 @@ if (MD) {
   const lsGet = k => store.get(`${STORE}-${k}`), lsSet = (k, v) => store.set(`${STORE}-${k}`, v);
   const cnum = ch => ch + (CFG.chOffset || 0);
   const ALL = ['verse', 'ideas', 'test', 'free'];
-  const NAMES = { verse: 'Verse by verse', ideas: 'Big ideas', test: 'Test yourself', free: 'Free roam' }, SHORT = { verse: 'Verses', ideas: 'Ideas', test: 'Test', free: 'Free' };
+  const NAMES = { verse: 'Verse by verse', ideas: 'Big ideas', test: 'Test yourself', free: 'Free roam' }, SHORT = NAMES, DESC = { verse: 'Walk the rooms, five verses each', ideas: 'A guided tour of each chapter', test: 'Walk through and recall each spot', free: 'Look around, nothing on screen' };
 
   // ---- Bible versions ----
   const TR = MD.translations && MD.translations.length ? MD.translations : [{ id: 'esv', label: 'ESV', file: 'verses.json', credit: 'Scripture quotations from the ESV® Bible, © Crossway.' }];
@@ -39,14 +39,13 @@ if (MD) {
 
   // ---- DOM ----
   const dom = document.createElement('div');
-  dom.innerHTML = `<button id="mdbtn" aria-haspopup="true" aria-expanded="false"><small>MODE</small><span id="mdcur"></span></button>
+  dom.innerHTML = `<button id="mdbtn" aria-haspopup="true" aria-expanded="false" aria-label="Mode"><span id="mdcur"></span></button>
 <div id="mdmenu" hidden></div>
 <div id="mdcard" hidden><div class="card" id="mdcardin"></div></div>
-<div id="mdstart" class="mdov" hidden><div class="mdbox"><h2>What are you interested in?</h2>
-  <button class="mdbig" data-m="verse">Memorize verse by verse</button>
-  <button class="mdbig alt" data-m="ideas">Memorize the big ideas of each chapter</button>
-  <button class="mdbig alt" data-m="free">Just look around for now</button>
-  <p class="mdfoot">You can switch any time from the top.</p></div></div>
+<div id="mdstart" class="mdov" hidden><div class="mdbox"><div class="mdwm">${esc(CFG.name || '')}</div><h2>How do you want to start?</h2>
+  <button class="mdbig rec" data-m="verse"><span class="tag">Recommended</span>Verse by verse<em>Learn the whole book, five verses a room</em></button>
+  <button class="mdbig" data-m="ideas">Big ideas<em>Tour the main idea of each chapter</em></button>
+  <button class="mdbig" data-m="free">Free roam<em>Look around the town, no lessons</em></button></div></div>
 <div id="mdhint" hidden></div>
 <div id="mdtest" class="mdov" hidden><div class="mdbox mdt" id="mdtestin"></div></div>`;
   while (dom.firstChild) document.body.appendChild(dom.firstChild);
@@ -56,16 +55,16 @@ if (MD) {
   const syncBtn = () => { $('mdcur').textContent = SHORT[MODE]; };
   const closeMenu = () => { $('mdmenu').hidden = true; $('mdbtn').setAttribute('aria-expanded', 'false'); };
   function renderMenu() {
-    const items = ALL.filter(avail).map(m => `<button class="mdrow${m === MODE ? ' on' : ''}" data-m="${m}"><span>${NAMES[m]}</span><i>${m === MODE ? '✓' : ''}</i></button>`).join('');
+    const items = ALL.filter(avail).map(m => `<button class="mdrow${m === MODE ? ' on' : ''}" data-m="${m}"><span>${NAMES[m]}</span><i>${m === MODE ? '✓' : ''}</i><em>${DESC[m]}</em></button>`).join('');
     const vers = TR.length > 1 && textOK() ? `<div class="mdvr"><span>Bible version</span><div>${TR.map(t => `<button class="${t.id === ver ? 'on' : ''}" data-v="${t.id}">${esc(t.label)}</button>`).join('')}</div></div>` : '';
-    $('mdmenu').innerHTML = items + vers;
+    $('mdmenu').innerHTML = items; const sv = $('setver'); if (sv) { sv.innerHTML = vers ? `<span>Bible version</span><span class="seg">${TR.map(t => `<button class="${t.id === ver ? 'on' : ''}" data-v="${t.id}">${esc(t.label.replace(/ *\(.*\)/, ''))}</button>`).join('')}</span>` : ''; sv.hidden = !vers; sv.onclick = e => { const b = e.target.closest('[data-v]'); if (b) setVer(b.dataset.v); }; }
   }
   $('mdbtn').onclick = e => { e.stopPropagation(); const m = $('mdmenu'); if (m.hidden) { renderMenu(); m.hidden = false; $('mdbtn').setAttribute('aria-expanded', 'true'); const c = $('credits'); if (c) c.hidden = true; } else closeMenu(); };
   $('mdmenu').onclick = e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.m) { closeMenu(); setMode(b.dataset.m); } else if (b.dataset.v) setVer(b.dataset.v); };
   addEventListener('pointerdown', e => { if (!$('mdmenu').hidden && !e.target.closest('#mdmenu,#mdbtn')) closeMenu(); }, true);
   function setVer(id) { if (id === ver) return; loadText(id).then(j => { if (!j) { const m = $('mdmenu'); if (!m.hidden) m.insertAdjacentHTML('beforeend', '<p class="mdfoot">That version is not available right now.</p>'); return; }
-    ver = id; lsSet('ver', id); syncCredit(); if (!$('mdmenu').hidden) renderMenu(); if (tutI >= 0) tutShow(tutI); if (tour) renderCard(); if (TS.on) renderTest(); }); }
+    ver = id; lsSet('ver', id); syncCredit(); renderMenu(); if (tutI >= 0) tutShow(tutI); if (tour) renderCard(); if (TS.on) renderTest(); }); }
 
   // ---- mode switching ----
   const hideBases = hide => STATIONS.forEach(st => st.loci.forEach(l => { if (l.base) l.base.visible = !hide; }));
@@ -295,8 +294,8 @@ if (MD) {
   window.__mdFreeOverview = freeOverview;
   { let initial = 'verse', first = false; const um = Q.get('mode'), sm = lsGet('mode');
     if (ALL.includes(um) && avail(um)) initial = um; else if (ALL.includes(sm) && avail(sm)) initial = sm; else first = !Q.has('notut');
-    document.body.classList.add('md-' + initial); syncBtn(); syncCredit();
-    loadText(ver).then(j => { if (!j) { /* no verses file: hide Test and versions */ if (MODE === 'test') setMode('verse', { persist: false }); } else if (tutI >= 0) tutShow(tutI); });
+    document.body.classList.add('md-' + initial); syncBtn(); syncCredit(); renderMenu();
+    loadText(ver).then(j => { renderMenu(); if (!j) { /* no verses file: hide Test and versions */ if (MODE === 'test') setMode('verse', { persist: false }); } else if (tutI >= 0) tutShow(tutI); });
     const st = $('mdstart'); st.querySelector('[data-m="ideas"]').hidden = !hasIdeas();
     if (first) { cancelTut(); st.hidden = false; }
     st.onclick = e => { const b = e.target.closest('button'); if (!b) return; st.hidden = true; const m = b.dataset.m; setMode(m); if (m === 'free') freeOverview();

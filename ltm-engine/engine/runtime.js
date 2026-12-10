@@ -57,6 +57,23 @@ let showGems = false; try { showGems = localStorage.getItem(STORE + '-gems') ===
 const gembtn = document.getElementById('gembtn'); const syncGem = () => { gembtn.textContent = `Markers: ${showGems ? 'on' : 'off'}`; gembtn.setAttribute('aria-pressed', showGems); }; syncGem();
 gembtn.onclick = () => { showGems = !showGems; syncGem(); try { localStorage.setItem(STORE + '-gems', showGems ? '1' : '0'); } catch (e) {} };
 numbtn.onclick = () => { showNums = !showNums; syncNum(); try { localStorage.setItem(STORE + '-nums', showNums ? '1' : '0'); } catch (e) {} }; syncNum();
+// Settings popover (the gear): Display switches, the Bible version (filled in by modes.js), credits folded away, and replaying the tutorial.
+{ const c = document.getElementById('credits'), tg0 = c.querySelector('.tg'); if (tg0) tg0.remove();
+  const cred = c.innerHTML.replace(/^\s*<b>Credits<\/b><br>/, ''); c.innerHTML = '';
+  const row = (label, btn) => { const r = document.createElement('label'); r.className = 'it vonly'; r.innerHTML = `<span>${label}</span>`; btn.className = 'sw'; r.appendChild(btn); return r; };
+  c.insertAdjacentHTML('beforeend', '<div class="hd">Settings<button class="x" type="button" aria-label="Close">×</button></div><div class="sec vonly">Display</div>');
+  const tg = tg0 || document.createElement('div'); tg.className = 'tg'; c.appendChild(tg);   // .tg: palaces add their own switches here (som-ltm: Layout), before or after this runs
+  c.appendChild(row('Show markers', gembtn)); c.appendChild(row('Show verse numbers', numbtn));
+  c.insertAdjacentHTML('beforeend', `<div class="sec" id="setverh">Text</div><div class="it" id="setver" hidden></div><details><summary>Credits</summary>${cred}</details><div class="ft"><button type="button" id="replaytut">Replay the tutorial</button></div>`);
+  c.querySelector('.x').onclick = () => { c.hidden = true; };
+  document.getElementById('replaytut').onclick = () => { c.hidden = true; document.getElementById('howbtn').click(); };
+  new MutationObserver(() => { document.getElementById('setverh').hidden = document.getElementById('setver').hidden; }).observe(document.getElementById('setver'), { attributes: true });
+  document.getElementById('setverh').hidden = true;
+  addEventListener('pointerdown', e => { if (!c.hidden && !e.target.closest('#credits,#infobtn')) c.hidden = true; }, true);
+  const ib = document.getElementById('infobtn'); ib.textContent = ''; ib.title = 'Settings'; ib.setAttribute('aria-label', 'Settings');
+  const fb = document.getElementById('fsbtn'); fb.title = 'Full screen';
+  const mb = document.getElementById('mapbtn'), syncMap = () => { const w = mb.textContent === 'Walk'; mb.classList.toggle('walk', w); mb.title = w ? 'Walk' : 'Bird’s-eye view'; mb.setAttribute('aria-label', mb.title); };
+  new MutationObserver(syncMap).observe(mb, { childList: true, characterData: true, subtree: true }); syncMap(); }
 let idx = -1, tween = null, overview = false; const doll = { theta: -.45, phi: .95, dist: 150, target: new THREE.Vector3(28, 0, 22) };
 function go(d) { const from = idx; idx = Math.max(0, Math.min(STATIONS.length - 1, idx + d)); const s = STATIONS[idx];
   const key = d > 0 ? `${s.ch}.${s.room}` : (STATIONS[from] ? `${STATIONS[from].ch}.${STATIONS[from].room}` : ''); let path = (VIA[key] || []).slice(); if (d < 0) path.reverse(); if (from === idx) path = [];

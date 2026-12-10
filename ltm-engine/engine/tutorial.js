@@ -29,23 +29,29 @@ function buildTutSquare() { if (tutSquare.children.length || !STATIONS[0]) retur
   else { lab.rotation.x = -Math.PI / 2; lab.position.set(0, y + .05, GZ + 5); }
   tutSquare.add(lab); }
 function tutCamTarget(kind) {
-  if (THEME.tutRoomRelative) { const st = STATIONS[kind === 'gate' ? 0 : 1], gy = groundY(st.x, st.z), [vx, vz] = viewDir(st);
+  if (THEME.tutRoomRelative) { const st = STATIONS[kind === 'stall' ? 1 : 0], gy = groundY(st.x, st.z), [vx, vz] = viewDir(st);
+    if (kind === 'gatefront') return { p: new THREE.Vector3(st.x + vx * 10.5, gy + 6.2, st.z + vz * 10.5), l: new THREE.Vector3(st.x - vx * 1.2, gy - 2.6, st.z - vz * 1.2) };   // verse steps: low, from where you stand, looking at the floor of the room
     if (kind === 'gate') return { p: new THREE.Vector3(st.x + vx * 9, gy + 14, st.z + vz * 9), l: new THREE.Vector3(st.x + vx * 1.5, gy, st.z + vz * 1.5) };
     return { p: new THREE.Vector3(st.x + vx * 7, gy + 6.5, st.z + vz * 7 + 2), l: new THREE.Vector3(st.x, gy + 1, st.z) }; }
   const gy = groundY(0, GZ);
   if (kind === 'gate') return { p: new THREE.Vector3(0, gy + 17, GZ + 13), l: new THREE.Vector3(0, gy, GZ + 4.5) };
+  // verse-by-verse steps: low, in front of the gate, looking through the arch at the floor where the five objects stand
+  if (kind === 'gatefront') return { p: new THREE.Vector3(-1.2, gy + 2.6, GZ + 11), l: new THREE.Vector3(.8, gy + .9, GZ + 2) };
   const st = STATIONS[1], gy2 = groundY(st.x, st.z), dx = Math.sign(-st.x || 1); return { p: new THREE.Vector3(st.x + dx * 6.5, gy2 + 6.5, st.z + 3), l: new THREE.Vector3(st.x, gy2 + 1, st.z) }; }
 function tutShow(i) {
   tutI = i; const st = TUT[i]; tutEl.hidden = false; document.body.classList.add('tutorial');
-  const p2 = TUT.findIndex(x => x.part === 2); document.getElementById('tutStep').textContent = st.part === 2 ? `More tips · ${i - p2 + 1} of ${TUT.length - p2}` : `Quick tour · ${i + 1} of ${p2}`;
-  document.getElementById('tutTitle').textContent = st.t; document.getElementById('tutBody').innerHTML = (typeof st.locus === 'number' ? vq(`1:${st.locus + 1}`) : '') + st.b;
-  document.getElementById('tutNext').textContent = st.next || 'Next';
+  const fork = !!(st.choice && st.fork);   // the 'Start exploring / More tips' fork only stays where a palace asks for it (fork: true); elsewhere the tour is one flow
+  document.getElementById('tutStep').textContent = `${i + 1} of ${TUT.length}`;
+  document.getElementById('tutTitle').textContent = st.t; const body = document.getElementById('tutBody'); body.innerHTML = (typeof st.locus === 'number' ? vq(`1:${st.locus + 1}`) : '') + st.b;
+  // worked examples fold away behind a small 'Show an example' button
+  body.querySelectorAll('.ex').forEach(ex => { ex.hidden = true; const b = document.createElement('button'); b.className = 'exbtn'; b.type = 'button'; b.textContent = 'Show an example'; b.onclick = () => { ex.hidden = !ex.hidden; b.textContent = ex.hidden ? 'Show an example' : 'Hide the example'; }; ex.before(b); });
+  document.getElementById('tutNext').textContent = st.next || (i === TUT.length - 1 ? 'Done' : 'Next');
   document.getElementById('tutBack').hidden = i === 0;
   if (st.go !== undefined || st.locus !== undefined) { if (idx !== 0) { idx = -1; go(1); } }
-  tutLocus = st.locus ?? null; tutCam = st.cam || (st.locus !== undefined ? 'gate' : null); window.__tutT0 = undefined; tutCycle = st.cam === 'gate' || st.cam === 'stall'; tutStation = st.cam === 'stall' ? 1 : 0;
-  const top = tutCam === 'gate'; window.__tutTop = false; if (top) buildTutSquare(); tutSquare.visible = top; if (tutCam === 'stall') squareFor(stallSquare, STATIONS[1], .15); stallSquare.visible = tutCam === 'stall';
+  tutLocus = st.locus ?? null; tutCam = st.cam || (st.locus !== undefined ? 'gatefront' : null); window.__tutT0 = undefined; tutCycle = st.cam === 'gate' || st.cam === 'stall'; tutStation = st.cam === 'stall' ? 1 : 0;
+  const top = tutCam === 'gate' || tutCam === 'gatefront'; window.__tutTop = false; if (top) buildTutSquare(); tutSquare.visible = top; if (tutCam === 'stall') squareFor(stallSquare, STATIONS[1], .15); stallSquare.visible = tutCam === 'stall';
   tutSquare.children.forEach(c => { if (c.isMesh && c.geometry.type === 'CircleGeometry') { const li = tutSquare.userData.discs.indexOf(c); c.scale.setScalar(typeof st.locus === 'number' && li === st.locus ? 1.5 : 1); } });
-  document.getElementById('tutChoice').hidden = !st.choice; document.getElementById('tutNext').hidden = !!st.choice;
+  document.getElementById('tutChoice').hidden = !fork; document.getElementById('tutNext').hidden = fork; document.getElementById('tutSkip').textContent = 'Skip';
 }
 window.__tutGo = n => tutShow(n); window.__tc = () => [window.__fc, tutCam, camera.position.toArray().map(v => +v.toFixed(1)), window.__tutT0];
 function tutEnd() { window.__tutTop = false; tutCam = null; window.__tcp = undefined; window.__tutLook = undefined; tutCycle = false; tutSquare.visible = false; stallSquare.visible = false; tutEl.hidden = true; document.body.classList.remove('tutorial'); tutLocus = null; tutI = -1; store.set(STORE + '-tut-done', '1'); }
