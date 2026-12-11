@@ -34,6 +34,7 @@ button:focus-visible{outline:3px solid #ffd54a}
 <h1>Galatians: Paul's road (prototype)</h1>
 <p>One road, six courts, one per chapter: Damascus gate, Antioch house, Abraham's well, two tents, vineyard, farm village.</p>
 <p>Read each verse aloud 10–20 times. Then stand in front of a room and place its verses on the numbered spots: <b>1</b> near-left, <b>2</b> far-left, <b>3</b> far-right, <b>4</b> near-right, <b>5</b> centre.</p>
+<p>You start in bird's eye above the first court. Press Next to walk to the first room.</p>
 <p>Next / Prev walks room to room. Drag to look; WASD or arrow keys to walk. Bird's eye: drag to fly, pinch for height, twist to turn, double-tap to land.</p>
 <button id="go">Start</button>
 </div></div>
@@ -140,7 +141,7 @@ function go(n){if(n<0||n>=stops.length)return;idx=n;bird=false;const s=stops[n],
  document.getElementById('h1').textContent=s.txt;document.getElementById('h2').textContent=s.sub}
 document.getElementById('next').onclick=()=>go(idx+1);
 document.getElementById('prev').onclick=()=>go(Math.max(0,idx-1));
-document.getElementById('go').onclick=()=>{document.getElementById('intro').remove();go(0)};
+document.getElementById('go').onclick=()=>document.getElementById('intro').remove();
 document.getElementById('bird').onclick=()=>{const c=idx<0?0:Math.floor(stops[idx].eye.x/GAP+0.5);const t=W(Math.min(5,Math.max(0,c)),380,260);
  anim={t:0,dur:1.6,p0:cam.position.clone(),p1:new THREE.Vector3(t.x,55,t.z+38),y0:yaw,y1:0,q0:pitch,q1:-0.95};
  bird=true;document.getElementById('h2').textContent="Bird's eye: drag to fly, pinch or scroll for height, twist to turn, double-tap a room to land"};
@@ -173,7 +174,7 @@ function loop(){const dt=Math.min(clk.getDelta(),0.1);
  else{if(bird)pitch=-0.95;const sp=(keys.shift?7:3.5)*(bird?6:1)*dt,fw=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),st=(keys.d?1:0)-(keys.a?1:0),tr=(keys.arrowright?1:0)-(keys.arrowleft?1:0);
   yaw+=tr*dt*1.8;cam.position.x+=(Math.sin(yaw)*fw+Math.cos(yaw)*st)*sp;cam.position.z+=(-Math.cos(yaw)*fw+Math.sin(yaw)*st)*sp}
  setLook();R.render(sc,cam);requestAnimationFrame(loop)}
-document.getElementById('load').remove();loop();
+document.getElementById('load').remove();document.getElementById('bird').click();loop();
 }
 </script>
 </body>
