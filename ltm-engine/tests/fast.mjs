@@ -9,7 +9,7 @@ import { chromium, launchOpts } from '../tools/pw.mjs';
 import { serve, REPO } from '../tools/serve.mjs'; import { roomChecks } from './geom.mjs'; import fs from 'fs'; import path from 'path';
 const args = process.argv.slice(2), arg = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--book');
 const bookOverride = args.includes('--book') ? fs.readFileSync(path.resolve(args[args.indexOf('--book') + 1])) : null;
-const towns = arg === 'all' ? fs.readdirSync(REPO).filter(d => /-ltm$/.test(d) && fs.existsSync(path.join(REPO, d, 'index.html'))) : [arg];
+const towns = arg === 'all' ? fs.readdirSync(REPO).filter(d => /-ltm$/.test(d) && fs.existsSync(path.join(REPO, d, 'index.html')) && fs.existsSync(path.join(REPO, d, 'town.json'))) : [arg];
 if (!arg || towns.some(t => !fs.existsSync(path.join(REPO, t, 'index.html')))) { console.error('usage: node ltm-engine/tests/fast.mjs <town-folder | all> [--book book.json]'); process.exit(2); }
 const t00 = Date.now(), bookFiles = Object.fromEntries(towns.map(t => [`/${t}/books/${JSON.parse(fs.readFileSync(path.join(REPO, t, 'town.json'), 'utf8')).bookFile}.json`, t]));
 const { url: root, close } = serve(8900 + Math.floor(Math.random() * 90), { patch: (u) => bookOverride && bookFiles[u] ? bookOverride : undefined });
