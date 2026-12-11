@@ -54,10 +54,10 @@ const L4s=[[264,330],[316,200],[444,200],[496,330]];
 const C=[
  {n:'Damascus gate',ch:1,lay:L5,st:L5s,top:190,names:['Gate arch','Guardroom','Wall stair','Toll house','Caravan inn'],v:['1:1–5','1:6–10','1:11–15','1:16–20','1:21–24'],turns:['Fountain','Archway'],mid:'Gate square',col:0xb9a27c},
  {n:'Antioch house',ch:2,lay:L5,st:L5s,top:190,names:['Street door','Reception room','Dining room','Lamp niche','Garden gate'],v:['2:1–5','2:6–10','2:11–15','2:16–20','2:21'],turns:['Fig tree','Water jar'],mid:'Open courtyard',col:0xd7c7a3},
- {n:"Abraham's well",ch:3,lay:L6,st:L6s,top:190,names:['Well head','Troughs','Oak altar','Stone circle',"Tutor's shade",'Robe tent'],v:['3:1–5','3:6–10','3:11–15','3:16–20','3:21–25','3:26–29'],turns:['Palm tree','Camel post','Shrine stone'],mid:'pool',col:0xc8a873},
- {n:'Two tents',ch:4,lay:L7,st:L7s,top:190,names:['Awning','Hall','Loom corner','Birth corner','Inner tent','Tent door','Camp gate'],v:['4:1–5','4:6–10','4:11–15','4:16–20','4:21–25','4:26–30','4:31'],turns:['Tent pole','Cook fire'],mid:'tents',col:0x6b5540},
+ {n:"Abraham's well",ch:3,lay:L6,st:L6s,top:190,names:['Oasis gate','Troughs','Oak altar','Stone circle',"Tutor's shade",'Robe tent'],v:['3:1–5','3:6–10','3:11–15','3:16–20','3:21–25','3:26–29'],turns:['Palm tree','Camel post','Shrine stone'],mid:'pool',col:0xc8a873},
+ {n:'Two tents',ch:4,lay:L7,st:L7s,top:190,names:['Camp entrance','Hall','Loom corner','Birth corner','Inner tent','Tent door','Camp gate'],v:['4:1–5','4:6–10','4:11–15','4:16–20','4:21–25','4:26–30','4:31'],turns:['Tent pole','Cook fire'],mid:'tents',col:0x6b5540},
  {n:'Vineyard',ch:5,lay:L6,st:L6s,top:190,names:['Vineyard gate','Bread oven','Watchtower','Thorn hedge','Fruiting vines','Wine press'],v:['5:1–5','5:6–10','5:11–15','5:16–20','5:21–25','5:26'],turns:['Fig tree','Stone seat','Water trough'],mid:'vines',col:0x9e8a6a},
- {n:'Farm village',ch:6,lay:L4,st:L4s,top:200,names:['Threshing floor','Sown field',"Scribe's porch",'Sheepfold'],v:['6:1–5','6:6–10','6:11–15','6:16–18'],turns:['Haystack','Plough','Field gate'],mid:'field',col:0xa8956f}
+ {n:'Farm village',ch:6,lay:L4,st:L4s,top:200,names:['Village gate','Sown field',"Scribe's porch",'Sheepfold'],v:['6:1–5','6:6–10','6:11–15','6:16–18'],turns:['Haystack','Plough','Field gate'],mid:'field',col:0xa8956f}
 ];
 const roadMarks=['Milestone','Palm grove','Dry wadi','Stone wall','Stream ford'];
 
@@ -93,7 +93,7 @@ C.forEach((c,i)=>{
  const t=c.top;seg(W(i,264,480),W(i,264,t));seg(W(i,264,t),W(i,496,t));seg(W(i,496,t),W(i,496,480));
  if(i<5){seg(W(i,496,480),W(i+1,264,480));const m=W(i,496,480).add(W(i+1,264,480)).multiplyScalar(0.5);
   box(0.6,1.6,0.6,0x7c6a52,m.x,0.8,m.z-1.6);label(roadMarks[i],m.x,2.4,m.z-1.6,0.9,'#5a4a36d9')}
- const ent=W(i,264,440);label(`Chapter ${c.ch}: ${c.n}`,ent.x-3,4.2,ent.z,1.3,'#7a3b1ed9');
+ const ent=W(i,264,440);label(`Chapter ${c.ch}: ${c.n}`,ent.x,7.4,ent.z+2,1.3,'#7a3b1ed9');
  // centre feature
  const ctr=W(i,380,300);
  if(c.mid==='pool'){const p=new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.5,0.1,32),M(0x4f8fbf));p.scale.z=0.65;p.position.set(ctr.x,0.06,ctr.z);sc.add(p)}
@@ -103,25 +103,28 @@ C.forEach((c,i)=>{
  else{box(9.6,0.06,6,0xe2d6bb,ctr.x,0.04,ctr.z);label(c.mid,ctr.x,1.2,ctr.z,0.7,'#5a4a36b3')}
  if(c.ch===4){ // tent zones
   box(12,0.05,16,0x8a6d4c,W(i,128,0).x,0.03,W(i,0,265).z);box(12,0.05,16,0x6d5a72,W(i,632,0).x,0.03,W(i,0,265).z);
-  label("Heir's tent 4:1–15",W(i,128,0).x,5,W(i,0,300).z,0.8,'#5a4a36d9');label('Sarah and Hagar 4:21–31',W(i,632,0).x,5,W(i,0,300).z,0.8,'#5a3d5ad9')}
+  label("Heir's tent",W(i,128,0).x,5,W(i,0,300).z,0.8,'#5a4a36d9');label('Sarah and Hagar',W(i,632,0).x,5,W(i,0,300).z,0.8,'#5a3d5ad9')}
  // turn landmarks
  const tp=[[264,t],[496,t],[380,t]];c.turns.forEach((nm,k)=>{const p=W(i,tp[k][0],tp[k][1]);box(0.7,1.8,0.7,0x2f6fd0,p.x,0.9,p.z,Math.PI/4);label(nm,p.x,2.6,p.z,0.6,'#2f6fd0d9')});
  // rooms
- c.lay.forEach((r,k)=>{
+ // Owner rule: the first five verses sit literally under the entrance gate, not in the first room past it.
+ c.names.forEach((nm,k)=>{
+  const gate=k===0,r=gate?[264,400,'G']:c.lay[k-1];
   const [px,py,side]=r,pos=W(i,px,py);const f=side==='L'?new THREE.Vector3(1,0,0):side==='R'?new THREE.Vector3(-1,0,0):new THREE.Vector3(0,0,1);
-  const ry=Math.atan2(f.x,f.z),wd=side==='T'?6.4:7,dp=5,hh=3;
+  const ry=Math.atan2(f.x,f.z),wd=gate?3.6:side==='T'?6.4:7,dp=gate?3:5,hh=gate?4:3;
   const g=new THREE.Group();g.position.copy(pos);g.rotation.y=ry;sc.add(g);
   const add=(w,h,d,col,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(col));m.position.set(x,y,z);g.add(m)};
-  add(wd,0.15,dp,0xe8dcc0,0,0.08,0);add(wd,hh,0.3,c.col,0,hh/2,-dp/2);add(0.3,hh,dp,c.col,-wd/2,hh/2,0);add(0.3,hh,dp,c.col,wd/2,hh/2,0);
-  add(wd+0.4,0.25,dp+0.4,0x7a4f35,0,hh+0.1,0);
+  if(gate){add(1.6,hh,dp,0x8f7b60,-wd/2-0.8,hh/2,0);add(1.6,hh,dp,0x8f7b60,wd/2+0.8,hh/2,0);add(wd+3.6,1,dp,0x7a6650,0,hh+0.5,0);add(wd,0.1,dp,0xd8ccb0,0,0.05,0)}
+  else{add(wd,0.15,dp,0xe8dcc0,0,0.08,0);add(wd,hh,0.3,c.col,0,hh/2,-dp/2);add(0.3,hh,dp,c.col,-wd/2,hh/2,0);add(0.3,hh,dp,c.col,wd/2,hh/2,0);
+  add(wd+0.4,0.25,dp+0.4,0x7a4f35,0,hh+0.1,0)}
   const sp=[[-wd/3,dp/4],[-wd/3,-dp/4],[wd/3,-dp/4],[wd/3,dp/4],[0,0]];
   sp.forEach(([x,z],n)=>{add(0.7,0.7,0.7,0xb08d5e,x,0.5,z);
    const s=document.createElement('canvas');s.width=s.height=64;const q=s.getContext('2d');q.fillStyle='#2f6fd0';q.beginPath();q.arc(32,32,30,0,7);q.fill();q.fillStyle='#fff';q.font='bold 38px system-ui';q.textAlign='center';q.textBaseline='middle';q.fillText(n+1,32,34);
    const m=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(s)}));m.scale.set(0.6,0.6,1);m.position.set(x,1.3,z);g.add(m)});
-  label(`${k+1} ${c.names[k]} · ${c.v[k]}`,pos.x,hh+1.3,pos.z,0.75);
-  const s=c.st[k],sp0=W(i,s[0],s[1]);box(0.5,0.08,0.5,0x222222,sp0.x,0.06,sp0.z);
-  const eye=sp0.clone().add(f.clone().multiplyScalar(-1.2));eye.y=1.7;
-  stops.push({eye,look:pos.clone().setY(1.1),txt:`Chapter ${c.ch} · ${c.n}`,sub:`Room ${k+1}: ${c.names[k]} (${c.v[k]})${k===c.lay.length-1?' · last room, chapter ends':''}`});
+  label(`${k+1} ${c.names[k]} · ${c.v[k]}`,pos.x,hh+(gate?2:1.3),pos.z,0.75);
+  const s=gate?[264,478]:c.st[k-1],sp0=W(i,s[0],s[1]);box(0.5,0.08,0.5,0x222222,sp0.x,0.06,sp0.z);
+  const eye=sp0.clone().add(f.clone().multiplyScalar(gate?0:-1.2));eye.y=1.7;
+  stops.push({eye,look:pos.clone().setY(1.1),txt:`Chapter ${c.ch} · ${c.n}`,sub:`Room ${k+1}: ${c.names[k]} (${c.v[k]})${gate?' · under the entrance gate':''}${k===c.names.length-1?' · last room, chapter ends':''}`});
  });
 });
 label('Start: Damascus',W(0,264,480).x-6,2.2,W(0,264,480).z,0.9,'#7a3b1ed9');
