@@ -41,14 +41,14 @@ import * as THREE from 'three';
 const S=0.06,GAP=56;
 const W=(i,px,py,y=0)=>new THREE.Vector3(i*GAP+(px-380)*S,y,(py-400)*S);
 // Room slots in plan pixels (court 24..736 x 56..400). L/R rooms sit against the side walls, T rooms against the back wall.
-const SL={L:(cy)=>({c:[124,cy],t:[1,0],hw:36,hd:78}),R:(cy)=>({c:[636,cy],t:[-1,0],hw:36,hd:78}),T:(cx)=>({c:[cx,112],t:[0,1],hw:58,hd:44}),G:(cx)=>({c:[cx,400],t:[0,1],hw:30,hd:22})};
+const SL={L:(cy)=>({c:[124,cy],t:[1,0],hw:36,hd:78}),R:(cy)=>({c:[636,cy],t:[-1,0],hw:36,hd:78}),T:(cx)=>({c:[cx,112],t:[0,1],hw:58,hd:44}),G:(cx)=>({c:[cx,400],t:[0,1],hw:30,hd:22}),C:()=>({c:[380,300],t:[1,0],hw:50,hd:60}),X:()=>({c:[496,400],t:[0,-1],hw:30,hd:22})};
 // Each court: first room is the entrance gate (owner rule), then rooms clockwise.
 const C=[
- {n:'Damascus gate',ch:1,wall:'city',rooms:[['G',264,'Damascus gate','1:1–5'],['L',330,'Guardroom','1:6–10'],['L',230,'Toll booth','1:11–15'],['T',380,'Wall stair to the ramparts','1:16–20'],['R',230,'Caravan inn','1:21–24']],turns:['Fountain','Archway']},
+ {n:'Damascus gate',ch:1,wall:'city',rooms:[['G',264,'Damascus gate','1:1–5'],['L',330,'Guardroom','1:6–10'],['L',230,'Market stall','1:11–15'],['T',380,'Stone steps','1:16–20'],['R',230,'Caravan inn','1:21–24']],turns:['Fountain','Archway']},
  {n:'Antioch house',ch:2,wall:'house',rooms:[['G',264,'Street door','2:1–5'],['L',330,'Reception room','2:6–10'],['L',230,'Dining room','2:11–15'],['T',380,'Lamp niche','2:16–20'],['R',230,'Garden door','2:21']],turns:['Fig tree','Water jar']},
- {n:"Abraham's well",ch:3,wall:'scrub',rooms:[['G',264,'Palm gateway','3:1–5'],['L',330,'Well head','3:6–10'],['L',230,'Troughs','3:11–15'],['T',316,'Oak and altar','3:16–20'],['T',444,'Stone circle','3:21–25'],['R',230,"Tutor's shade",'3:26–29']],turns:['Palm tree','Camel post','Shrine stone']},
- {n:'Tent camp',ch:4,wall:'fence',rooms:[['G',264,'Camp entrance','4:1–5'],['L',345,"Heir's tent: front",'4:6–10'],['L',275,"Heir's tent: hall",'4:11–15'],['L',205,"Heir's tent: back",'4:16–20'],['R',205,"Women's tent: Hagar's side",'4:21–25'],['R',275,"Women's tent: Sarah's side",'4:26–30'],['R',345,"Women's tent: door",'4:31']],turns:['Tent pole','Cook fire']},
- {n:'Vineyard',ch:5,wall:'low',rooms:[['G',264,'Vineyard gate','5:1–5'],['L',330,'Bread oven','5:6–10'],['L',230,'Watchtower','5:11–15'],['T',316,'Thorn hedge','5:16–20'],['T',444,'Fruiting vines','5:21–25'],['R',230,'Wine press','5:26']],turns:['Fig tree','Stone seat','Water trough']},
+ {n:"Abraham's well",ch:3,wall:'scrub',rooms:[['G',264,'Palm gateway','3:1–5'],['L',330,'Date palms','3:6–10'],['L',230,'Troughs','3:11–15'],['T',380,'Oak and altar','3:16–20'],['R',230,'Stone circle','3:21–25'],['C',0,'Well and pool','3:26–29']],turns:['Palm tree','Camel post']},
+ {n:'Tent camp',ch:4,wall:'fence',rooms:[['G',264,'Camp entrance','4:1–5'],['L',330,"Heir's tent: front",'4:6–10'],['L',230,"Heir's tent: back",'4:11–15'],['T',380,'Back tent','4:16–20'],['R',230,"Two women's tent: Hagar's side",'4:21–25'],['R',330,"Two women's tent: Sarah's side",'4:26–30'],['X',0,'Way out of the camp','4:31']],turns:['Tent pole','Cook fire']},
+ {n:'Vineyard',ch:5,wall:'low',rooms:[['G',264,'Vineyard gate','5:1–5'],['L',330,'Bread oven','5:6–10'],['L',230,'Watchtower','5:11–15'],['T',380,'Thorn hedge','5:16–20'],['R',280,'Fruiting vines','5:21–25'],['C',0,'Wine press','5:26']],turns:['Fig tree','Stone seat']},
  {n:'Farm village',ch:6,wall:'low',rooms:[['G',264,'Village gate','6:1–5'],['L',280,'Threshing floor','6:6–10'],['T',380,"Scribe's porch",'6:11–15'],['R',280,'Sheepfold','6:16–18']],turns:['Haystack','Plough']}
 ];
 const roadMarks=['Milestone','Palm grove','Dry wadi','Stone wall','Stream ford'];
@@ -115,7 +115,6 @@ C.forEach((c,i)=>{
   pbox(i,24,222,176,394,4,0.4,0x8a5a3a);pbox(i,538,736,176,304,4,0.4,0x8a5a3a);
   [[24,214,180],[24,214,280],[24,214,384],[546,736,180],[546,736,280]].forEach(([a,b,y])=>pbox(i,a,b,y-4,y+4,0,4,0xc2ae88));
   [180,280,384].forEach(y=>{const v=W(i,214,y);cyl(0.25,4,0xd8c8a6,v.x,2,v.z,10)});[180,280].forEach(y=>{const v=W(i,546,y);cyl(0.25,4,0xd8c8a6,v.x,2,v.z,10)});
-  for(let k=0;k<6;k++){const s=W(i,310+k*28,62);box(1.7,0.6*(k+1),1.6,0xb3a081,s.x,0.3*(k+1),s.z+1.3)}
   pbox(i,30,730,58,74,4.6,0.4,0x8a7a62); P.tree(W(i,380,300).x,W(i,380,300).z,0.8);cyl(1.2,0.6,0x8f8676,W(i,380,300).x+4,0.3,W(i,380,300).z,16);
  }
  if(c.wall==='house'){ // one house: roofed wings round an open courtyard with columns
@@ -125,19 +124,16 @@ C.forEach((c,i)=>{
   for(const x of [214,300,460,546]){const v=W(i,x,170);cyl(0.22,3.4,0xefe6d2,v.x,1.7,v.z,10)}
   pbox(i,300,460,250,350,0,0.08,0xd9cdb2);const ctr=W(i,380,300);cyl(1,0.5,0x9fb6c4,ctr.x,0.25,ctr.z,16);
  }
- if(c.wall==='fence'){ // two long goat-hair tents, each one tent divided by curtains, open on the side facing the path
-  [[30,214,'L'],[546,730,'R']].forEach(([a,b,s])=>{
-   const front=s==='L'?b:a,back=s==='L'?a:b,zA=W(i,0,166).z,zB=W(i,0,384).z,xF=W(i,front,0).x,xB=W(i,back,0).x,L=zB-zA,mz=(zA+zB)/2;
-   const roof=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(xF-xB)+1,0.12,L+1),M(0x2e2620));roof.position.set((xF+xB)/2,2.2,mz);roof.rotation.z=(s==='L'?1:-1)*0.12;sc.add(roof);
-   box(0.15,1.6,L,0x3a3029,xB,0.8,mz);box(Math.abs(xF-xB),1.8,0.15,0x3a3029,(xF+xB)/2,0.9,zA);box(Math.abs(xF-xB),1.8,0.15,0x3a3029,(xF+xB)/2,0.9,zB);
-   for(let k=0;k<4;k++){const z=zA+L*k/3;cyl(0.08,2.8,0x6b4a2e,xF,1.4,z,6)}
-   [240,310].forEach(py=>{const z=W(i,0,py).z;box(Math.abs(xF-xB)*0.8,1.6,0.06,0x8a6a4a,(xF+xB)/2+(s==='L'?-0.3:0.3),0.8,z)});
-   const rugC=s==='L'?0x8a3b2a:0x3a4f7a;box(Math.abs(xF-xB)-0.6,0.04,L-0.6,rugC,(xF+xB)/2,0.03,mz)});
-  label("Heir's tent",W(i,122,0).x,4.4,W(i,0,275).z,0.8,'#5a4a36d9');label("Tent of the two women",W(i,638,0).x,4.4,W(i,0,275).z,0.8,'#5a3d5ad9');
+ if(c.wall==='fence'){ // three goat-hair tents, each one tent; open on the side facing the path, curtains between rooms
+  const tent=(x0,x1,y0,y1,open,curt,rug)=>{const a=W(i,x0,y0),b=W(i,x1,y1),cx=(a.x+b.x)/2,cz=(a.z+b.z)/2,w=b.x-a.x,d=b.z-a.z,dk=0x3a3029;
+   box(w+0.8,0.12,d+0.8,0x2e2620,cx,2.4,cz);box(w-0.4,0.04,d-0.4,rug,cx,0.03,cz);
+   if(open==='S'){box(w,1.8,0.15,dk,cx,0.9,a.z);box(0.15,1.8,d,dk,a.x,0.9,cz);box(0.15,1.8,d,dk,b.x,0.9,cz);for(let k=0;k<4;k++)cyl(0.08,2.9,0x6b4a2e,a.x+w*k/3,1.45,b.z,6);curt.forEach(px=>box(0.06,1.6,d*0.8,0x8a6a4a,W(i,px,0).x,0.8,cz-d*0.1))}
+   else{const xb=open==='E'?a.x:b.x,xf=open==='E'?b.x:a.x;box(0.15,1.8,d,dk,xb,0.9,cz);box(w,1.8,0.15,dk,cx,0.9,a.z);box(w,1.8,0.15,dk,cx,0.9,b.z);for(let k=0;k<4;k++)cyl(0.08,2.9,0x6b4a2e,xf,1.45,a.z+d*k/3,6);curt.forEach(py=>box(w*0.8,1.6,0.06,0x8a6a4a,cx+(open==='E'?-w*0.1:w*0.1),0.8,W(i,0,py).z))}};
+  tent(30,214,176,384,'E',[280],0x8a3b2a);tent(214,546,62,168,'S',[],0x7a5a2a);tent(546,730,176,384,'W',[280],0x3a4f7a);
+  label("Heir's tent",W(i,122,0).x,4.4,W(i,0,280).z,0.8,'#5a4a36d9');label('Back tent',W(i,380,0).x,4.4,W(i,0,112).z,0.8,'#5a4a36d9');label("Tent of the two women",W(i,638,0).x,4.4,W(i,0,280).z,0.8,'#5a3d5ad9');
   const f=W(i,380,300);cyl(0.8,0.3,0x5a4a3a,f.x,0.15,f.z,10);
  }
- if(c.ch===3){const p=W(i,380,300);const pool=cyl(4.5,0.1,0x4f8fbf,p.x,0.06,p.z,32);pool.scale.z=0.65;[[300,250],[460,250],[330,360],[440,360]].forEach(([a,b])=>{const v=W(i,a,b);P.palm(v.x,v.z)})}
- if(c.ch===5){for(let k=0;k<5;k++){const v=W(i,380,250+k*24);P.vines(v.x,v.z,0)}}
+ if(c.ch===3){[[300,215],[460,215],[300,380],[460,380]].forEach(([a,b])=>{const v=W(i,a,b);P.palm(v.x,v.z)})}
  if(c.ch===6){const v=W(i,380,300);box(9,0.5,6,0xd9b84f,v.x,0.25,v.z);const h=W(i,380,90);box(8,3,4,0xd8c8a4,h.x,1.5,h.z-0.8);box(8.6,0.3,4.6,0x9a5a36,h.x,3.1,h.z-0.8)}
  // ---- route ----
  seg(W(i,264,480),W(i,264,top));seg(W(i,264,top),W(i,496,top));seg(W(i,496,top),W(i,496,480));
@@ -152,17 +148,19 @@ C.forEach((c,i)=>{
   const ctr=W(i,cx,cy);
   // the room's own feature
   const back=P2(0,-0.75),bry=Math.atan2(tx,ty);
-  ({ 'Guardroom':()=>{box(0.2,2,1.4,0x6b4a2e,back.x,1,back.z)}, 'Toll booth':()=>{box(2.4,1,0.8,0x7a5a3a,back.x,0.5,back.z,bry+1.57)}, 'Caravan inn':()=>{box(2.2,0.8,1,0x8a6a44,back.x,0.4,back.z)},
+  ({ 'Guardroom':()=>{box(0.2,2,1.4,0x6b4a2e,back.x,1,back.z)}, 'Market stall':()=>{box(2.6,0.9,1,0x7a5a3a,back.x,0.45,back.z,bry+1.57);box(3,0.06,2,0xb84a2a,back.x,2.3,back.z,bry+1.57)}, 'Caravan inn':()=>{box(2.2,0.8,1,0x8a6a44,back.x,0.4,back.z)},
      'Reception room':()=>{box(1,1.1,1,0x7a4f35,back.x,0.55,back.z)}, 'Dining room':()=>{box(2.6,0.5,1.2,0x7a4f35,ctr.x,0.45,ctr.z)}, 'Lamp niche':()=>{box(0.6,0.6,0.3,0xffd27a,back.x,1.6,back.z)}, 'Garden door':()=>{box(1.6,2.6,0.2,0x6b4a2e,back.x,1.3,back.z,bry)},
-     'Well head':()=>P.well(back.x,back.z), 'Troughs':()=>P.trough(back.x,back.z,bry+1.57), 'Oak and altar':()=>{P.tree(back.x,back.z);P.altar(ctr.x,ctr.z)}, 'Stone circle':()=>P.stones(ctr.x,ctr.z), "Tutor's shade":()=>P.shade(ctr.x,ctr.z),
-     'Bread oven':()=>P.oven(back.x,back.z), 'Watchtower':()=>P.tower(back.x,back.z), 'Thorn hedge':()=>P.hedge(back.x,back.z,6,bry+1.57), 'Fruiting vines':()=>P.vines(back.x,back.z,bry+1.57), 'Wine press':()=>P.press(back.x,back.z),
+     'Date palms':()=>{P.palm(P2(-0.6,-0.6).x,P2(-0.6,-0.6).z);P.palm(P2(0.6,-0.5).x,P2(0.6,-0.5).z);P.palm(back.x,back.z)}, 'Well and pool':()=>{const pl=cyl(3.4,0.1,0x4f8fbf,P2(0,-0.55).x,0.06,P2(0,-0.55).z,28);pl.scale.x=0.6;P.well(ctr.x,ctr.z)}, 'Troughs':()=>P.trough(back.x,back.z,bry+1.57), 'Oak and altar':()=>{P.tree(back.x,back.z);P.altar(ctr.x,ctr.z)}, 'Stone circle':()=>P.stones(ctr.x,ctr.z),
+     'Bread oven':()=>P.oven(back.x,back.z), 'Watchtower':()=>{pbox(i,40,208,190,194,0,8,0x9a8a70);pbox(i,40,208,266,270,0,8,0x9a8a70);pbox(i,40,44,190,270,0,8,0x9a8a70);pbox(i,204,208,190,214,0,8,0x9a8a70);pbox(i,204,208,246,270,0,8,0x9a8a70);pbox(i,204,208,214,246,3,5,0x9a8a70);pbox(i,36,212,186,274,8,0.4,0x7a6a52);box(0.4,0.5,0.4,0x6b4a2e,back.x,0.25,back.z)}, 'Thorn hedge':()=>P.hedge(back.x,back.z,12,0), 'Fruiting vines':()=>{for(let k=-2;k<=2;k++){const v=W(i,636+k*30,280);P.vines(v.x,v.z,1.57)}}, 'Wine press':()=>P.press(ctr.x,ctr.z),
      'Threshing floor':()=>P.floorc(ctr.x,ctr.z), "Scribe's porch":()=>{box(2,0.8,1,0x7a5a3a,ctr.x,0.4,ctr.z);[[-3.6,1.2],[3.6,1.2]].forEach(([a,b])=>cyl(0.18,3,0xe8dcc0,ctr.x+a,1.5,ctr.z+b,8))}, 'Sheepfold':()=>{P.pen(ctr.x,ctr.z);P.sheep(ctr.x+0.8,ctr.z);P.sheep(ctr.x-0.6,ctr.z+0.7)},
   }[name]||(()=>{}))();
   // spots 1-5: near-left, far-left, far-right, near-right, centre
-  [[-1,1],[-1,-1],[1,-1],[1,1],[0,0]].forEach(([l,d],n)=>{const p=slot==='G'?P2(l*0.55,d*0.7):P2(l*0.62,d*0.55);badge(n+1,p.x,0.9,p.z)});
+  const vm=verses.match(/(\d+)(?:–(\d+))?$/),nv=vm[2]?vm[2]-vm[1]+1:1;
+  if(name==='Stone steps'){[0.6,1.2,1.8,1.2,0.6].forEach((h,n)=>{const v=W(i,cx-80+n*40,96);box(2.3,h,3,0xb3a081,v.x,h/2,v.z);if(n<nv)badge(n+1,v.x,h+0.5,v.z)})}
+  else [[-1,1],[-1,-1],[1,-1],[1,1],[0,0]].slice(0,nv).forEach(([l,d],n)=>{const p=slot==='G'?P2(l*0.55,d*0.7):P2(l*0.62,d*0.55);badge(n+1,p.x,0.9,p.z)});
   label(`${k+1} ${name} · ${verses}`,ctr.x,slot==='G'?(c.wall==='city'?8:5):4.4,ctr.z,0.7);
-  const eyeP=slot==='G'?W(i,264,492):slot==='T'?W(i,cx,top+6):W(i,slot==='L'?270:490,cy);eyeP.y=1.7;
-  stops.push({eye:eyeP,look:ctr.clone().setY(1.0),txt:`Chapter ${c.ch} · ${c.n}`,sub:`Room ${k+1}: ${name} (${verses})${slot==='G'?' · under the entrance gate':''}${k===c.rooms.length-1?' · last room':''}`});
+  const eyeP=name==='Watchtower'?W(i,200,230):slot==='C'?W(i,490,300):slot==='X'?W(i,496,326):slot==='G'?W(i,264,492):slot==='T'?W(i,cx,top+6):W(i,slot==='L'?270:490,cy);eyeP.y=1.7;
+  stops.push({eye:eyeP,look:ctr.clone().setY(1.0),txt:`Chapter ${c.ch} · ${c.n}`,sub:`Room ${k+1}: ${name} (${verses})${slot==='G'?' · under the entrance gate':slot==='X'?' · on the way out':''}${k===c.rooms.length-1?' · last room':''}`});
  });
 });
 label('Start: Damascus',W(0,264,480).x-6,2.2,W(0,264,480).z,0.9,'#7a3b1ed9');
