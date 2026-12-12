@@ -21,7 +21,7 @@ const C = [
     ['L', 330, 'The Guard House', 6, 10, ['gate-guard', 'spear-rack', 'hanging-oil-lamps', 'stone-bench', 'wax-tablets']],
     ['L', 230, 'The Toll Booth', 11, 15, ['coin-table', 'hanging-scales', 'ledger-desk', 'grain-sack', 'open-coin-chest']],
     ['T', 380, 'The Well', 16, 20, ['water-trough', 'woman-with-basket', 'goat', 'wicker-basket', 'village-well']],
-    ['R', 230, 'The Stable', 21, 24, ['donkey', 'horse', 'camel', 'quench-trough']]] },
+    ['R', 230, 'The Stable', 21, 24, ['grey-donkey', 'horse', 'camel', 'quench-trough']]] },
   { d: 'The Great House', ch: 2, rooms: [
     ['G', 264, 'The Front Door', 1, 5, ['door-in-frame', 'man-in-blue-cloak', 'sealed-letter', 'servant', 'big-jar']],
     ['L', 330, 'The Entrance Hall', 6, 10, ['marble-bench', 'festival-statue', 'scroll-rack', 'big-chest', 'candelabrum']],
@@ -42,7 +42,7 @@ const C = [
     ['T', 380, 'The Back Tent', 16, 20, ['cradle', 'fig-bowl', 'jar-pyramid-321', 'honey-and-bread', 'loom-upright-with-seat']],
     ['R', 230, "The Two Women's Tent: Hagar's Side", 21, 25, ['goat', 'loom-simple', 'wicker-basket', 'sheepskin', 'bowl-stack-bench']],
     ['R', 330, "The Two Women's Tent: Sarah's Side", 26, 30, ['cradle-simple', 'fruit-basket', 'food-spread', 'woman-with-basket', 'bread-basket']],
-    ['X', 0, 'The Way Out', 31, 31, ['donkey-side-on'], [['cart-wheel', 1.2, 1.6]]]] },
+    ['X', 0, 'The Way Out', 31, 31, ['grey-donkey'], [['cart-wheel', 1.2, 1.6]]]] },
   { d: 'The Vineyard Terraces', ch: 5, rooms: [
     ['G', 264, 'The Terrace Gate', 1, 5, ['wicker-basket', 'som-goatskin-bag', 'wool-basket', 'villager-olive-tunic', 'roman-seal']],
     ['L', 330, 'The Bread Oven', 6, 10, ['bread-oven', 'barley-basket', 'grain-sack', 'bread-basket', 'servant']],

@@ -50,3 +50,5 @@ Log every instruction the moment it arrives, quoting the owner's words. Push onc
 
 - Upgrading objects: see docs/UPGRADING_OBJECTS.md
 - Learning modes (opt-in, Colossae only so far): `engine/modes.js`, enabled by a `modes` block in town.json (translations list, enabled modes) and listed last in `parts`. Modes: verse by verse (the default, unchanged), big ideas (per-chapter `ideas` + `ideasOverview` in the book file, schema in books/book.schema.json, checked by tools/validate-book.mjs), test yourself (flashcards), free roam. A town with no `modes` block loads none of it. Tests: `?mode=verse|ideas|test|free`; `window.__mdJump(ch, k)` / `__mdOverview(ch)` jump to a big-ideas stop, `window.__mdBlockers()` ray-casts the tour routes.
+
+Before designing a new book, read `docs/LAYOUT_GALLERY.md` (past whole-book layouts and the mistakes made).

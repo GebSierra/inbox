@@ -248,8 +248,8 @@
      },
      "objects": [
       {
-       "id": "donkey",
-       "what": "donkey"
+       "id": "grey-donkey",
+       "what": "grey donkey"
       },
       {
        "id": "horse",
@@ -1185,8 +1185,8 @@
      },
      "objects": [
       {
-       "id": "donkey-side-on",
-       "what": "donkey side on"
+       "id": "grey-donkey",
+       "what": "grey donkey"
       },
       {
        "id": "cart-wheel",
