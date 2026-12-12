@@ -25,11 +25,11 @@ button:focus-visible{outline:3px solid #ffd54a}
 <body>
 <div id="load">Loading the road…</div>
 <canvas id="c"></canvas>
-<div id="hud"><b id="h1">Paul's road</b><div id="h2"></div></div>
+<div id="hud"><b id="h1">Galatians town</b><div id="h2"></div></div>
 <div id="bar"><button id="prev">◀ Prev</button><button id="next">Next ▶</button><button id="bird">Bird's eye</button></div>
 <div id="intro"><div>
-<h1>Galatians: Paul's road (prototype)</h1>
-<p>One road through six places, one per chapter: Damascus gate, a house in Antioch, Abraham's well, a tent camp, a vineyard and a farm village.</p>
+<h1>Galatians: one town (prototype)</h1>
+<p>Six districts, one per chapter, in one walled town on a hill: the town gate, a great house, the oak square, a caravanserai, the vineyard terraces and the farm quarter.</p>
 <p>Read each verse aloud 10–20 times. Then stand in front of a room and place its verses on the numbered spots: <b>1</b> near-left, <b>2</b> far-left, <b>3</b> far-right, <b>4</b> near-right, <b>5</b> centre. Each chapter's first five verses are under its entrance gate.</p>
 <p>You start in bird's eye. Drag to fly, pinch or scroll for height, twist to turn, double-tap a room to land. Next / Prev walks room to room.</p>
 <button id="go">Start</button>
@@ -39,24 +39,28 @@ button:focus-visible{outline:3px solid #ffd54a}
 import * as THREE from 'three';
 {
 const S=0.06,GAP=56;
-const W=(i,px,py,y=0)=>new THREE.Vector3(i*GAP+(px-380)*S,y,(py-400)*S);
+// One town: six districts round a hilltop. Each district's front (entrance side) faces the main street.
+// f = world direction of the district's front, r = direction of walking along the street, yaw = rotation for props.
+const LEFT={f:[1,0],r:[0,-1],yaw:Math.PI/2},TOP={f:[0,1],r:[1,0],yaw:0},RIGHT={f:[-1,0],r:[0,1],yaw:-Math.PI/2};
+const FR=[{o:[0,0],...LEFT},{o:[0,-50],...LEFT},{o:[36,-85],...TOP},{o:[86,-85],...TOP},{o:[125,-50],...RIGHT},{o:[125,0],...RIGHT}];
+const W=(i,px,py,y=0)=>{const c=FR[i],lx=(px-380)*S,lz=(py-400)*S;return new THREE.Vector3(c.o[0]+c.r[0]*lx+c.f[0]*lz,y,c.o[1]+c.r[1]*lx+c.f[1]*lz)};
 // Room slots in plan pixels (court 24..736 x 56..400). L/R rooms sit against the side walls, T rooms against the back wall.
 const SL={L:(cy)=>({c:[124,cy],t:[1,0],hw:36,hd:78}),R:(cy)=>({c:[636,cy],t:[-1,0],hw:36,hd:78}),T:(cx)=>({c:[cx,112],t:[0,1],hw:58,hd:44}),G:(cx)=>({c:[cx,400],t:[0,1],hw:30,hd:22}),C:()=>({c:[380,300],t:[1,0],hw:50,hd:60}),X:()=>({c:[496,400],t:[0,-1],hw:30,hd:22})};
 // Each court: first room is the entrance gate (owner rule), then rooms clockwise.
 const C=[
- {n:'Damascus gate',ch:1,wall:'city',rooms:[['G',264,'Damascus gate','1:1–5'],['L',330,'Guardroom','1:6–10'],['L',230,'Market stall','1:11–15'],['T',380,'Stone steps','1:16–20'],['R',230,'Caravan inn','1:21–24']],turns:['Fountain','Archway']},
- {n:'Antioch house',ch:2,wall:'house',rooms:[['G',264,'Street door','2:1–5'],['L',330,'Reception room','2:6–10'],['L',230,'Dining room','2:11–15'],['T',380,'Lamp niche','2:16–20'],['R',230,'Garden door','2:21']],turns:['Fig tree','Water jar']},
- {n:"Abraham's well",ch:3,wall:'scrub',rooms:[['G',264,'Palm gateway','3:1–5'],['L',330,'Date palms','3:6–10'],['L',230,'Troughs','3:11–15'],['T',380,'Oak and altar','3:16–20'],['R',230,'Stone circle','3:21–25'],['C',0,'Well and pool','3:26–29']],turns:['Palm tree','Camel post']},
- {n:'Tent camp',ch:4,wall:'fence',rooms:[['G',264,'Camp entrance','4:1–5'],['L',330,"Heir's tent: front",'4:6–10'],['L',230,"Heir's tent: back",'4:11–15'],['T',380,'Back tent','4:16–20'],['R',230,"Two women's tent: Hagar's side",'4:21–25'],['R',330,"Two women's tent: Sarah's side",'4:26–30'],['X',0,'Way out of the camp','4:31']],turns:['Tent pole','Cook fire']},
- {n:'Vineyard',ch:5,wall:'low',rooms:[['G',264,'Vineyard gate','5:1–5'],['L',330,'Bread oven','5:6–10'],['L',230,'Watchtower','5:11–15'],['T',380,'Thorn hedge','5:16–20'],['R',280,'Fruiting vines','5:21–25'],['C',0,'Wine press','5:26']],turns:['Fig tree','Stone seat']},
- {n:'Farm village',ch:6,wall:'low',rooms:[['G',264,'Village gate','6:1–5'],['L',280,'Threshing floor','6:6–10'],['T',380,"Scribe's porch",'6:11–15'],['R',280,'Sheepfold','6:16–18']],turns:['Haystack','Plough']}
+ {n:'Town gate',ch:1,wall:'city',rooms:[['G',264,'Town gate','1:1–5'],['L',330,'Guard house','1:6–10'],['L',230,'Toll booth','1:11–15'],['T',380,'Well','1:16–20'],['R',230,'Stable','1:21–24']],turns:['Fountain','Archway']},
+ {n:'Great house',ch:2,wall:'house',rooms:[['G',264,'Front door','2:1–5'],['L',330,'Entrance hall','2:6–10'],['L',230,'Dining room','2:11–15'],['T',380,'Upper room','2:16–20'],['R',230,'Garden door','2:21']],turns:['Fig tree','Water jar']},
+ {n:'Oak square',ch:3,wall:'square',rooms:[['G',264,'Square archway','3:1–5'],['L',330,'Troughs','3:6–10'],['L',230,'Old oak and altar','3:11–15'],['T',380,'Standing stones','3:16–20'],['R',230,'Colonnade','3:21–25'],['C',0,'Fountain','3:26–29']],turns:['Lamp post','Bench']},
+ {n:'Caravanserai',ch:4,wall:'serai',tents:1,rooms:[['G',264,'Yard gateway','4:1–5'],['L',330,"Heir's tent: front",'4:6–10'],['L',230,"Heir's tent: back",'4:11–15'],['T',380,'Back tent','4:16–20'],['R',230,"Two women's tent: Hagar's side",'4:21–25'],['R',330,"Two women's tent: Sarah's side",'4:26–30'],['X',0,'Way out of the yard','4:31']],turns:['Tent pole','Cook fire']},
+ {n:'Vineyard terraces',ch:5,wall:'low',rooms:[['G',264,'Terrace gate','5:1–5'],['L',330,'Bread oven','5:6–10'],['L',230,'Wall tower','5:11–15'],['T',380,'Thorn hedge','5:16–20'],['R',280,'Fruiting vines','5:21–25'],['C',0,'Wine press','5:26']],turns:['Fig tree','Stone seat']},
+ {n:'Farm quarter',ch:6,wall:'low',rooms:[['G',264,'Farm gate','6:1–5'],['L',280,'Threshing floor','6:6–10'],['T',380,"Scribe's porch",'6:11–15'],['R',280,'Sheepfold','6:16–18']],turns:['Haystack','Plough']}
 ];
 const roadMarks=['Milestone','Palm grove','Dry wadi','Stone wall','Stream ford'];
 
 const cv=document.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,1.5));
-const sc=new THREE.Scene();sc.background=new THREE.Color(0xbfd8ea);sc.fog=new THREE.Fog(0xbfd8ea,80,320);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xbfd8ea);sc.fog=new THREE.Fog(0xbfd8ea,200,700);
 const cam=new THREE.PerspectiveCamera(65,1,0.1,700);
 sc.add(new THREE.HemisphereLight(0xffffff,0x8a7a5a,1.6));
 const sun=new THREE.DirectionalLight(0xfff1d6,1.8);sun.position.set(-40,80,30);sc.add(sun);
@@ -98,16 +102,16 @@ const P={
 };
 
 const stops=[];
-C.forEach((c,i)=>{
+C.forEach((c,i)=>{c.yaw=FR[i].yaw;
  const top=190,z0=W(i,0,56).z,z1=W(i,0,400).z,x0=W(i,24,0).x,x1=W(i,736,0).x;
  // ---- boundary, with an entrance gap at px 244-284 and an exit gap at 476-516 ----
- const wallSpec={city:[5,1.4,0xa8957a],house:[4,0.6,0xd8c9a8],low:[1.2,0.5,0xa8957a],scrub:[1.3,1.2,0x6e7a3e],fence:[1.1,0.3,0x7a6440]}[c.wall];
+ const wallSpec={city:[5,1.4,0xa8957a],house:[4,0.6,0xd8c9a8],low:[1.2,0.5,0xa8957a],scrub:[1.3,1.2,0x6e7a3e],fence:[1.1,0.3,0x7a6440],square:[6,0.8,0xd9c9a6],serai:[4.5,1,0xcbb894]}[c.wall];
  const [wh,wt,wc]=wallSpec;
  const runs=[[24,228],[300,460],[532,736]];
  pbox(i,24,736,56-wt/S/2,56+wt/S/2,0,wh,wc);pbox(i,24-wt/S/2,24+wt/S/2,56,400,0,wh,wc);pbox(i,736-wt/S/2,736+wt/S/2,56,400,0,wh,wc);
  runs.forEach(([a,b])=>pbox(i,a,b,400-wt/S/2,400+wt/S/2,0,wh,wc));
  if(c.wall==='city'){[[204,228],[300,324],[436,460],[532,556]].forEach(([a,b])=>pbox(i,a,b,384,416,0,7.5,0x9a876c));pbox(i,204,324,384,416,5.4,1.6,0x9a876c);pbox(i,436,556,384,416,5.4,1.6,0x9a876c)}
- else if(c.wall==='house'){pbox(i,220,308,392,408,3.4,0.8,0x7a4f35);pbox(i,452,540,392,408,3.4,0.8,0x7a4f35)}
+ else if(c.wall==='house'||c.wall==='square'||c.wall==='serai'){pbox(i,220,308,392,408,3.4,0.8,0x7a4f35);pbox(i,452,540,392,408,3.4,0.8,0x7a4f35)}
  else if(c.wall==='scrub'){[220,308,452,540].forEach(p=>P.palm(W(i,p,400).x,W(i,0,400).z))}
  else{[228,300,460,532].forEach(p=>{const v=W(i,p,400);box(0.6,2.4,0.6,0x6d5f4c,v.x,1.2,v.z)})}
  // ---- structures that make the rooms one place ----
@@ -115,7 +119,7 @@ C.forEach((c,i)=>{
   pbox(i,24,222,176,394,4,0.4,0x8a5a3a);pbox(i,538,736,176,304,4,0.4,0x8a5a3a);
   [[24,214,180],[24,214,280],[24,214,384],[546,736,180],[546,736,280]].forEach(([a,b,y])=>pbox(i,a,b,y-4,y+4,0,4,0xc2ae88));
   [180,280,384].forEach(y=>{const v=W(i,214,y);cyl(0.25,4,0xd8c8a6,v.x,2,v.z,10)});[180,280].forEach(y=>{const v=W(i,546,y);cyl(0.25,4,0xd8c8a6,v.x,2,v.z,10)});
-  pbox(i,30,730,58,74,4.6,0.4,0x8a7a62); P.tree(W(i,380,300).x,W(i,380,300).z,0.8);cyl(1.2,0.6,0x8f8676,W(i,380,300).x+4,0.3,W(i,380,300).z,16);
+  pbox(i,30,730,58,74,4.6,0.4,0x8a7a62);
  }
  if(c.wall==='house'){ // one house: roofed wings round an open courtyard with columns
   [[24,214,176],[24,214,280],[546,736,176],[546,736,280]].forEach(([a,b,y])=>pbox(i,a,b,y-4,y+4,0,3.4,0xe4d6b6));[214,300,460,546].forEach(x=>pbox(i,x-4,x+4,56,168,0,3.4,0xe4d6b6));pbox(i,24,214,56,176,0,3.4,0xe4d6b6);pbox(i,546,736,56,176,0,3.4,0xe4d6b6);pbox(i,546,736,280,394,0,3.4,0xe4d6b6);
@@ -124,21 +128,19 @@ C.forEach((c,i)=>{
   for(const x of [214,300,460,546]){const v=W(i,x,170);cyl(0.22,3.4,0xefe6d2,v.x,1.7,v.z,10)}
   pbox(i,300,460,250,350,0,0.08,0xd9cdb2);const ctr=W(i,380,300);cyl(1,0.5,0x9fb6c4,ctr.x,0.25,ctr.z,16);
  }
- if(c.wall==='fence'){ // three goat-hair tents, each one tent; open on the side facing the path, curtains between rooms
-  const tent=(x0,x1,y0,y1,open,curt,rug)=>{const a=W(i,x0,y0),b=W(i,x1,y1),cx=(a.x+b.x)/2,cz=(a.z+b.z)/2,w=b.x-a.x,d=b.z-a.z,dk=0x3a3029;
-   box(w+0.8,0.12,d+0.8,0x2e2620,cx,2.4,cz);box(w-0.4,0.04,d-0.4,rug,cx,0.03,cz);
-   if(open==='S'){box(w,1.8,0.15,dk,cx,0.9,a.z);box(0.15,1.8,d,dk,a.x,0.9,cz);box(0.15,1.8,d,dk,b.x,0.9,cz);for(let k=0;k<4;k++)cyl(0.08,2.9,0x6b4a2e,a.x+w*k/3,1.45,b.z,6);curt.forEach(px=>box(0.06,1.6,d*0.8,0x8a6a4a,W(i,px,0).x,0.8,cz-d*0.1))}
-   else{const xb=open==='E'?a.x:b.x,xf=open==='E'?b.x:a.x;box(0.15,1.8,d,dk,xb,0.9,cz);box(w,1.8,0.15,dk,cx,0.9,a.z);box(w,1.8,0.15,dk,cx,0.9,b.z);for(let k=0;k<4;k++)cyl(0.08,2.9,0x6b4a2e,xf,1.45,a.z+d*k/3,6);curt.forEach(py=>box(w*0.8,1.6,0.06,0x8a6a4a,cx+(open==='E'?-w*0.1:w*0.1),0.8,W(i,0,py).z))}};
+ if(c.tents){ // three goat-hair tents, each one tent; open on the side facing the path, curtains between rooms
+  const tent=(x0,x1,y0,y1,open,curt,rug)=>{const dk=0x3a3029,cu=0x8a6a4a;
+   pbox(i,x0-6,x1+6,y0-6,y1+6,2.4,0.12,0x2e2620);pbox(i,x0+4,x1-4,y0+4,y1-4,0,0.04,rug);
+   if(open==='S'){pbox(i,x0,x1,y0-1,y0+1,0,1.8,dk);pbox(i,x0-1,x0+1,y0,y1,0,1.8,dk);pbox(i,x1-1,x1+1,y0,y1,0,1.8,dk);for(let k=0;k<4;k++){const v=W(i,x0+(x1-x0)*k/3,y1);cyl(0.08,2.9,0x6b4a2e,v.x,1.45,v.z,6)}curt.forEach(px=>pbox(i,px-0.5,px+0.5,y0,y1-15,0,1.6,cu))}
+   else{const xb=open==='E'?x0:x1,xf=open==='E'?x1:x0;pbox(i,xb-1,xb+1,y0,y1,0,1.8,dk);pbox(i,x0,x1,y0-1,y0+1,0,1.8,dk);pbox(i,x0,x1,y1-1,y1+1,0,1.8,dk);for(let k=0;k<4;k++){const v=W(i,xf,y0+(y1-y0)*k/3);cyl(0.08,2.9,0x6b4a2e,v.x,1.45,v.z,6)}curt.forEach(py=>pbox(i,open==='E'?x0:x0+15,open==='E'?x1-15:x1,py-0.5,py+0.5,0,1.6,cu))}};
   tent(30,214,176,384,'E',[280],0x8a3b2a);tent(214,546,62,168,'S',[],0x7a5a2a);tent(546,730,176,384,'W',[280],0x3a4f7a);
   label("Heir's tent",W(i,122,0).x,4.4,W(i,0,280).z,0.8,'#5a4a36d9');label('Back tent',W(i,380,0).x,4.4,W(i,0,112).z,0.8,'#5a4a36d9');label("Tent of the two women",W(i,638,0).x,4.4,W(i,0,280).z,0.8,'#5a3d5ad9');
   const f=W(i,380,300);cyl(0.8,0.3,0x5a4a3a,f.x,0.15,f.z,10);
  }
- if(c.ch===3){[[300,215],[460,215],[300,380],[460,380]].forEach(([a,b])=>{const v=W(i,a,b);P.palm(v.x,v.z)})}
- if(c.ch===6){const v=W(i,380,300);box(9,0.5,6,0xd9b84f,v.x,0.25,v.z);const h=W(i,380,90);box(8,3,4,0xd8c8a4,h.x,1.5,h.z-0.8);box(8.6,0.3,4.6,0x9a5a36,h.x,3.1,h.z-0.8)}
+ if(c.ch===6){pbox(i,305,455,250,350,0,0.5,0xd9b84f);pbox(i,313,447,64,104,0,3,0xd8c8a4);pbox(i,308,452,60,108,3,0.3,0x9a5a36)}
  // ---- route ----
  seg(W(i,264,480),W(i,264,top));seg(W(i,264,top),W(i,496,top));seg(W(i,496,top),W(i,496,480));
- if(i<5){seg(W(i,496,480),W(i+1,264,480));const m=W(i,496,480).add(W(i+1,264,480)).multiplyScalar(0.5);box(0.6,1.6,0.6,0x7c6a52,m.x,0.8,m.z-1.6);label(roadMarks[i],m.x,2.4,m.z-1.6,0.9,'#5a4a36d9')}
- label(`Chapter ${c.ch}: ${c.n}`,W(i,264,0).x,8.4,W(i,0,430).z,1.3,'#7a3b1ed9');
+ {const v=W(i,264,440);label(`Chapter ${c.ch}: ${c.n}`,v.x,8.4,v.z,1.3,'#7a3b1ed9')}
  // turn landmarks
  [[264,top],[496,top],[380,top]].slice(0,c.turns.length).forEach(([a,b],k)=>{const p=W(i,a,b);box(0.6,1.6,0.6,0x2f6fd0,p.x,0.8,p.z,0.78);label(c.turns[k],p.x,2.4,p.z,0.55,'#2f6fd0d9')});
  // ---- rooms ----
@@ -147,11 +149,13 @@ C.forEach((c,i)=>{
   const P2=(l,d)=>W(i,cx+rx*l*sl.hw+tx*d*sl.hd,cy+ry*l*sl.hw+ty*d*sl.hd);
   const ctr=W(i,cx,cy);
   // the room's own feature
-  const back=P2(0,-0.75),bry=Math.atan2(tx,ty);
-  ({ 'Guardroom':()=>{box(0.2,2,1.4,0x6b4a2e,back.x,1,back.z)}, 'Market stall':()=>{box(2.6,0.9,1,0x7a5a3a,back.x,0.45,back.z,bry+1.57);box(3,0.06,2,0xb84a2a,back.x,2.3,back.z,bry+1.57)}, 'Caravan inn':()=>{box(2.2,0.8,1,0x8a6a44,back.x,0.4,back.z)},
+  const back=P2(0,-0.75),bry=Math.atan2(tx,ty)+c.yaw;
+  ({ 'Guard house':()=>{box(0.2,2,1.4,0x6b4a2e,back.x,1,back.z,bry);box(1.6,0.5,0.6,0x7a5a3a,ctr.x,0.25,ctr.z,bry)}, 'Toll booth':()=>{box(1.8,1.1,1.2,0x7a5a3a,back.x,0.55,back.z,bry);box(2.6,0.1,1.8,0xb84a2a,back.x,2.2,back.z,bry)}, 'Well':()=>P.well(ctr.x,ctr.z), 'Stable':()=>{P.trough(back.x,back.z,bry+1.57);box(0.9,1.6,2.2,0x6b4a2e,ctr.x,0.8,ctr.z,bry)},
+     'Entrance hall':()=>{box(2.4,0.45,0.6,0x7a4f35,back.x,0.25,back.z,bry+1.57)}, 'Upper room':()=>{[0,1,2,3,4].forEach(n=>{const v=P2(0.8,-0.2-n*0.15);box(1.2,0.3*(n+1),0.7,0xb3a081,v.x,0.15*(n+1),v.z,bry)})}, 'Old oak and altar':()=>{P.tree(back.x,back.z);P.altar(ctr.x,ctr.z)}, 'Standing stones':()=>P.stones(ctr.x,ctr.z), 'Colonnade':()=>{[-0.7,0,0.7].forEach(l=>{const v=P2(l,-0.6);cyl(0.3,4,0xefe6d2,v.x,2,v.z,10)})}, 'Fountain':()=>{cyl(2.4,0.6,0x9a8c78,ctr.x,0.3,ctr.z,24);cyl(2.1,0.62,0x4f8fbf,ctr.x,0.31,ctr.z,24);cyl(0.3,2.2,0x9a8c78,ctr.x,1.1,ctr.z,10)},
+     'Guardroom':()=>{box(0.2,2,1.4,0x6b4a2e,back.x,1,back.z)}, 'Market stall':()=>{box(2.6,0.9,1,0x7a5a3a,back.x,0.45,back.z,bry+1.57);box(3,0.06,2,0xb84a2a,back.x,2.3,back.z,bry+1.57)}, 'Caravan inn':()=>{box(2.2,0.8,1,0x8a6a44,back.x,0.4,back.z)},
      'Reception room':()=>{box(1,1.1,1,0x7a4f35,back.x,0.55,back.z)}, 'Dining room':()=>{box(2.6,0.5,1.2,0x7a4f35,ctr.x,0.45,ctr.z)}, 'Lamp niche':()=>{box(0.6,0.6,0.3,0xffd27a,back.x,1.6,back.z)}, 'Garden door':()=>{box(1.6,2.6,0.2,0x6b4a2e,back.x,1.3,back.z,bry)},
      'Date palms':()=>{P.palm(P2(-0.6,-0.6).x,P2(-0.6,-0.6).z);P.palm(P2(0.6,-0.5).x,P2(0.6,-0.5).z);P.palm(back.x,back.z)}, 'Well and pool':()=>{const pl=cyl(3.4,0.1,0x4f8fbf,P2(0,-0.55).x,0.06,P2(0,-0.55).z,28);pl.scale.x=0.6;P.well(ctr.x,ctr.z)}, 'Troughs':()=>P.trough(back.x,back.z,bry+1.57), 'Oak and altar':()=>{P.tree(back.x,back.z);P.altar(ctr.x,ctr.z)}, 'Stone circle':()=>P.stones(ctr.x,ctr.z),
-     'Bread oven':()=>P.oven(back.x,back.z), 'Watchtower':()=>{pbox(i,40,208,190,194,0,8,0x9a8a70);pbox(i,40,208,266,270,0,8,0x9a8a70);pbox(i,40,44,190,270,0,8,0x9a8a70);pbox(i,204,208,190,214,0,8,0x9a8a70);pbox(i,204,208,246,270,0,8,0x9a8a70);pbox(i,204,208,214,246,3,5,0x9a8a70);pbox(i,36,212,186,274,8,0.4,0x7a6a52);box(0.4,0.5,0.4,0x6b4a2e,back.x,0.25,back.z)}, 'Thorn hedge':()=>P.hedge(back.x,back.z,12,0), 'Fruiting vines':()=>{for(let k=-2;k<=2;k++){const v=W(i,636+k*30,280);P.vines(v.x,v.z,1.57)}}, 'Wine press':()=>P.press(ctr.x,ctr.z),
+     'Bread oven':()=>P.oven(back.x,back.z), 'Wall tower':()=>{pbox(i,40,208,190,194,0,8,0x9a8a70);pbox(i,40,208,266,270,0,8,0x9a8a70);pbox(i,40,44,190,270,0,8,0x9a8a70);pbox(i,204,208,190,214,0,8,0x9a8a70);pbox(i,204,208,246,270,0,8,0x9a8a70);pbox(i,204,208,214,246,3,5,0x9a8a70);pbox(i,36,212,186,274,8,0.4,0x7a6a52);box(0.4,0.5,0.4,0x6b4a2e,back.x,0.25,back.z)}, 'Thorn hedge':()=>P.hedge(back.x,back.z,12,c.yaw), 'Fruiting vines':()=>{for(let k=-2;k<=2;k++){const v=W(i,636+k*30,280);P.vines(v.x,v.z,1.57+c.yaw)}}, 'Wine press':()=>P.press(ctr.x,ctr.z),
      'Threshing floor':()=>P.floorc(ctr.x,ctr.z), "Scribe's porch":()=>{box(2,0.8,1,0x7a5a3a,ctr.x,0.4,ctr.z);[[-3.6,1.2],[3.6,1.2]].forEach(([a,b])=>cyl(0.18,3,0xe8dcc0,ctr.x+a,1.5,ctr.z+b,8))}, 'Sheepfold':()=>{P.pen(ctr.x,ctr.z);P.sheep(ctr.x+0.8,ctr.z);P.sheep(ctr.x-0.6,ctr.z+0.7)},
   }[name]||(()=>{}))();
   // spots 1-5: near-left, far-left, far-right, near-right, centre
@@ -159,15 +163,27 @@ C.forEach((c,i)=>{
   if(name==='Stone steps'){[0.6,1.2,1.8,1.2,0.6].forEach((h,n)=>{const v=W(i,cx-80+n*40,96);box(2.3,h,3,0xb3a081,v.x,h/2,v.z);if(n<nv)badge(n+1,v.x,h+0.5,v.z)})}
   else [[-1,1],[-1,-1],[1,-1],[1,1],[0,0]].slice(0,nv).forEach(([l,d],n)=>{const p=slot==='G'?P2(l*0.55,d*0.7):P2(l*0.62,d*0.55);badge(n+1,p.x,0.9,p.z)});
   label(`${k+1} ${name} · ${verses}`,ctr.x,slot==='G'?(c.wall==='city'?8:5):4.4,ctr.z,0.7);
-  const eyeP=name==='Watchtower'?W(i,200,230):slot==='C'?W(i,490,300):slot==='X'?W(i,496,326):slot==='G'?W(i,264,492):slot==='T'?W(i,cx,top+6):W(i,slot==='L'?270:490,cy);eyeP.y=1.7;
+  const eyeP=name==='Wall tower'?W(i,200,230):slot==='C'?W(i,490,300):slot==='X'?W(i,496,326):slot==='G'?W(i,264,492):slot==='T'?W(i,cx,top+6):W(i,slot==='L'?270:490,cy);eyeP.y=1.7;
   stops.push({eye:eyeP,look:ctr.clone().setY(1.0),txt:`Chapter ${c.ch} · ${c.n}`,sub:`Room ${k+1}: ${name} (${verses})${slot==='G'?' · under the entrance gate':slot==='X'?' · on the way out':''}${k===c.rooms.length-1?' · last room':''}`});
  });
 });
-label('Start: Damascus',W(0,264,480).x-6,2.2,W(0,264,480).z,0.9,'#7a3b1ed9');
-label('Finish',W(5,496,480).x+4,2.2,W(5,496,480).z,0.9,'#7a3b1ed9');
+// ---- the town: main street, outer wall with two gates, filler houses, hilltop tower ----
+{const pts=[new THREE.Vector3(4.8,0,44),new THREE.Vector3(4.8,0,22)];
+ for(let i=0;i<6;i++){pts.push(W(i,264,480));if(i<5){const A=W(i,496,480),B=W(i+1,264,480),r=FR[i].r;pts.push(A);pts.push(Math.abs(r[0])>0?new THREE.Vector3(B.x,0,A.z):new THREE.Vector3(A.x,0,B.z))}}
+ pts.push(W(5,496,480),new THREE.Vector3(120.2,0,22),new THREE.Vector3(120.2,0,44));
+ for(let k=0;k<pts.length-1;k++)if(pts[k].distanceTo(pts[k+1])>0.1)seg(pts[k],pts[k+1],4,0xa39272);
+ const wc=0x9e8b6c,H=7;box(176,H,1.6,wc,62,H/2,-112);box(1.6,H,134,wc,-26,H/2,-45);box(1.6,H,134,wc,150,H/2,-45);
+ [[-26,0.8],[8.8,116.2],[124.2,150]].forEach(([a,b])=>box(b-a,H,1.6,wc,(a+b)/2,H/2,22));
+ [[-26,-112],[150,-112],[-26,22],[150,22],[0.8,22],[8.8,22],[116.2,22],[124.2,22]].forEach(([x,z])=>box(3.4,H+2,3.4,0x8f7c5e,x,(H+2)/2,z));
+ box(8,1.6,1.6,0x8f7c5e,4.8,H+0.2,22);box(8,1.6,1.6,0x8f7c5e,120.2,H+0.2,22);
+ let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;const cols=[0xe6dac0,0xd8c7a2,0xefe6d2,0xcdb58c];
+ for(let x=12;x<=112;x+=9)for(let z=-74;z<=14;z+=9){if(Math.hypot(x-62,z+30)<20)continue;if(rnd()<0.18)continue;
+  const w=5+rnd()*3,d=5+rnd()*3,h=3.5+rnd()*5;box(w,h,d,cols[Math.floor(rnd()*4)],x+rnd()*2,h/2,z+rnd()*2);box(w+0.4,0.3,d+0.4,0xa8603a,x+rnd()*0.01,h+0.15,z)}
+ cyl(16,3,0xbfae88,62,1.5,-30,32,18);box(6,22,6,0xb8a682,62,14,-30);box(7,1,7,0x8f7c5e,62,25.5,-30);label('Hilltop tower',62,28,-30,1.4,'#7a3b1ed9');
+ label('Start: town gate',4.8,9.5,24,1,'#7a3b1ed9');label('Far gate: finish',120.2,9.5,24,1,'#7a3b1ed9');}
 
 // ---- camera ----
-let yaw=0,pitch=-0.05,anim=null,idx=-1,bird=false;cam.position.copy(W(0,264,520,1.7));
+let yaw=0,pitch=-0.05,anim=null,idx=-1,bird=false;cam.position.set(4.8,1.7,40);
 const look=new THREE.Vector3();
 function setLook(){look.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)).add(cam.position);cam.lookAt(look)}
 function faceTo(from,to){const d=to.clone().sub(from);return{y:Math.atan2(d.x,-d.z),p:Math.atan2(d.y,Math.hypot(d.x,d.z))}}
@@ -175,13 +191,15 @@ const wrap=a=>((a+Math.PI*3)%(Math.PI*2))-Math.PI;
 function go(n){if(n<0||n>=stops.length)return;idx=n;bird=false;const s=stops[n],a=faceTo(s.eye,s.look);
  anim={t:0,dur:Math.min(2.4,0.6+cam.position.distanceTo(s.eye)/12),p0:cam.position.clone(),p1:s.eye.clone(),y0:yaw,y1:yaw+wrap(a.y-yaw),q0:pitch,q1:a.p};
  document.getElementById('h1').textContent=s.txt;document.getElementById('h2').textContent=s.sub}
-function birdView(court){const t=W(court,380,240);bird=true;
- anim={t:0,dur:1.6,p0:cam.position.clone(),p1:new THREE.Vector3(t.x,48,t.z+34),y0:yaw,y1:yaw+wrap(-yaw),q0:pitch,q1:-0.95};
+function birdPose(court){if(court<0)return{p:new THREE.Vector3(62,150,62),y:0,q:-1.1};const t=W(court,380,240),f=FR[court].f;return{p:new THREE.Vector3(t.x+f[0]*34,48,t.z+f[1]*34),y:Math.atan2(-f[0],f[1]),q:-0.95}}
+function birdView(court){const b=birdPose(court);bird=true;
+ anim={t:0,dur:1.6,p0:cam.position.clone(),p1:b.p,y0:yaw,y1:yaw+wrap(b.y-yaw),q0:pitch,q1:b.q};
  document.getElementById('h2').textContent="Bird's eye: drag to fly, pinch or scroll for height, twist to turn, double-tap a room to land"}
 document.getElementById('next').onclick=()=>go(idx+1);
 document.getElementById('prev').onclick=()=>go(Math.max(0,idx-1));
 document.getElementById('go').onclick=()=>document.getElementById('intro').remove();
-document.getElementById('bird').onclick=()=>birdView(idx<0?0:Math.max(0,Math.min(5,Math.round(stops[idx].eye.x/GAP))));
+const courtOf=n=>{let k=0,c=0;for(;c<6;c++){k+=C[c].rooms.length;if(n<k)return c}return 5};
+document.getElementById('bird').onclick=()=>birdView(idx<0?-1:courtOf(idx));
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 // pointer: walk mode drags to look; bird mode drags to fly, pinch for height, twist to turn, double-tap lands
 const pts=new Map();let two=null,lastTap=0,tapPos=null,moved=0;const gp=()=>[...pts.values()];
@@ -203,16 +221,16 @@ addEventListener('resize',resize);resize();
 const clk=new THREE.Clock();
 function step(dt){if(anim){anim.t+=dt;const k=Math.min(1,anim.t/anim.dur),e=k<.5?2*k*k:1-(-2*k+2)**2/2;
   cam.position.lerpVectors(anim.p0,anim.p1,e);yaw=anim.y0+(anim.y1-anim.y0)*e;pitch=anim.q0+(anim.q1-anim.q0)*e;if(k>=1)anim=null}
- else{if(bird)pitch=-0.95;const sp=(keys.shift?7:3.5)*(bird?6:1)*dt,fw=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),st=(keys.d?1:0)-(keys.a?1:0),tr=(keys.arrowright?1:0)-(keys.arrowleft?1:0);
+ else{const sp=(keys.shift?7:3.5)*(bird?6:1)*dt,fw=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),st=(keys.d?1:0)-(keys.a?1:0),tr=(keys.arrowright?1:0)-(keys.arrowleft?1:0);
   yaw+=tr*dt*1.8;cam.position.x+=(Math.sin(yaw)*fw+Math.cos(yaw)*st)*sp;cam.position.z+=(-Math.cos(yaw)*fw+Math.sin(yaw)*st)*sp}
  setLook();R.render(sc,cam)}
 function loop(){step(Math.min(clk.getDelta(),0.1));requestAnimationFrame(loop)}
 // test hooks: jump straight to a stop or a bird's-eye court and render one frame
 window.__stops=stops.length;
 window.__view=(n)=>{anim=null;bird=false;const s=stops[n];cam.position.copy(s.eye);const a=faceTo(s.eye,s.look);yaw=a.y;pitch=a.p;step(0)};
-window.__birdCourt=(c,h=48,back=34)=>{anim=null;bird=true;const t=W(c,380,240);cam.position.set(t.x,h,t.z+back);yaw=0;pitch=-0.95;step(0)};
+window.__birdCourt=(c)=>{anim=null;bird=true;const b=birdPose(c);cam.position.copy(b.p);yaw=b.y;pitch=b.q;step(0)};
 if(location.search.includes('notut'))document.getElementById('intro').remove();
-document.getElementById('load').remove();birdView(0);loop();window.__ready=true;
+document.getElementById('load').remove();birdView(-1);loop();window.__ready=true;
 }
 </script>
 </body>

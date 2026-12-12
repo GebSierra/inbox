@@ -1,21 +1,16 @@
-# Galatians LTM: plan (Paul's road)
+# Galatians LTM: plan (one town)
 
-One road, six walled courts, one per chapter. Each court: enter bottom-left, rooms up the left side, across the top, down the right side, exit bottom-right straight onto the road to the next court. Rooms of five verses (METHOD rule 3), spots 1 near-left, 2 far-left, 3 far-right, 4 near-right, 5 centre.
+One walled hill town (owner, 2026-12-11: "one cohesive town like it's assassin's creed"). One main street enters at the town gate, climbs north along the west side, crosses the top and comes down the east side to the far gate. A hilltop tower in the middle is visible from everywhere. Six districts sit along the street, one per chapter; each district's first five verses are under its entrance; rooms then run clockwise inside it.
 
-| Ch | Court | Verses | Rooms | Room order |
-|---|---|---|---|---|
-| 1 | Damascus gate | 24 | 5 | Gate arch, Guardroom, Wall stair, Toll house, Caravan inn |
-| 2 | Antioch house | 21 | 5 | Street door, Reception room, Dining room, Lamp niche, Garden gate |
-| 3 | Abraham's well | 29 | 6 | Well head, Troughs, Oak altar, Stone circle, Tutor's shade, Robe tent |
-| 4 | Two tents | 31 | 7 | Awning, Hall, Loom corner (heir's tent 4:1–15); Birth corner (hinge, 4:16–20); Inner tent, Tent door, Camp gate (Sarah and Hagar, 4:21–31) |
-| 5 | Vineyard | 26 | 6 | Vineyard gate, Bread oven, Watchtower, Thorn hedge, Fruiting vines, Wine press |
-| 6 | Farm village | 18 | 4 | Threshing floor, Sown field, Scribe's porch, Sheepfold |
-
-Road landmarks between courts: Milestone, Palm grove, Dry wadi, Stone wall, Stream ford. Each court has named turn landmarks at its top corners.
-
-- Layout doc (pictures): https://claude.ai/artifact/U5rk1SHYXU9EbMsNTUgtEL
-- Suggested objects and verse links (on hold): https://claude.ai/artifact/Rra5VaZzMCqcv3s323ju6v
+| Ch | District | Rooms in order |
+|---|---|---|
+| 1 | Town gate (24 v, 5 rooms) | Town gate, guard house, toll booth, well, stable |
+| 2 | Great house (21 v, 5) | Front door, entrance hall, dining room, upper room, garden door |
+| 3 | Oak square (29 v, 6) | Square archway, troughs, old oak and altar, standing stones, colonnade, fountain (centre, last) |
+| 4 | Caravanserai (31 v, 7) | Yard gateway, heir's tent front and back, back tent, two women's tent (Hagar's side, Sarah's side), 4:31 on the way out |
+| 5 | Vineyard terraces (26 v, 6) | Terrace gate, bread oven, wall tower (walk inside), thorn hedge, fruiting vines, wine press (centre, last) |
+| 6 | Farm quarter (18 v, 4) | Farm gate, threshing floor, scribe's porch, sheepfold, then out the far gate |
 
 ## Status
-- `index.html` is a standalone three.js prototype (booths with spots 1–5, Next/Prev, bird's eye). Not yet on ltm-engine, no book file, no library objects.
+- `index.html` is a standalone three.js prototype of the town (rooms inside real structures, spots = verse count, Next/Prev, bird's-eye flight). Not yet on ltm-engine, no book file, no library objects.
 - Next: owner approves layout, then build on ltm-engine (`books/galatians.json`, `town.json`, library objects) per HANDOFF.md.
