@@ -25,11 +25,11 @@ button:focus-visible{outline:3px solid #ffd54a}
 <body>
 <div id="load">Loading the road…</div>
 <canvas id="c"></canvas>
-<div id="hud"><b id="h1">Galatians town</b><div id="h2"></div></div>
+<div id="hud"><b id="h1">Galatians hill town</b><div id="h2"></div></div>
 <div id="bar"><button id="prev">◀ Prev</button><button id="next">Next ▶</button><button id="bird">Bird's eye</button></div>
 <div id="intro"><div>
 <h1>Galatians: one town (prototype)</h1>
-<p>Six districts, one per chapter, in a walled town on a hill and the country outside it: the town gate, a great house and the oak square inside the walls; a caravanserai, vineyard terraces and a farm outside.</p>
+<p>Six districts, one per chapter, in one street climbing a walled hill town to its fortress: the town gate, a great house and the oak square on terraces up the hill; then down through a side gate to a caravanserai, vineyard terraces and a farm in the country.</p>
 <p>Read each verse aloud 10–20 times. Then stand in front of a room and place its verses on the numbered spots: <b>1</b> near-left, <b>2</b> far-left, <b>3</b> far-right, <b>4</b> near-right, <b>5</b> centre. Each chapter's first five verses are under its entrance gate.</p>
 <p>You start in bird's eye. Drag to fly, pinch or scroll for height, twist to turn, double-tap a room to land. Next / Prev walks room to room.</p>
 <button id="go">Start</button>
@@ -42,7 +42,12 @@ const S=0.06,GAP=56;
 // One town: six districts round a hilltop. Each district's front (entrance side) faces the main street.
 // f = world direction of the district's front, r = direction of walking along the street, yaw = rotation for props.
 const LEFT={f:[1,0],r:[0,-1],yaw:Math.PI/2},TOP={f:[0,1],r:[1,0],yaw:0},RIGHT={f:[-1,0],r:[0,1],yaw:-Math.PI/2};
-const FR=[{o:[0,0],...LEFT},{o:[0,-50],...LEFT},{o:[36,-85],...TOP},{o:[100,-85],...TOP},{o:[150,-50],...RIGHT},{o:[150,0],...RIGHT}];
+const FR=[{o:[0,0],...LEFT,e:0},{o:[0,-60],...LEFT,e:4},{o:[0,-120],...LEFT,e:8},{o:[70,-120],...RIGHT,e:7},{o:[70,-60],...RIGHT,e:3.5},{o:[70,0],...RIGHT,e:0}];
+// Ground height: flat terraces at each district, ramps between; the town side climbs to the fortress, the country side falls away.
+const KT=[[60,0],[22,0],[-22,0],[-38,4],[-82,4],[-98,8],[-142,8],[-152,11],[-400,11]],KC=[[60,0],[22,0],[-22,0],[-38,3.5],[-82,3.5],[-98,7],[-142,7],[-152,9.5],[-400,9.5]];
+const kn=(K,z)=>{for(let k=0;k<K.length-1;k++){const[a,ya]=K[k],[b,yb]=K[k+1];if(z<=a&&z>=b)return ya+(yb-ya)*(a-z)/(a-b)}return z>K[0][0]?K[0][1]:K.at(-1)[1]};
+const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+const hAt=(x,z)=>{const t=kn(KT,z),c=kn(KC,z);return t+(c-t)*sm(45,58,x)};
 const W=(i,px,py,y=0)=>{const c=FR[i],lx=(px-380)*S,lz=(py-400)*S;return new THREE.Vector3(c.o[0]+c.r[0]*lx+c.f[0]*lz,y,c.o[1]+c.r[1]*lx+c.f[1]*lz)};
 // Room slots in plan pixels (court 24..736 x 56..400). L/R rooms sit against the side walls, T rooms against the back wall.
 const SL={L:(cy)=>({c:[124,cy],t:[1,0],hw:36,hd:78}),R:(cy)=>({c:[636,cy],t:[-1,0],hw:36,hd:78}),T:(cx)=>({c:[cx,112],t:[0,1],hw:58,hd:44}),G:(cx)=>({c:[cx,400],t:[0,1],hw:30,hd:22}),C:()=>({c:[380,300],t:[1,0],hw:50,hd:60}),X:()=>({c:[496,400],t:[0,-1],hw:30,hd:22})};
@@ -65,7 +70,8 @@ const cam=new THREE.PerspectiveCamera(65,1,0.1,700);
 sc.add(new THREE.HemisphereLight(0xffffff,0x8a7a5a,1.6));
 const sun=new THREE.DirectionalLight(0xfff1d6,1.8);sun.position.set(-40,80,30);sc.add(sun);
 const mats={};const M=c=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c}));
-const mesh=(g,c,x,y,z,ry=0)=>{const m=new THREE.Mesh(g,M(c));m.position.set(x,y,z);m.rotation.y=ry;sc.add(m);return m};
+let tgt=null;const mesh=(g,c,x,y,z,ry=0)=>{const m=new THREE.Mesh(g,M(c));m.position.set(x,y,z);m.rotation.y=ry;(tgt||sc).add(m);return m};
+const onGround=(x,z,fn)=>{const g=new THREE.Group();g.position.y=hAt(x,z);sc.add(g);tgt=g;fn();tgt=null};
 const box=(w,h,d,c,x,y,z,ry=0)=>mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z,ry);
 const cyl=(r,h,c,x,y,z,seg=16,r2=r)=>mesh(new THREE.CylinderGeometry(r,r2,h,seg),c,x,y,z);
 // box from a plan rectangle
@@ -75,12 +81,14 @@ function label(text,x,y,z,size=1,bg='#1f2a36d9'){
  const w=Math.ceil(g.measureText(text).width)+40;c.width=w;c.height=64;g.fillStyle=bg;g.fillRect(0,0,w,64);
  g.fillStyle='#fff';g.font='bold 40px system-ui,sans-serif';g.textBaseline='middle';g.fillText(text,20,34);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));
- s.scale.set(w/64*size,size,1);s.position.set(x,y,z);s.renderOrder=2;sc.add(s);return s}
+ s.scale.set(w/64*size,size,1);s.position.set(x,y,z);s.renderOrder=2;(tgt||sc).add(s);return s}
 function badge(n,x,y,z){const s=document.createElement('canvas');s.width=s.height=64;const q=s.getContext('2d');q.fillStyle='#2f6fd0';q.beginPath();q.arc(32,32,30,0,7);q.fill();q.fillStyle='#fff';q.font='bold 38px system-ui';q.textAlign='center';q.textBaseline='middle';q.fillText(n,32,34);
- const t=new THREE.CanvasTexture(s);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));m.scale.set(0.55,0.55,1);m.position.set(x,y,z);sc.add(m)}
+ const t=new THREE.CanvasTexture(s);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));m.scale.set(0.55,0.55,1);m.position.set(x,y,z);(tgt||sc).add(m)}
 // ground and paths
-const gr=new THREE.Mesh(new THREE.PlaneGeometry(700,240),M(0xcdbb92));gr.rotation.x=-Math.PI/2;gr.position.set(140,0,-5);sc.add(gr);
-function seg(a,b,wd=1.8,c=0x9c8a6a){const d=b.clone().sub(a),len=d.length();box(wd,0.05,len+wd,c,(a.x+b.x)/2,0.03,(a.z+b.z)/2,Math.atan2(d.x,d.z))}
+{const g=new THREE.PlaneGeometry(420,360,210,180);g.rotateX(-Math.PI/2);g.translate(40,0,-70);const pa=g.attributes.position,col=[];const sand=new THREE.Color(0xcdbb92),grass=new THREE.Color(0xb7ad78);
+ for(let k=0;k<pa.count;k++){const x=pa.getX(k),z=pa.getZ(k);pa.setY(k,hAt(x,z)-0.02);const c=sand.clone().lerp(grass,sm(45,58,x));col.push(c.r,c.g,c.b)}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();sc.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true})))}
+function seg(a,b,wd=1.8,c=0x9c8a6a){const d=b.clone().sub(a),hz=Math.hypot(d.x,d.z),m=mesh(new THREE.BoxGeometry(wd,0.08,hz+wd*(d.y?0.15:1)),c,(a.x+b.x)/2,(a.y+b.y)/2+0.04,(a.z+b.z)/2);m.rotation.order='YXZ';m.rotation.y=Math.atan2(d.x,d.z);m.rotation.x=-Math.atan2(d.y,hz)}
 
 // ---- small props ----
 const P={
@@ -97,12 +105,12 @@ const P={
  vines:(x,z,ry)=>{for(let k=-1;k<=1;k++)box(4.5,1.5,0.3,0x46702f,x+(ry?k*1.2:0),0.75,z+(ry?0:k*1.2),ry)},
  press:(x,z)=>{box(2.6,0.5,2.6,0x8f8270,x,0.25,z);cyl(0.5,0.6,0x6f6658,x,0.8,z)},
  floorc:(x,z)=>cyl(3.2,0.12,0xb79f6b,x,0.06,z,28),
- pen:(x,z)=>{for(let k=0;k<12;k++){if(k===3)continue;const a=k/12*6.283;box(1.3,1,0.5,0x8a8070,x+Math.cos(a)*3,0.5,z+Math.sin(a)*2.4,-a+1.57)}},
+ pen:(x,z)=>{for(let k=0;k<12;k++){if(k===3)continue;const a=k/12*6.283;box(1.3,0.6,0.5,0x8a8070,x+Math.cos(a)*3,0.3,z+Math.sin(a)*2.4,-a+1.57)}},
  sheep:(x,z)=>{mesh(new THREE.SphereGeometry(0.5,8,6),0xf2eee2,x,0.6,z)},
 };
 
 const stops=[];
-C.forEach((c,i)=>{c.yaw=FR[i].yaw;
+C.forEach((c,i)=>{c.yaw=FR[i].yaw;const grp=new THREE.Group();grp.position.y=FR[i].e;sc.add(grp);tgt=grp;
  const top=190,z0=W(i,0,56).z,z1=W(i,0,400).z,x0=W(i,24,0).x,x1=W(i,736,0).x;
  // ---- boundary, with an entrance gap at px 244-284 and an exit gap at 476-516 ----
  const wallSpec={city:[5,1.4,0xa8957a],house:[4,0.6,0xd8c9a8],low:[1.2,0.5,0xa8957a],scrub:[1.3,1.2,0x6e7a3e],fence:[1.1,0.3,0x7a6440],square:[6,0.8,0xd9c9a6],serai:[4.5,1,0xcbb894]}[c.wall];
@@ -164,30 +172,27 @@ C.forEach((c,i)=>{c.yaw=FR[i].yaw;
   else [[-1,1],[-1,-1],[1,-1],[1,1],[0,0]].slice(0,nv).forEach(([l,d],n)=>{const p=slot==='G'?P2(l*0.55,d*0.7):P2(l*0.62,d*0.55);badge(n+1,p.x,0.9,p.z)});
   label(`${k+1} ${name} · ${verses}`,ctr.x,slot==='G'?(c.wall==='city'?8:5):4.4,ctr.z,0.7);
   const eyeP=name==='Wall tower'?W(i,200,230):slot==='C'?W(i,490,300):slot==='X'?W(i,496,326):slot==='G'?W(i,264,492):slot==='T'?W(i,cx,top+6):W(i,slot==='L'?270:490,cy);eyeP.y=1.7;
-  stops.push({eye:eyeP,look:ctr.clone().setY(1.0),txt:`Chapter ${c.ch} · ${c.n}`,sub:`Room ${k+1}: ${name} (${verses})${slot==='G'?' · under the entrance gate':slot==='X'?' · on the way out':''}${k===c.rooms.length-1?' · last room':''}`});
+  eyeP.y+=FR[i].e;stops.push({eye:eyeP,look:ctr.clone().setY(1.0+FR[i].e),txt:`Chapter ${c.ch} · ${c.n}`,sub:`Room ${k+1}: ${name} (${verses})${slot==='G'?' · under the entrance gate':slot==='X'?' · on the way out':''}${k===c.rooms.length-1?' · last room':''}`});
  });
+tgt=null;
 });
-// ---- the town: main street, outer wall with two gates, filler houses, hilltop tower ----
-{const pts=[new THREE.Vector3(4.8,0,44),new THREE.Vector3(4.8,0,22)];
- for(let i=0;i<6;i++){pts.push(W(i,264,480));if(i<5){const A=W(i,496,480),B=W(i+1,264,480),r=FR[i].r;pts.push(A);pts.push(Math.abs(r[0])>0?new THREE.Vector3(B.x,0,A.z):new THREE.Vector3(A.x,0,B.z))}}
- pts.push(W(5,496,480),new THREE.Vector3(145.2,0,44));
- for(let k=0;k<pts.length-1;k++)if(pts[k].distanceTo(pts[k+1])>0.1)seg(pts[k],pts[k+1],4,0xa39272);
- // town wall round chapters 1-3 only; the street leaves by the east gate into open country (chapters 4-6)
- const cg=new THREE.Mesh(new THREE.PlaneGeometry(150,240),M(0xb7ad78));cg.rotation.x=-Math.PI/2;cg.position.set(146,0.01,-40);cg.scale.x=1.3;sc.add(cg);
- const wc=0x9e8b6c,H=7;box(96,H,1.6,wc,22,H/2,-112);box(1.6,H,134,wc,-26,H/2,-45);
- box(1.6,H,27.8,wc,70,H/2,-98.1);box(1.6,H,94.2,wc,70,H/2,-25.1);
- [[-26,0.8],[8.8,70]].forEach(([a,b])=>box(b-a,H,1.6,wc,(a+b)/2,H/2,22));
- [[-26,-112],[70,-112],[-26,22],[70,22],[0.8,22],[8.8,22],[70,-84.2],[70,-76.2]].forEach(([x,z])=>box(3.4,H+2,3.4,0x8f7c5e,x,(H+2)/2,z));
- box(8,1.6,1.6,0x8f7c5e,4.8,H+0.2,22);box(1.6,1.6,8,0x8f7c5e,70,H+0.2,-80.2);
+// ---- the hill town (chapters 1-3) and the country below it (chapters 4-6) ----
+{const pts=[new THREE.Vector3(4.8,0,44)];
+ for(let i=0;i<6;i++){pts.push(W(i,264,480),W(i,496,480));if(i===2)pts.push(new THREE.Vector3(4.8,0,-148),new THREE.Vector3(65.2,0,-148))}
+ pts.push(new THREE.Vector3(65.2,0,44));
+ for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1],n=Math.max(1,Math.ceil(a.distanceTo(b)/2));for(let q=0;q<n;q++){const p=a.clone().lerp(b,q/n),r=a.clone().lerp(b,(q+1)/n);p.y=hAt(p.x,p.z);r.y=hAt(r.x,r.z);seg(p,r,4,0xa39272)}}
+ const wc=0x9e8b6c,H=6;const wall=(x0,z0,x1,z1,gaps)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/6);for(let q=0;q<n;q++){const t0=q/n,t1=(q+1)/n,mx=x0+(x1-x0)*(t0+t1)/2,mz=z0+(z1-z0)*(t0+t1)/2;if(gaps.some(([gx,gz])=>Math.hypot(mx-gx,mz-gz)<4))continue;
+   const len=L/n+0.3,hz=hAt(mx,mz);box(x1===x0?1.6:len,H+2,x1===x0?len:1.6,wc,mx,hz+H/2-1,mz)}};
+ wall(-26,25,45,25,[[4.8,25]]);wall(-26,-182,45,-182,[]);wall(-26,-182,-26,25,[]);wall(45,-182,45,25,[[45,-148]]);
+ [[-26,25],[45,25],[-26,-182],[45,-182],[0.3,25],[9.3,25],[45,-152.5],[45,-143.5]].forEach(([x,z])=>box(3.4,H+4,3.4,0x8f7c5e,x,hAt(x,z)+(H+4)/2-1,z));
+ onGround(10,-168,()=>{box(56,7,1.4,0x9a876c,10,3.5,-180);box(1.4,7,22,0x9a876c,-18,3.5,-169);box(1.4,7,22,0x9a876c,38,3.5,-169);box(20,7,1.4,0x9a876c,-8,3.5,-158);box(20,7,1.4,0x9a876c,28,3.5,-158);box(16,12,12,0xb8a682,10,6,-171);[[-18,-180],[38,-180],[-18,-158],[38,-158]].forEach(([x,z])=>box(4,10,4,0x8f7c5e,x,5,z));label('Fortress',10,15,-171,1.4,'#7a3b1ed9')});
  let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;const cols=[0xe6dac0,0xd8c7a2,0xefe6d2,0xcdb58c];
- for(let x=12;x<=62;x+=9)for(let z=-74;z<=14;z+=9){if(Math.hypot(x-36,z+30)<17)continue;if(rnd()<0.18)continue;
-  const w=5+rnd()*3,d=5+rnd()*3,h=3.5+rnd()*5;box(w,h,d,cols[Math.floor(rnd()*4)],x+rnd()*2,h/2,z+rnd()*2);box(w+0.4,0.3,d+0.4,0xa8603a,x+rnd()*0.01,h+0.15,z)}
- cyl(13,3,0xbfae88,36,1.5,-30,32,15);box(6,22,6,0xb8a682,36,14,-30);box(7,1,7,0x8f7c5e,36,25.5,-30);label('Hilltop tower',36,28,-30,1.4,'#7a3b1ed9');
- for(let k=0;k<70;k++){const x=76+rnd()*110,z=-118+rnd()*150;if(Math.abs(x-145.2)<6||Math.abs(z+80.2)<5||(x>74&&x<126&&z<-78)||(x>140&&x<176&&z>-76&&z<26))continue;P.tree(x,z,0.6)}
- label('Start: town gate',4.8,9.5,24,1,'#7a3b1ed9');label('East gate: out to the country',70,9.5,-80.2,1,'#7a3b1ed9');label('Finish',145.2,3,34,1,'#7a3b1ed9');}
+ for(let x=11;x<=40;x+=8)for(let z=-140;z<=18;z+=8){if(rnd()<0.12)continue;const w=5+rnd()*2.5,d=5+rnd()*2.5,h=3.5+rnd()*4,b=hAt(x,z);box(w,h+1,d,cols[Math.floor(rnd()*4)],x,b+h/2-0.5,z);box(w+0.4,0.3,d+0.4,0xa8603a,x,b+h+0.15,z)}
+ for(let k=0;k<90;k++){const x=50+rnd()*80,z=-175+rnd()*215;if(Math.abs(x-65.2)<5||(Math.abs(z+148)<5&&x<68)||(x>66&&x<95&&z>-145&&z<25))continue;onGround(x,z,()=>P.tree(x,z,0.6))}
+ label('Start: town gate',4.8,9.5,27,1,'#7a3b1ed9');label('Side gate: down to the country',45,hAt(45,-148)+9.5,-148,1,'#7a3b1ed9');label('Finish',65.2,3,36,1,'#7a3b1ed9');}
 
 // ---- camera ----
-let yaw=0,pitch=-0.05,anim=null,idx=-1,bird=false;cam.position.set(4.8,1.7,40);
+let yaw=0,pitch=-0.05,anim=null,idx=-1,bird=false;cam.position.set(4.8,1.7,44);
 const look=new THREE.Vector3();
 function setLook(){look.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)).add(cam.position);cam.lookAt(look)}
 function faceTo(from,to){const d=to.clone().sub(from);return{y:Math.atan2(d.x,-d.z),p:Math.atan2(d.y,Math.hypot(d.x,d.z))}}
@@ -195,7 +200,7 @@ const wrap=a=>((a+Math.PI*3)%(Math.PI*2))-Math.PI;
 function go(n){if(n<0||n>=stops.length)return;idx=n;bird=false;const s=stops[n],a=faceTo(s.eye,s.look);
  anim={t:0,dur:Math.min(2.4,0.6+cam.position.distanceTo(s.eye)/12),p0:cam.position.clone(),p1:s.eye.clone(),y0:yaw,y1:yaw+wrap(a.y-yaw),q0:pitch,q1:a.p};
  document.getElementById('h1').textContent=s.txt;document.getElementById('h2').textContent=s.sub}
-function birdPose(court){if(court<0)return{p:new THREE.Vector3(76,170,70),y:0,q:-1.1};const t=W(court,380,240),f=FR[court].f;return{p:new THREE.Vector3(t.x+f[0]*34,48,t.z+f[1]*34),y:Math.atan2(-f[0],f[1]),q:-0.95}}
+function birdPose(court){if(court<0)return{p:new THREE.Vector3(30,200,70),y:0,q:-1.05};const t=W(court,380,240),f=FR[court].f;return{p:new THREE.Vector3(t.x+f[0]*34,48+FR[court].e,t.z+f[1]*34),y:Math.atan2(-f[0],f[1]),q:-0.95}}
 function birdView(court){const b=birdPose(court);bird=true;
  anim={t:0,dur:1.6,p0:cam.position.clone(),p1:b.p,y0:yaw,y1:yaw+wrap(b.y-yaw),q0:pitch,q1:b.q};
  document.getElementById('h2').textContent="Bird's eye: drag to fly, pinch or scroll for height, twist to turn, double-tap a room to land"}
@@ -217,7 +222,7 @@ cv.addEventListener('pointerup',e=>{const p=pts.get(e.pointerId);pts.delete(e.po
  if(now-lastTap<350&&tapPos&&Math.hypot(tapPos.x-p.x,tapPos.y-p.y)<40){lastTap=0;land(p.x,p.y)}else{lastTap=now;tapPos={x:p.x,y:p.y}}});
 cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);two=null});
 cv.addEventListener('wheel',e=>{if(!bird)return;e.preventDefault();cam.position.y=Math.max(8,Math.min(140,cam.position.y*(1+e.deltaY*0.001)))},{passive:false});
-const ray=new THREE.Raycaster(),gpl=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+const ray=new THREE.Raycaster(),gpl=new THREE.Plane(new THREE.Vector3(0,1,0),-3);
 function land(x,y){ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),cam);const hit=new THREE.Vector3();if(!ray.ray.intersectPlane(gpl,hit))return;
  let best=0,bd=1e9;stops.forEach((s,n)=>{const d=Math.hypot(s.look.x-hit.x,s.look.z-hit.z);if(d<bd){bd=d;best=n}});go(best)}
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?80:65;cam.updateProjectionMatrix()}

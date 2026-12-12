@@ -1,6 +1,6 @@
 # Galatians LTM: plan (one town)
 
-One walled hill town (owner, 2026-12-11: "one cohesive town like it's assassin's creed"). Chapters 1-3 are inside the town walls; chapters 4-6 are outside in open country (owner, 2026-12-11). One street enters at the town gate, climbs north along the west side, crosses the top, leaves by the east gate past the caravanserai, and comes down through the vineyard and farm. A hilltop tower in the middle is visible from everywhere. Six districts sit along the street, one per chapter; each district's first five verses are under its entrance; rooms then run clockwise inside it.
+Layout A, the hill street (owner chose it from four reference-based ideas, 2026-12-11). One street climbs a walled hill town on terraces past chapters 1-3 to a fortress at the top. A side gate leads down the far side of the hill into open country past chapters 4-6. Each district's first five verses are under its entrance; rooms then run clockwise inside it. Reference pictures are in `refs/`.
 
 | Ch | District | Rooms in order |
 |---|---|---|
