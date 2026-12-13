@@ -38,6 +38,7 @@ canvas{display:block}
 <script type="module">
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {loadAtlas,createImpostor} from './assets/impostor/impostor.min.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -338,7 +339,7 @@ function spruceGeo(seedV){const P=[],N=[],UV=[],I=[];let vi=0;const Ht=24,W=24;
  for(let k=0;k<2;k++){const a=k*1.57,c=Math.cos(a),s2=Math.sin(a);quad([c*.6,Ht+.6,s2*.6],[-c*.6,Ht+.6,-s2*.6],[-c*.6,Ht-2.4,-s2*.6],[c*.6,Ht-2.4,s2*.6],[0,1,0],k)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));
  g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setIndex(I);return g}
-const spruceSpots=[],forestChunks=[];
+const spruceSpots=[],forestChunks=[],forestRecs=[],IMP=!/[?&]noimp/.test(location.search);
 {for(let tries=0;tries<160000&&spruceSpots.length<10500;tries++){const rg=tries%4===0,x=rg?14+rnd()*84:(rnd()-.5)*580,z=rg?-26+rnd()*92:-90+rnd()*600;const d=Math.abs(x-riverX(z));
   const lm=lakeMix(z),sh=shoreOf(x,z);
   if(lm>.5){if(sh<.18+fbm(x*.05,z*.05)*.08||inLodge(x,z,9))continue}
@@ -363,10 +364,14 @@ const spruceSpots=[],forestChunks=[];
  const geos=[...Array(VAR)].map((_,v)=>spruceGeo(v+1));
  cells.forEach((mine,key)=>{const v=+key.split(',')[2];   // spatial chunks so whole patches of forest are skipped when out of view or far away
   const fol=new THREE.InstancedMesh(geos[v],fm,mine.length),tr=new THREE.InstancedMesh(tg,bm,mine.length);
-  mine.forEach(([x,z,sc],k)=>{const near=Math.abs(x-riverX(z))<45&&lakeMix(z)<.5,shore=lakeMix(z)>.5&&shoreOf(x,z)<.45;const s=sc||(near?.7:shore?.45:.5)+Math.pow(rnd(),1.5)*(shore?1.15:.8);
+  const im=[];mine.forEach(([x,z,sc],k)=>{const near=Math.abs(x-riverX(z))<45&&lakeMix(z)<.5,shore=lakeMix(z)>.5&&shoreOf(x,z)<.45;const s=sc||(near?.7:shore?.45:.5)+Math.pow(rnd(),1.5)*(shore?1.15:.8);
    o.position.set(x,H(x,z)-.3,z);o.rotation.set((rnd()-.5)*.04,rnd()*6.28,(rnd()-.5)*.04);o.scale.set(s*(.9+rnd()*.2),s,s*(.9+rnd()*.2));o.updateMatrix();
-   fol.setMatrixAt(k,o.matrix);tr.setMatrixAt(k,o.matrix);const q=rnd();c.setRGB(.34+q*.22,.52+q*.3,.36+q*.18);fol.setColorAt(k,c)});
-  fol.computeBoundingSphere();tr.computeBoundingSphere();forestChunks.push(fol,tr);scene.add(fol,tr)})}
+   fol.setMatrixAt(k,o.matrix);tr.setMatrixAt(k,o.matrix);im.push(new THREE.Matrix4().compose(o.position,o.quaternion,new THREE.Vector3(s,s,s)));const q=rnd();c.setRGB(.34+q*.22,.52+q*.3,.36+q*.18);fol.setColorAt(k,c)});
+  fol.computeBoundingSphere();tr.computeBoundingSphere();forestChunks.push(fol,tr);scene.add(fol,tr);forestRecs.push({fol,tr,v,im,imp:null})})
+ // far spruces: TreeGen impostors (2 triangles each) instead of branch cards
+ if(IMP)pending.push((async()=>{const gun=async u=>{const r=await fetch(u);return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())};
+  const atl=await Promise.all(['spruceA','spruceB','spruceC'].map(async n=>{const b=A+'impostor/'+n+'/';return loadAtlas(await (await fetch(b+'atlas.json')).json(),await gun(b+'colour.rgba.gz'),await gun(b+'surface.rgba.gz'))}));
+  for(const r of forestRecs){r.imp=createImpostor(atl[r.v],{matrices:r.im});r.imp.visible=false;scene.add(r.imp)}})().catch(e=>console.warn('impostors',e)))}
 
 // ---------- bush spots (filled by the scanned shrub model) ----------
 const bushSpots=[];
@@ -1210,7 +1215,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);U.t.value+=dt;
  updateCanoe(U.t.value);updateAreas(U.t.value);updateLodge(U.t.value);updateEagle(U.t.value);updateFish(U.t.value,dt);
  updateFire();
  for(const m of smallChunks){const bs=m.boundingSphere;m.visible=bs.center.distanceTo(camera.position)-bs.radius<(PHONE?m.userData.far*.75:m.userData.far)}
- for(const m of forestChunks){const bs=m.boundingSphere;m.visible=bs.center.distanceTo(camera.position)-bs.radius<(PHONE?380:460)}
+ for(const r of forestRecs){const bs=r.fol.boundingSphere,d=bs.center.distanceTo(camera.position)-bs.radius,inR=d<(PHONE?380:460),near=!r.imp||d<(PHONE?50:70);r.fol.visible=r.tr.visible=inR&&near;if(r.imp)r.imp.visible=inR&&!near}
  if(inCanoe&&(Math.abs(f)>.3||Math.abs(s)>.3))leaveCanoe();
  if(inCanoe){vel.x=vel.z=0}else if(moving>.02&&!tryMove(nx,nz)){vel.x*=.2;vel.z*=.2}
  gait+=moving*dt/2.8*Math.PI*2;const amp=Math.min(1,moving/4);
