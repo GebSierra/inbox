@@ -1215,7 +1215,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);U.t.value+=dt;
  updateCanoe(U.t.value);updateAreas(U.t.value);updateLodge(U.t.value);updateEagle(U.t.value);updateFish(U.t.value,dt);
  updateFire();
  for(const m of smallChunks){const bs=m.boundingSphere;m.visible=bs.center.distanceTo(camera.position)-bs.radius<(PHONE?m.userData.far*.75:m.userData.far)}
- for(const r of forestRecs){const bs=r.fol.boundingSphere,d=bs.center.distanceTo(camera.position)-bs.radius,inR=d<(PHONE?380:460),near=!r.imp||d<(PHONE?50:70);r.fol.visible=r.tr.visible=inR&&near;if(r.imp)r.imp.visible=inR&&!near}
+ for(const r of forestRecs){const bs=r.fol.boundingSphere,d=bs.center.distanceTo(camera.position)-bs.radius,inR=d<(PHONE?380:460),near=!r.imp||d<(PHONE?50:70);r.fol.visible=r.tr.visible=inR&&near;if(r.imp)r.imp.visible=!near&&d<1400}
  if(inCanoe&&(Math.abs(f)>.3||Math.abs(s)>.3))leaveCanoe();
  if(inCanoe){vel.x=vel.z=0}else if(moving>.02&&!tryMove(nx,nz)){vel.x*=.2;vel.z*=.2}
  gait+=moving*dt/2.8*Math.PI*2;const amp=Math.min(1,moving/4);
