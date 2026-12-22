@@ -54,7 +54,7 @@ function upPerson(g, tunic, opts) {
     : [[1.31, .06, .055, 0, Math.PI, 0], [1.285, .16 * bw, .085, 0, Math.PI, 0], [1.24, .185 * bw, .1, 0, Math.PI, 0], [1.15, .175 * bw, .105 * S(belly, 1), 0, Math.PI, 0], [1.04, .16 * bw, .1 * belly, 0, Math.PI, .004], [.96, .155 * bw, .1 * belly, 0, Math.PI, .004], [.9, .17 * bw, .115 * belly, 0, Math.PI, .01], [.74, .19 * bw, .125 * S(belly, 1), 0, Math.PI, .022], [hem, .215 * Math.max(bw, .96), .145, 0, Math.PI, .035]];
   // ---- pose (plan N2): 'stand' (default, unchanged), 'sit', 'kneel', 'walk'. Seated poses build the body above the hips as usual, then
   // lower it onto the seat or the heels (drop); everything below is drawn in the standing frame first, so arms and props line up.
-  const P2 = opts.pose || 'stand', seated = P2 === 'sit' || P2 === 'kneel', hipY = .88, drop = P2 === 'sit' ? .38 : P2 === 'kneel' ? .32 : 0;
+  const P2 = opts.pose || 'stand', seated = P2 === 'sit' || P2 === 'kneel', hipY = .88, drop = P2 === 'sit' ? (opts.floor ? .79 : .38) : P2 === 'kneel' ? .32 : 0;
   if (seated) { const cut = T.filter(r => r[0] >= hipY), lo = upSample(T, hipY); B.put(tm, upLoft([...cut, [hipY, lo[1], lo[2], 0, Math.PI, lo[5]]], 10, { freq: fem ? 6 : 5 })); }
   else B.put(tm, upLoft(T, 10, { freq: fem ? 6 : 5 }));
   if (!seated) { const a = upSample(T, hem + .05), b = T.find(r => r[0] === hem); B.put(trimM, upLoft([[hem + .05, a[1] * 1.012, a[2] * 1.012, 0, Math.PI, a[5]], [hem, b[1] * 1.012, b[2] * 1.012, 0, Math.PI, b[5]]], 10, { freq: fem ? 6 : 5 })); }
@@ -71,14 +71,15 @@ function upPerson(g, tunic, opts) {
     B.put(mat('upSole', '#3a2616'), sole); B.put(skinM, foot); B.put(leather, strap); };
   if (P2 !== 'stand') { const legW = fem ? .05 : .056;
     for (const s of [-1, 1]) { const x = s * .09; let hip = [x, hipY, 0], knee, ankle, frx = 0;
-      if (P2 === 'sit') { knee = [s * .11, hipY - .02, .4]; ankle = [s * .11, hipY - .44, .44]; }
+      if (P2 === 'sit' && opts.floor) { knee = [s * .15, hipY + .24, .36]; ankle = [s * .12, hipY - .03, .62]; }   // on the ground, knees drawn up
+      else if (P2 === 'sit') { knee = [s * .11, hipY - .02, .4]; ankle = [s * .11, hipY - .44, .44]; }
       else if (P2 === 'kneel') { knee = [s * .1, .38, .1]; ankle = [s * .09, .41, -.36]; frx = 0; }   // upright kneel: thighs almost vertical, shins flat behind
       else { knee = s < 0 ? [x, .5, .12] : [x, .5, -.07]; ankle = s < 0 ? [x, .1, .18] : [x, .13, -.22]; frx = s < 0 ? -.12 : .35; }
       const covered = fem || P2 !== 'walk';   // under the tunic the thigh is cloth
       B.put(covered ? tm : skinM, upLimb(hip, knee, covered ? legW + .035 : legW, covered ? legW + .025 : legW - .004, 7));
       B.put(fem && P2 !== 'kneel' ? tm : skinM, upLimb(knee, ankle, fem && P2 !== 'kneel' ? legW + .02 : legW - .006, fem && P2 !== 'kneel' ? legW + .03 : .032, 7));
       sandal(ankle[0], ankle[1] - .02, ankle[2], frx, P2 === 'kneel' ? Math.PI : 0); }
-    if (P2 === 'sit') { B.put(tm, upLimb([0, hipY + .02, -.06], [0, hipY - .01, .42], .2 * Math.max(bw, .9), .18, 9, true, .42, [0, 1, 0]));   // the lap: tunic across both thighs
+    if (P2 === 'sit' && !opts.floor) { B.put(tm, upLimb([0, hipY + .02, -.06], [0, hipY - .01, .42], .2 * Math.max(bw, .9), .18, 9, true, .42, [0, 1, 0]));   // the lap: tunic across both thighs
       B.put(tm, upLimb([0, hipY - .03, .43], [0, hipY - (fem ? .4 : .2), .46], .18, fem ? .22 : .19, 9, true, .22, [0, 0, 1])); }   // the hem falling over the knees
     if (P2 === 'kneel') B.put(tm, upLimb([0, hipY, 0], [0, .44, .1], .2 * Math.max(bw, .9), .21, 9, true, .5, [0, 0, 1])); }
   else for (const s of [-1, 1]) { const x = s * .088, fz = s * (who === 'plum' ? -.03 : .02) + (who === 'purple' ? s * .015 : 0), ry = s * .1;
@@ -149,6 +150,7 @@ function upPerson(g, tunic, opts) {
 
 // arm targets for the poses and props of plan N2: [wrist, elbow hint, palm normal] in the standing frame, or null for the old behaviour
 function upPoseArm(o, P2, s, bw) { const pr = o.prop;
+  if (o.wrists) return o.wrists(s);   // a caller's own arm pose: s (-1 left, 1 right) => [wrist, elbow hint, palm normal]
   if (s > 0 && (pr === 'staff' || pr === 'crook')) return [UPV(.25, 1.06, .16), UPV(1, -.4, -.4), [-1, 0, 0]];
   if (s > 0 && pr === 'sickle') return P2 === 'kneel' ? [UPV(.2, .78, .42), UPV(1, 0, -.3), [0, 1, 0]] : [UPV(.24, .95, .3), UPV(1, -.3, -.3), [0, 1, 0]];
   if (pr === 'scroll') return [UPV(s * .12, 1.06, .3), UPV(s, -.5, -.3), [0, 1, 0]];

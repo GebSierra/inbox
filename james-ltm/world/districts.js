@@ -19,7 +19,7 @@
   zoneLabel(2, 'The Synagogue', 24, 14);
   // walking routes into each room (world x, z); the synagogue's local frame is world - (20, 14)
   VIA['2.1'] = [[6, 50], [4, 40], [2, 34], [-.8, 27], [-.8, 18]];                       // from the agora's south passage down the avenue to the steps
-  VIA['2.2'] = [[1, 14], [6, 14.2]];                                                    // up the steps onto the courtyard
+  VIA['2.2'] = [[1, 12.8], [5, 12.6]];                                                    // up the steps onto the courtyard
   VIA['2.3'] = [[13.5, 11], [17.2, 11]];                                                // through the main door into the hall
   VIA['2.4'] = [[26.1, 12.8]];                                                          // across the hall to the storeroom doorway
   VIA['2.5'] = [[27, 15], [24.4, 16.4], [22.6, 16.8], [22.4, 19.5], [22.4, 20.9]];   // round the hall, out by the side door onto the porch (you stand with your back to the building)

@@ -330,9 +330,9 @@
      },
      "objects": [
       {
-       "what": "the bottom step",
-       "lift": 0.2,
-       "place": true
+       "id": "greeter-blindfolded",
+       "what": "blindfolded greeter under split glory beams",
+       "lift": 0.2
       },
       {
        "id": "rich-man",
@@ -340,21 +340,26 @@
        "lift": 1.0
       },
       {
-       "id": "poor-man",
-       "what": "poor man sitting with a bowl",
-       "lift": 1.0
+       "id": "ragged-man-at-footstool",
+       "what": "poor man on the floor by a footstool",
+       "lift": 1.0,
+       "spot": [
+        2.6,
+        -1.9
+       ]
       },
       {
-       "id": "elder",
-       "what": "elder with a staff",
+       "id": "gavel-evil-thought",
+       "what": "gavel with an evil red thought cloud",
        "lift": 0.2
       },
       {
-       "what": "the middle of the steps",
-       "lift": 0.8,
-       "place": true
+       "id": "ragged-man-gold-key",
+       "what": "the same poor man with a huge gold key",
+       "lift": 0.8
       }
-     ]
+     ],
+     "back": 7.4
     },
     {
      "room": 2,
@@ -384,29 +389,49 @@
      },
      "objects": [
       {
-       "what": "the near pool",
-       "lift": -0.4,
-       "place": true
+       "id": "rich-man-pulling-rope",
+       "what": "rich man in the mud, dragging the poor man by a rope",
+       "spot": [
+        -1.6,
+        5.2
+       ],
+       "args": [
+        4.1,
+        0.25,
+        -1.05
+       ]
       },
       {
-       "what": "the far pool",
-       "lift": -0.4,
-       "place": true
+       "id": "gold-name-plaque-muddy",
+       "what": "gold plaque with the name, splattered with mud",
+       "spot": [
+        -1.8,
+        1.15
+       ],
+       "args": [
+        0.2,
+        0,
+        4.05
+       ]
       },
       {
-       "id": "gate-guard",
-       "what": "guard with spear and shield"
+       "id": "neighbors-hugging-banner",
+       "what": "two neighbours hugging under a royal banner"
       },
       {
-       "id": "coin-table",
-       "what": "money-changer's table of coins"
+       "what": "the open paving by the near pool",
+       "place": true,
+       "spot": [
+        1.65,
+        4.1
+       ]
       },
       {
-       "what": "the paving between the pools",
-       "place": true
+       "id": "law-tablets-cracked",
+       "what": "the Ten Commandments, cracked, floating"
       }
      ],
-     "back": 7.5,
+     "back": 9.5,
      "pitch": -0.3
     },
     {
@@ -437,17 +462,17 @@
      },
      "objects": [
       {
-       "what": "the left lectern",
-       "lift": 1.2,
-       "place": true
+       "id": "bloody-dagger",
+       "what": "bloody dagger stuck in the left lectern",
+       "lift": 1.19
       },
       {
-       "id": "seated-teacher",
-       "what": "teacher seated with a scroll"
+       "id": "gavel-law-of-liberty",
+       "what": "gavel under the law, glory raining down"
       },
       {
-       "what": "the far columns and benches",
-       "place": true
+       "id": "mercy-over-broken-gavel",
+       "what": "wreathed heart over a snapped gavel"
       },
       {
        "what": "the right lectern",
@@ -455,8 +480,8 @@
        "place": true
       },
       {
-       "id": "wicker-basket",
-       "what": "empty wicker basket"
+       "id": "shivering-child",
+       "what": "shivering child with a rotten apple core"
       }
      ],
      "back": 6.6
@@ -474,10 +499,10 @@
       26.0,
       11.2
      ],
-     "back": 3.6,
+     "back": 4.3,
      "layout": {
       "spread": [
-       2.0,
+       1.5,
        1.0
       ],
       "minY": {
@@ -490,8 +515,8 @@
      },
      "objects": [
       {
-       "id": "brazier",
-       "what": "brazier"
+       "id": "brazier-man-waving",
+       "what": "brazier and a man waving goodbye"
       },
       {
        "what": "the upright scrolls",

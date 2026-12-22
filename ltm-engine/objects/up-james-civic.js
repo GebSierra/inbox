@@ -123,10 +123,8 @@ function jcSynagogue(x, z) {
   // the flat earth roof: timber deck seen from below, a packed-earth slab and a low parapet
   box(X1 - X0 + .6, .12, Z1 - SZ0 + .6, mat('jcDeck', '#8a6440'), (X0 + X1) / 2, F + WH - .04, (SZ0 + Z1) / 2, g).userData.nocol = 1;
   box(X1 - X0 + .9, .35, Z1 - SZ0 + .9, jcM.roof(), (X0 + X1) / 2, F + WH + .08, (SZ0 + Z1) / 2, g).userData.nocol = 1;
-  // two wooden reading lecterns in the middle of the floor, each with an unrolled scroll
-  for (const [lx, lz, r] of [[2.6, -1.0, 0], [2.6, 1.5, 0]]) { const L = new THREE.Group(); L.position.set(lx, F, lz); L.rotation.y = r; g.add(L);
-    box(.5, .08, .5, jcM.beam(), 0, 0, 0, L); box(.12, 1.05, .12, jcM.beam(), 0, .08, 0, L); const t = box(.9, .07, .62, jcM.beam(), 0, 1.15, 0, L); t.rotation.z = -.28;
-    const sc = box(.72, .02, .5, jcM.parch(), 0, 1.21, 0, L); sc.rotation.z = -.28; for (const e of [-1, 1]) { const rl = cyl(.05, .05, .58, 8, jcM.beam(), e * .36, 1.18 - e * .1, -.29, L); rl.rotation.x = Math.PI / 2; } }
+  // two wooden reading lecterns in the middle of the floor, facing the viewer who comes in at the front (-x) (owner 2026-12-22)
+  for (const lz of [-1.0, 1.5]) { const L = new THREE.Group(); L.position.set(2.6, F, lz); L.rotation.y = -Math.PI / 2; g.add(L); js2Lectern(L, 0, 0, 0); }
   // the scroll storeroom: tall scrolls on wooden rollers standing upright along the back, and a lidded chest
   for (let k = 0; k < 7; k++) { const sx = 2.4 + k * .55, sz = SZ0 + .75; cyl(.13, .13, .9, 10, jcM.parch(), sx, F + .12, sz, g); for (const e of [-1, 1]) { cyl(.035, .035, 1.2, 6, jcM.beam(), sx + e * .12, F, sz, g); add(new THREE.SphereGeometry(.06, 6, 4), jcM.beam(), sx + e * .12, F + 1.22, sz, g); } }
   box(4.2, .1, .6, jcM.beam(), 4.05, F, SZ0 + .75, g);
