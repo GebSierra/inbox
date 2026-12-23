@@ -79,8 +79,9 @@ function jcSynagogue(x, z) {
     for (const h of cuts) { if (h[0] > xs) jcWorldUV(box(h[0] - xs, P, 1, flag, (xs + h[0]) / 2, 0, rz + .5, g)); xs = h[2]; }
     if (xs < 13) jcWorldUV(box(13 - xs, P, 1, flag, (xs + 13) / 2, 0, rz + .5, g)); }
   for (const [kx, kz, kw, kd] of [[(FX + 13) / 2, -13, 13.3 - FX, .3], [(FX + 13) / 2, 13, 13.3 - FX, .3], [FX, 0, .3, 26.3], [13, 0, .3, 26.3]]) box(kw, .16, kd, jcM.ashDk(), kx, P - .1, kz, g).userData.nocol = 1;   // a dressed kerb round the edge
-  // steps up from the avenue (front, -x), centred
-  for (let k = 0; k < 4; k++) jcWorldUV(box(.45, P * (k + 1) / 5, 7, flag, FX - .2 - (3 - k) * .45 - .2, 0, 0, g));
+  // steps up from the avenue (front, -x), towards the main door's end, so the pools have the rest of the court (owner 2026-12-23)
+  const STZ = -5.5;
+  for (let k = 0; k < 4; k++) jcWorldUV(box(.45, P * (k + 1) / 5, 7, flag, FX - .2 - (3 - k) * .45 - .2, 0, STZ, g));
   // the back steps (owner 2026-11-12): a smaller flight of the same kind off the courtyard's right-hand (+z) edge, beyond the porch, where you leave
   for (let k = 0; k < 3; k++) jcWorldUV(box(4, P * (k + 1) / 4, .45, flag, 7, 0, 13 + .2 + (2 - k) * .45 + .225, g));
   // the two mikva'ot: plastered pits with steps down along one side and water at the bottom
@@ -144,7 +145,7 @@ function jcSynagogue(x, z) {
   jcRahabWindow(g, 5.9, P, 10.1);   // (owner 2026-11-18: make the scarlet cord read clearly) a stretch of house wall with a window, the scarlet cord let down from it (James 2:25, Joshua 2:15-21)
   for (const [px, pz] of [[X0 - .1, Z1 + 1.8]]) box(.6, .5, 3.6, flag, px, P, pz, g);   // a step at the portico's open front end
   // walking: platform, steps (half height), floors
-  const raised = [[z, 13, x + (FX + 13) / 2, (13 - FX) / 2, y0 + P], [z + 13.9, .75, x + 7, 2, y0 + P * .5], [z, 3.5, x + FX - .9, .9, y0 + P * .5], [z + (SZ0 + Z1) / 2, (Z1 - SZ0) / 2 + .3, x + (X0 + X1) / 2, (X1 - X0) / 2 + .3, y0 + F], [z + Z1 + 2.1, 1.8, x + (X0 + X1) / 2, (X1 - X0) / 2 + .3, y0 + F]];
+  const raised = [[z, 13, x + (FX + 13) / 2, (13 - FX) / 2, y0 + P], [z + 13.9, .75, x + 7, 2, y0 + P * .5], [z + STZ, 3.5, x + FX - 1.55, .45, y0 + P * .3], [z + STZ, 3.5, x + FX - .65, .45, y0 + P * .7], [z + (SZ0 + Z1) / 2, (Z1 - SZ0) / 2 + .3, x + (X0 + X1) / 2, (X1 - X0) / 2 + .3, y0 + F], [z + Z1 + 2.1, 1.8, x + (X0 + X1) / 2, (X1 - X0) / 2 + .3, y0 + F]];
   return { group: g, raised };
 }
 

@@ -94,25 +94,25 @@ function js2RopePull(g, x, y, z, to) { const [dx, dy, dz] = to || [2.6, .2, 0], 
   return y + 1.7; }
 
 // 2:7 a great gold plaque with the honourable name, and the mud the rich man kicks up flying at it. from: [dx, dy, dz] to the puddle
-function js2NamePlaque(g, x, y, z, from) { const q = js2G(g, x, y, z), gd = js2M.gold(), md = js2M.mud(), W = 1.9, H = .85, B = .75;
+function js2NamePlaque(g, x, y, z, from, sc = 1) { const q = js2G(g, x, y, z, 0, sc), gd = js2M.gold(), md = js2M.mud(), W = 1.9, H = .85, B = .75;
   for (const s of [-1, 1]) { cyl(.05, .06, B + H + .12, 10, js2M.oakDk(), s * (W / 2 - .12), 0, -.09, q); box(.34, .07, .34, js2M.oakDk(), s * (W / 2 - .12), 0, -.09, q); }
   const tex = upTex('js2Name', 512, 224, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#f6d676'); gr.addColorStop(.5, '#e2ae3a'); gr.addColorStop(1, '#f2cc62'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.strokeStyle = '#8a5c10'; c.lineWidth = 7; c.strokeRect(16, 16, w - 32, h - 32); c.font = 'bold 128px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff0b0'; c.fillText('JESUS', w / 2 + 3, h / 2 + 11); c.fillStyle = '#5a3606'; c.fillText('JESUS', w / 2, h / 2 + 7); });
   box(W, H, .08, gd, 0, B, 0, q); const f = add(new THREE.PlaneGeometry(W - .06, H - .06), mat('js2NameM', '#ffffff', { map: tex, metalness: .25, roughness: .4, emissive: '#4a3208', emissiveIntensity: .35 }), 0, B + H / 2, .046, q); f.userData.nocol = 1;
   const splat = (px, py, s, sd) => { const r = upRng(sd), P = []; for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, R = s * (k % 2 ? .62 : .85 + r() * .35); P.push(new THREE.Vector2(Math.cos(a) * R, Math.sin(a) * R)); } P.push(P[0].clone()); const sh = new THREE.Shape(); sh.moveTo(P[0].x, P[0].y); sh.splineThru(P.slice(1));
     const m = add(new THREE.ExtrudeGeometry(sh, { depth: .012, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 1, curveSegments: 3 }), md, px, py, .055, q); m.userData.nocol = 1; for (let k = 0; k < 2; k++) { const l = .12 + r() * .2; const d = add(new THREE.CapsuleGeometry(.016, l, 2, 6), md, px + (r() - .5) * s, py - s * .5 - l / 2, .062, q); d.userData.nocol = 1; } };
   splat(-.72, B + .66, .17, 3); splat(.66, B + .24, .2, 5); splat(-.3, B + .1, .11, 8); splat(.34, B + .74, .1, 11); splat(.84, B + .64, .09, 14);
-  if (from) { const r = upRng(77), a = js2V(from[0], from[1] + .15, from[2]), b = js2V(-.72, B + .66, .1); for (let k = 0; k < 20; k++) { const t = .06 + .9 * k / 20, c = a.clone().lerp(b, t); c.y += Math.sin(t * Math.PI) * 1.25; c.x -= Math.sin(t * Math.PI) * .45; c.add(js2V((r() - .5) * .45, (r() - .5) * .4, (r() - .5) * .3)); const s = .035 + r() * .06, m = add(new THREE.SphereGeometry(s, 6, 5), md, c.x, c.y, c.z, q); m.scale.set(1, 1, 1.5); m.lookAt(q.localToWorld(b.clone())); m.userData.nocol = 1; } }
-  return y + B + H; }
+  if (from) { const r = upRng(77), a = js2V(from[0] / sc, from[1] + .15, from[2] / sc), b = js2V(-.72, B + .66, .1); const n = Math.round(12 + a.distanceTo(b) * 2.2); for (let k = 0; k < n; k++) { const t = .05 + .92 * k / n, c = a.clone().lerp(b, t); c.y += Math.sin(t * Math.PI) * 1.25; c.x -= Math.sin(t * Math.PI) * .45; c.add(js2V((r() - .5) * .45, (r() - .5) * .4, (r() - .5) * .3)); const s = .035 + r() * .06, m = add(new THREE.SphereGeometry(s, 6, 5), md, c.x, c.y, c.z, q); m.scale.set(1, 1, 1.5); m.lookAt(q.localToWorld(b.clone())); m.userData.nocol = 1; } }
+  return y + (B + H) * sc; }
 
 // 2:8 two neighbours hugging under a royal banner (the royal law), hearts floating over it
-function js2Hug(g, x, y, z) { const q = js2G(g, x, y, z), W = 1.7;
+function js2Hug(g, x, y, z, sc = 1) { const q = js2G(g, x, y, z, 0, sc), W = 1.7;
   for (const [s, t, o] of [[-1, '#3f7a5a', { hair: 1, skin: 1 }], [1, '#c06a2e', { hair: 2, skin: 2 }]]) { const m = js2G(q, s * .19, 0, s * .02, -s * Math.PI / 2, 1.05); upPerson(m, t, { ...o, wrists: k => [UPV(k * .15, k * s > 0 ? 1.28 : 1.06, .4), UPV(k, -.2, .2), [-k, 0, 0]] }); }
   for (const s of [-1, 1]) { cyl(.035, .045, 2.75, 8, js2M.oakDk(), s * W / 2, 0, -.3, q); add(new THREE.SphereGeometry(.07, 10, 8), js2M.gold(), s * W / 2, 2.8, -.3, q); }
   const bar = cyl(.03, .03, W, 8, js2M.oakDk(), 0, 0, 0, q); bar.rotation.z = Math.PI / 2; bar.position.set(0, 2.7, -.3);
   const tex = upTex('js2Royal', 256, 128, (c, w, h) => { c.fillStyle = '#5b1f7c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e8b63c'; c.lineWidth = 6; c.strokeRect(8, 8, w - 16, h - 16); c.fillStyle = '#f0c040'; c.beginPath(); c.moveTo(84, 92); c.lineTo(76, 40); c.lineTo(104, 62); c.lineTo(128, 28); c.lineTo(152, 62); c.lineTo(180, 40); c.lineTo(172, 92); c.closePath(); c.fill(); c.fillRect(84, 96, 88, 8); for (const [a, b] of [[76, 36], [128, 24], [180, 36]]) { c.beginPath(); c.arc(a, b, 6, 0, 7); c.fill(); } });
   const pl = new THREE.PlaneGeometry(W - .12, .72, 14, 4), p = pl.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 7) * .035 * (1 - p.getY(i))); pl.computeVertexNormals(); add(pl, mat('js2RoyalM', '#ffffff', { map: tex, side: THREE.DoubleSide }), 0, 2.33, -.3, q).userData.nocol = 1;
   for (const [hx, hy, s, ph] of [[-.5, 3.1, .2, 0], [0, 3.32, .3, 1.7], [.5, 3.12, .2, 3.1], [-.26, 3.62, .15, 4.2], [.3, 3.68, .15, 5.3]]) { const h = js2G(q, hx, hy, -.25); add(js2HeartGeo(s), js2M.red(), 0, 0, 0, h); js2Bob(h, hy, .06, 1.4, ph); }
-  return y + 1.75; }
+  return y + 1.75 * sc; }
 
 // 2:10 the two tablets of the law floating in the air, cracked all through
 function js2CrackedLaw(g, x, y, z) { const q = js2G(g, x, y + .95, z); js2Tablets(q, 0, 0, 0, 1.5, true); js2Bob(q, y + .95, .05, .8); return y + 2.3; }
@@ -141,14 +141,28 @@ function js2MercyWins(g, x, y, z) { js2Gavel(g, x, y, z, .9, true); const c = js
   const rb = js2M.gold(); for (const s of [-1, 1]) { const b = box(.05, .24, .02, rb, s * .06, -.76, .05, c); b.rotation.z = s * .35; } add(new THREE.SphereGeometry(.055, 8, 6), rb, 0, -.54, .06, c);
   js2Bob(c, y + 1.75, .06, 1.2); if (typeof upGlow === 'function') upGlow(g, x, y + 2.95, z - .3, { size: 2.4, color: '#ffd9a0', opacity: .7 }); return y + 2.35; }
 
+// an eaten apple lying on its side: red skin left at both ends, browning flesh bitten in between, a stalk. sc 1 = .24 m long
+let js2CoreTx = null;
+function js2AppleCore(g, x, y, z, sc) { const a = js2G(g, x, y, z, -.25, sc), NA = 30, PI2 = Math.PI * 2;
+  if (!js2CoreTx) { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const k = c.getContext('2d'), r = upRng(215); k.fillStyle = '#c9a566'; k.fillRect(0, 0, 256, 128);
+    for (let i = 0; i < 46; i++) { const px = r() * 256, py = 14 + r() * 100, R = 7 + r() * 22; for (const o of [-256, 0, 256]) { const q = k.createRadialGradient(px + o, py, 0, px + o, py, R); q.addColorStop(0, i % 3 ? 'rgba(112,66,26,.5)' : 'rgba(66,36,16,.62)'); q.addColorStop(1, 'rgba(112,66,26,0)'); k.fillStyle = q; k.fillRect(px + o - R, py - R, R * 2, R * 2); } }
+    js2CoreTx = new THREE.CanvasTexture(c); js2CoreTx.colorSpace = THREE.SRGBColorSpace; js2CoreTx.wrapS = THREE.RepeatWrapping; }
+  const skin = mat('js2ApSkin', '#6e1a16', { roughness: .45, side: THREE.DoubleSide }), flesh = mat('js2ApFlesh', '#ffffff', { roughness: .85, map: js2CoreTx, side: THREE.DoubleSide });
+  const eT = t => .052 + .016 * Math.sin(t * 2 + .6) + .009 * Math.sin(t * 5 + 1), eB = t => -.062 + .013 * Math.sin(t * 3 + 2) + .007 * Math.sin(t * 5);
+  const out = h => h > 0 ? .108 * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, h - .03) / .088, 2.4))) : .088 * Math.sqrt(Math.max(0, 1 - Math.pow(-h / .122, 3)));
+  const grid = (nv, f, m) => { const P = [], U = [], I = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= NA; i++) { const t = i / NA * PI2, [r, h] = f(t, j / nv); P.push(Math.cos(t) * r, h, Math.sin(t) * r); U.push(i / NA, j / nv); }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < NA; i++) { const q = j * (NA + 1) + i; I.push(q, q + NA + 1, q + 1, q + 1, q + NA + 1, q + NA + 2); }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); G.setIndex(I); G.computeVertexNormals(); return add(G, m, 0, 0, 0, a); };
+  const cap = (e, tip, dip) => (t, v) => { const h0 = e(t), k = Math.min(1, v / .7), h = h0 + (tip * .93 - h0) * k, r = out(h); return v <= .7 ? [r, h] : [r * (1 - (v - .7) / .3), h - Math.sign(tip) * dip * (1 - Math.pow(1 - (v - .7) / .3, 2)) + Math.sign(tip) * .006 * Math.sin((v - .7) / .3 * Math.PI)]; };
+  grid(12, cap(eT, .118, .022), skin); grid(12, cap(eB, -.122, .012), skin);
+  grid(14, (t, v) => { const b = eB(t), h = b + (eT(t) - b) * v, w = Math.pow(Math.abs(v * 2 - 1), 2.2), c = .036 + .007 * Math.sin(t * 3 + h * 30) + .004 * Math.sin(t * 5 - h * 50); return [c + (out(h) - .003 - c) * w, h]; }, flesh);
+  const st = cyl(.005, .007, .06, 6, js2M.oakDk(), 0, .09, 0, a); st.rotation.z = -.22;
+  a.rotation.order = 'YXZ'; a.rotation.z = 1.42; a.position.y = y + .098 * sc; return a; }
 // 2:15 a shivering child in rags hugging himself, a rotten apple core on the floor in front of him
 function js2ShiverChild(g, x, y, z) { const c = js2G(g, x, y, z - .1, 0, .74); upPerson(c, '#7d725e', { hair: 0, skin: 2, wrists: s => [UPV(-s * .1, 1.1 + s * .035, .17), UPV(s * .8, -.7, .3), [0, 0, 1]] });
   for (const [px, py, pz, w, h, co] of [[.08, .74, .15, .13, .13, '#4e4434'], [-.1, .62, .15, .11, .12, '#a8987a'], [.02, .6, .155, .06, .16, '#3a3226']]) add(new THREE.BoxGeometry(w, h, .012), mat('js2P' + co, co, { map: TEX.cloth }), px, py, pz, c).rotation.z = px * 3;
   c.traverse(o => { o.userData.dyn = 1; }); FIRES.push({ update(t) { const on = .55 + .45 * Math.sin(t * 1.3); c.position.x = x + Math.sin(t * 47) * .009 * on; c.rotation.z = Math.sin(t * 41) * .012 * on; } });
-  const a = js2G(g, x + .1, y, z + .52, .4, 1.15), sk = mat('js2ApSk', '#6a2a1c', { roughness: .6 }), fl = mat('js2ApFl', '#8a6a34', { roughness: .8 }); a.rotation.z = 1.15; a.position.y = y + .125;
-  add(new THREE.LatheGeometry([[0, -.12], [.07, -.115], [.095, -.075], [.055, -.04], [.036, 0], [.055, .04], [.095, .075], [.07, .11], [.015, .1]].map(p => new THREE.Vector2(...p)), 12), fl, 0, 0, 0, a);
-  for (const s of [-1, 1]) { const k = add(new THREE.TorusGeometry(.068, .032, 6, 14), sk, 0, s * .088, 0, a); k.rotation.x = Math.PI / 2; } cyl(.007, .009, .09, 5, js2M.oakDk(), 0, .1, 0, a); for (const s of [-1, 1]) add(new THREE.SphereGeometry(.012, 5, 4), js2M.mud(), s * .012, 0, .036, a);
-  { const w = add(new THREE.CapsuleGeometry(.012, .06, 3, 6), mat('js2Worm', '#b8c860'), .05, .06, .05, a); w.rotation.z = -.7; }
+  const a = js2AppleCore(g, x + .1, y, z + .5, .62);
   a.traverse(o => { o.userData.nocol = 1; }); return y + 1.2; }
 
 // 2:16 the warm brazier, and a well-dressed man waving goodbye beside it: "be warmed and filled"
@@ -159,7 +173,7 @@ defObject('ragged-man-at-footstool', js2FloorMan, { label: 'Ragged man on the fl
 defObject('gavel-evil-thought', js2EvilThought, { label: 'Big gavel with an evil red thought cloud over it', origin: 'james 2:4', tags: ['judge', 'gavel', 'evil', 'cloud'], kind: 'object' });
 defObject('ragged-man-gold-key', js2KeyMan, { label: 'Ragged man hugging a huge gold key', origin: 'james 2:5', tags: ['poor', 'heir', 'kingdom', 'key', 'man'], kind: 'person' });
 defObject('rich-man-pulling-rope', (g, x, y, z, ...to) => js2RopePull(g, x, y, z, to.length === 3 ? to : null), { label: 'Rich man in a mud puddle hauling on a rope', origin: 'james 2:6', tags: ['rich', 'rope', 'court', 'mud', 'man'], kind: 'person' });
-defObject('gold-name-plaque-muddy', (g, x, y, z, ...f) => js2NamePlaque(g, x, y, z, f.length === 3 ? f : null), { label: 'Great gold plaque with the name JESUS, splattered with mud', origin: 'james 2:7', tags: ['name', 'plaque', 'gold', 'mud'], kind: 'object' });
+defObject('gold-name-plaque-muddy', (g, x, y, z, ...f) => js2NamePlaque(g, x, y, z, f.length >= 3 ? f : null, f[3] || 1), { label: 'Great gold plaque with the name JESUS, splattered with mud', origin: 'james 2:7', tags: ['name', 'plaque', 'gold', 'mud'], kind: 'object' });
 defObject('neighbors-hugging-banner', js2Hug, { label: 'Two neighbours hugging under a royal banner, hearts above', origin: 'james 2:8', tags: ['love', 'neighbour', 'royal', 'banner', 'heart'], kind: 'person' });
 defObject('law-tablets-cracked', js2CrackedLaw, { label: 'Two stone tablets of the law, cracked through, floating', origin: 'james 2:10', tags: ['law', 'commandments', 'tablets', 'cracked'], kind: 'object' });
 defObject('law-tablets', (g, x, y, z) => js2Tablets(g, x, y, z, 1.2), { label: 'Two stone tablets of the law', origin: 'james 2:12', tags: ['law', 'commandments', 'tablets'], kind: 'object' });
