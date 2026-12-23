@@ -137,8 +137,19 @@ function frame() { window.__fc = (window.__fc || 0) + 1;
   else if (false) { hudZ.textContent = CFG.name; hudS.textContent = overview ? (MOBILE ? 'Drag to fly · pinch for height · twist to turn · double-tap to land' : 'Drag to fly · scroll for height · right-drag to turn · double-click to land') : 'Walk the path, or press Next'; }
 
   if (tutCam) { window.__tutT0 ??= performance.now(); const k0 = Math.min(1, (performance.now() - window.__tutT0) / 1600), k = k0 * k0 * (3 - 2 * k0);
-    let T; if (tutCam === 'fly') { const a = t * .12; T = { p: new THREE.Vector3(THEME.fly.p[0] + Math.sin(a) * 120, 95, THEME.fly.p[1] + Math.cos(a) * 120), l: new THREE.Vector3(THEME.fly.l[0], 0, THEME.fly.l[1]) }; } else T = tutCamTarget(tutCam);
-    window.__tcp ??= camera.position.clone(); const kk = 1 - Math.exp(-dt * (tutCam === 'fly' ? 1.2 : 2.2)); window.__tcp.lerp(T.p, kk); camera.position.copy(window.__tcp); window.__tutLook = (window.__tutLook || T.l.clone()).lerp(T.l, kk); camera.lookAt(window.__tutLook);
+    let T; if (tutCam === 'path') {   // "Show me around": high circle over the town, drop down in front of the gate, then fly low through the first district
+        const P = SHOWPATH, tt = window.__pathT ?? 0, ORB = 12, DSC = 8, S0 = -16, SPD = 4.2, sm = k => k * k * (3 - 2 * k);
+        const avg = (a, b) => { let x = 0, z = 0, n = 0; for (let q = a; q <= b; q += 2) { const [px, pz] = P.ext(q); x += px; z += pz; n++; } return [x / n, z / n]; };
+        const low = s => { const [cx, cz] = avg(s - 16, s - 8), [ax, az] = avg(s + 4, s + 12); let dx = ax - cx, dz = az - cz, dl = Math.hypot(dx, dz);
+          if (dl < 6 && window.__pathDir) [dx, dz] = window.__pathDir; else { dx /= dl || 1; dz /= dl || 1; if (window.__pathDir) { const [ox, oz] = window.__pathDir; dx = ox + (dx - ox) * .08; dz = oz + (dz - oz) * .08; const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n; } } window.__pathDir = [dx, dz];   // look a steady way ahead, turning gently, never straight down
+          const lx = cx + dx * 20, lz = cz + dz * 20; return { p: new THREE.Vector3(cx, groundY(cx, cz) + 6.5, cz), l: new THREE.Vector3(lx, groundY(lx, lz) + 1.2, lz) }; };
+        const orb = a => ({ p: new THREE.Vector3(THEME.fly.p[0] + Math.sin(a) * 120, 95, THEME.fly.p[1] + Math.cos(a) * 120), l: new THREE.Vector3(THEME.fly.l[0], 0, THEME.fly.l[1]) });
+        if (tt < ORB) T = orb(-1.3 + tt * .1);
+        else if (tt < ORB + DSC) { const A = orb(-1.3 + ORB * .1), B = low(S0), k = sm((tt - ORB) / DSC); T = { p: A.p.lerp(B.p, k), l: A.l.lerp(B.l, k) }; }
+        else T = low(S0 + (tt - ORB - DSC) * SPD);
+        window.__pathS = S0 + Math.max(0, tt - ORB - DSC) * SPD; }
+    else if (tutCam === 'fly') { const a = t * .12; T = { p: new THREE.Vector3(THEME.fly.p[0] + Math.sin(a) * 120, 95, THEME.fly.p[1] + Math.cos(a) * 120), l: new THREE.Vector3(THEME.fly.l[0], 0, THEME.fly.l[1]) }; } else T = tutCamTarget(tutCam);
+    window.__tcp ??= camera.position.clone(); const kk = 1 - Math.exp(-dt * (tutCam === 'fly' ? 1.2 : tutCam === 'path' ? 3 : 2.2)); window.__tcp.lerp(T.p, kk); camera.position.copy(window.__tcp); window.__tutLook = (window.__tutLook || T.l.clone()).lerp(T.l, kk); camera.lookAt(window.__tutLook);
     if (tutCycle && tutLocus === null || (tutCycle && TUT[tutI] && TUT[tutI].locus === undefined)) { const cur = Math.floor(t * 1.1) % 5; tutLocus = cur; for (const grp of [tutSquare, stallSquare]) (grp.userData.discs || []).forEach((d, j) => { if (d.isSprite) d.scale.setScalar(j === cur ? .9 : .55); else d.scale.setScalar(j === cur ? 1.5 : 1); }); } }
   if (false) { const gy = groundY(0, GZ); window.__tutT0 ??= performance.now(); window.__tutK = Math.min(1, (performance.now() - window.__tutT0) / 1400); const k = window.__tutK * window.__tutK * (3 - 2 * window.__tutK); camera.position.lerp(new THREE.Vector3(0, gy + 17, GZ + 13), k); camera.lookAt(0, gy, GZ + 4.5); }
 
@@ -150,7 +161,8 @@ function frame() { window.__fc = (window.__fc || 0) + 1;
   birdFrame(dt, t);
   if (useAO) composer.render(); else renderer.render(scene, camera);
   for (const st of STATIONS) for (const lc of st.loci) { const L = lc.label, d = camera.position.distanceTo(L.position); L.visible = !tutCam && !window.__mdHide && (showNums || (tutLocus !== null && st === STATIONS[tutStation])) && (overview ? d < 60 : d < 14); L.material.opacity = overview ? 1 : Math.min(1, (14 - d) / 4); const k = lc.fy !== undefined ? .7 : .9; if (overview) L.scale.set(d * .022, d * .011, 1); else L.scale.set(k, k / 2, 1); }
-  for (const z of ZONES) { z.visible = overview || tutCam === 'fly'; if (tutCam === 'fly') { const d = camera.position.distanceTo(z.position); z.scale.set(d * .26, d * .08, 1); z.material.opacity = 1; continue; } if (overview) { const d = camera.position.distanceTo(z.position); { const k = camera.aspect < 1 ? 1.7 : 1; z.scale.set(d * .16 * k, d * .05 * k, 1); } z.material.opacity = Math.min(1, Math.max(.35, (d - 15) / 40)); } }
+  for (const z of ZONES) { z.visible = overview || tutCam === 'fly' || (tutCam === 'path' && (window.__pathT ?? 0) < 16);   // the district signs go once the flight drops low
+  if (tutCam === 'fly' || tutCam === 'path') { const d = camera.position.distanceTo(z.position); z.scale.set(d * .26, d * .08, 1); z.material.opacity = 1; continue; } if (overview) { const d = camera.position.distanceTo(z.position); { const k = camera.aspect < 1 ? 1.7 : 1; z.scale.set(d * .16 * k, d * .05 * k, 1); } z.material.opacity = Math.min(1, Math.max(.35, (d - 15) / 40)); } }
   for (const st of STATIONS) if (st.banner) { const d = camera.position.distanceTo(st.banner.position); st.banner.visible = !window.__mdHide && (overview ? d < 160 : d < 22); if (overview) st.banner.scale.set(d * .06, d * .021, 1); else st.banner.scale.set(2.2, .76, 1); }
   renderer.autoClear = false; renderer.render(labelScene, camera); renderer.autoClear = true; window.__calls = renderer.info.render.calls; requestAnimationFrame(frame);
 }
@@ -196,6 +208,17 @@ window.__measure = i => { const st = STATIONS[i]; camera.updateMatrixWorld(); co
 // tests/fast.mjs: jump to stop i, put the camera exactly where frame() would, and measure - no frame is drawn
 window.__stopMeasure = i => { window.__snap(i); placeCamera(); return window.__measure(i); };
 window.__state = () => ({ idx, x: player.x, z: player.z, hud: hudS.textContent, n: STATIONS.length, moving: !!tween });
+// "Show me around": a slow bird's-eye flight along the walking path, room to room, district by district
+const SHOWPATH = (() => { let pts = null, cum = null, stI = []; return { build() { if (pts) return; pts = [];
+    const view = st => { const yaw = Math.atan2(-(st.look[0] - st.x), -(st.look[2] - st.z)); const b = st.bookBack ? st.back : st.banner ? 5.6 : 6.2; return [st.x + Math.sin(yaw) * b, st.z + Math.cos(yaw) * b]; };
+    STATIONS.forEach((st, i) => { if (i) pts.push(...(VIA[`${st.ch}.${st.room}`] || [])); pts.push(view(st)); stI.push(pts.length - 1); });
+    cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); },
+  get len() { this.build(); return cum[cum.length - 1]; },
+  chEnd(ch) { this.build(); let e = 0; STATIONS.forEach((st, i) => { if (st.ch === ch) e = cum[stI[i]]; }); return e; },   // path distance at the last room of a chapter
+  ext(s) { if (s >= 0) return this.at(s); const [x0, z0] = this.at(0), [x1, z1] = this.at(8), l = Math.hypot(x1 - x0, z1 - z0) || 1; return [x0 + (x1 - x0) / l * s, z0 + (z1 - z0) / l * s]; },   // runs straight on back out of the gate for s < 0
+  at(s) { this.build(); s = Math.max(0, Math.min(this.len, s)); let i = 1; while (i < cum.length - 1 && cum[i] < s) i++; const k = (s - cum[i - 1]) / Math.max(.001, cum[i] - cum[i - 1]);
+    return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k]; } }; })();
+window.__showPath = SHOWPATH;
 window.__blockers = () => { const out = [], rc = new THREE.Raycaster(); const meshes = scene.children.filter(o => o.isMesh && !o.userData.dyn);
   const view = st => { const yaw = Math.atan2(-(st.look[0] - st.x), -(st.look[2] - st.z)); const b = st.bookBack ? st.back : st.banner ? 5.6 : 6.2; return [st.x + Math.sin(yaw) * b, st.z + Math.cos(yaw) * b]; };
   for (let i = 0; i < STATIONS.length - 1; i++) { const nx = STATIONS[i + 1], pts = [view(STATIONS[i]), ...(VIA[`${nx.ch}.${nx.room}`] || []), view(nx)];

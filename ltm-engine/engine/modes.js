@@ -42,10 +42,9 @@ if (MD) {
   dom.innerHTML = `<button id="mdbtn" aria-haspopup="true" aria-expanded="false" aria-label="Mode"><span id="mdcur"></span></button>
 <div id="mdmenu" hidden></div>
 <div id="mdcard" hidden><div class="card" id="mdcardin"></div></div>
-<div id="mdstart" class="mdov" hidden><div class="mdbox"><div class="mdwm">${esc(CFG.name || '')}</div><h2>How do you want to start?</h2>
-  <button class="mdbig rec" data-m="verse"><span class="tag">Recommended</span>Verse by verse<em>Learn the whole book, five verses a room</em></button>
-  <button class="mdbig" data-m="ideas">Big ideas<em>Tour the main idea of each chapter</em></button>
-  <button class="mdbig" data-m="free">Free roam<em>Look around the town, no lessons</em></button></div></div>
+<div id="mdstart" class="mdov" hidden><div class="mdbox"><div class="mdwm">${esc(CFG.name || '')}</div><h2>Welcome</h2>
+  <button class="mdbig mdgo" data-m="around">Show me around</button></div></div>
+<div id="mdtour" hidden><span id="mdtourz"></span><button id="mdtourskip" type="button">Skip</button></div>
 <div id="mdhint" hidden></div>
 <div id="mdtest" class="mdov" hidden><div class="mdbox mdt" id="mdtestin"></div></div>`;
   while (dom.firstChild) document.body.appendChild(dom.firstChild);
@@ -292,14 +291,28 @@ if (MD) {
     const h = $('mdhint'); h.textContent = (matchMedia('(pointer:coarse)').matches ? 'Double-tap' : 'Double-click') + ' anywhere to enter'; h.hidden = false;
     const iv = setInterval(() => { if (!overview || MODE !== 'free') { h.hidden = true; clearInterval(iv); } }, 250); }
   window.__mdFreeOverview = freeOverview;
+  // "Show me around": a short sample of the walk. The camera starts high and circles the town a little, drops down in front of the gate,
+  // then flies low through the gate and the first district only (timeline in runtime.js); then it lands at the gate and the tour starts
+  function showAround() { const P = window.__showPath, endS = P.chEnd(STATIONS[0].ch), bar = $('mdtour'), z = $('mdtourz'); let t = 0, last = performance.now(), done = false, lastCh = -1;
+    overview = false; tween = null; tutCam = 'path'; window.__pathT = 0; window.__pathDir = undefined; window.__pathS = -99; window.__tcp = undefined; window.__tutLook = undefined; window.__mdHide = true; bar.hidden = false; document.body.classList.add('touring');
+    z.textContent = CFG.name || BOOK;
+    const end = () => { if (done) return; done = true; bar.hidden = true; document.body.classList.remove('touring'); tutCam = null; window.__tcp = undefined; window.__tutLook = undefined; window.__mdHide = false; go(0);
+      if (!store.get(STORE + '-tut-done')) setTimeout(() => tutShow(Math.max(0, TUT.findIndex(x => x.cam !== 'fly'))), 900); };
+    $('mdtourskip').onclick = end;
+    (function step() { if (done) return; const now = performance.now(); t = (window.__pathT ?? t) + Math.min(.1, (now - last) / 1000); last = now; window.__pathT = t; const s = window.__pathS ?? -99;
+      if (s > -6) { let best = null, bd = 1e9; const [px, pz] = P.at(Math.max(0, s)); for (const sx of STATIONS) { const d = Math.hypot(sx.x - px, sx.z - pz); if (d < bd) { bd = d; best = sx; } }
+        if (best && best.ch !== lastCh) { lastCh = best.ch; z.textContent = `${chTitle(best.ch)} · ${ZONE[best.ch - 1]}`; } }
+      if (s >= endS) { setTimeout(end, 1500); return; } requestAnimationFrame(step); })(); }
+  window.__showAround = showAround;
   { let initial = 'verse', first = false; const um = Q.get('mode'), sm = lsGet('mode');
     if (ALL.includes(um) && avail(um)) initial = um; else if (ALL.includes(sm) && avail(sm)) initial = sm; else first = !Q.has('notut');
     document.body.classList.add('md-' + initial); syncBtn(); syncCredit(); renderMenu();
     loadText(ver).then(j => { renderMenu(); if (!j) { /* no verses file: hide Test and versions */ if (MODE === 'test') setMode('verse', { persist: false }); } else if (tutI >= 0) tutShow(tutI); });
-    const st = $('mdstart'); st.querySelector('[data-m="ideas"]').hidden = !hasIdeas();
+    const st = $('mdstart');
     if (first) { cancelTut(); st.hidden = false; }
-    st.onclick = e => { const b = e.target.closest('button'); if (!b) return; st.hidden = true; const m = b.dataset.m; setMode(m); if (m === 'free') freeOverview();
+    st.onclick = e => { const b = e.target.closest('button'); if (!b) return; st.hidden = true; const m = b.dataset.m; if (m === 'around') { setMode('verse'); showAround(); return; } setMode(m); if (m === 'free') freeOverview();
       if (m === 'verse' && !store.get(STORE + '-tut-done')) tutShow(0); };
+
     if (initial !== 'verse') setMode(initial, { persist: false }); else { MODE = 'verse'; window.__mdHide = false; }
     syncBtn(); }
 }

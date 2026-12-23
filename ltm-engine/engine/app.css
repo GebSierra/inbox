@@ -227,3 +227,10 @@
   #credits .tg{display:block;margin:0}
   #credits .tg button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;background:none;border:0;border-radius:0;padding:8px 14px;color:var(--ink);cursor:pointer}
   #credits .tg button[aria-pressed=true]{color:var(--terra)}
+  /* "Show me around" */
+  #mdstart .mdgo{text-align:center;background:var(--terra);color:#fff8ee;border-color:var(--terra);font-size:17px;padding:13px 14px;margin:4px 0 0}
+  #mdstart .mdgo:hover{filter:brightness(1.06)}
+  #mdtour{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:16px;padding:10px 12px 10px 18px;border-radius:12px;border:1px solid var(--line);background:rgba(244,234,214,.94);box-shadow:0 8px 24px rgba(40,25,10,.2);font-size:15px;color:var(--ink);white-space:nowrap}
+  #mdtour[hidden]{display:none}
+  #mdtourskip{font:inherit;font-size:14px;border:0;background:none;color:var(--mute);cursor:pointer;padding:4px 6px}
+  body.touring #mdbtn,body.touring #mapbtn,body.touring #nav,body.touring #fsbtn,body.touring #infobtn,body.touring #help,body.touring #hud{visibility:hidden}
