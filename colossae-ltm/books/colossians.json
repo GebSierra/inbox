@@ -441,8 +441,8 @@
           "objects": [
             { "id": "basket-of-fish", "what": "basket of fish" },
             { "id": "laundry-with-ticks", "what": "drying laundry crawling with ticks" },
-            { "id": "messenger-heart-letter", "what": "a messenger holding out a letter with a heart seal" },
-            { "id": "working-man", "what": "a man" },
+            { "id": "messenger-arm-linked", "spot": [1.82, 0.24], "what": "Tychicus, a messenger with a heart-sealed letter, arm in arm with Onesimus" },
+            { "id": "onesimus-one", "spot": [2.58, 0.71], "what": "Onesimus, with #One on his shirt" },
             { "id": "aristocrat-donkey", "what": "a donkey in a top hat and spectacles" }
           ]
         },
