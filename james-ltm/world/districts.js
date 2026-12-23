@@ -10,6 +10,15 @@
 { // roads: the craftsmen's street inside the west gate, the road out to the farm, the lane to the rich man's gate
   drape(-70, -30.5, -2.5, -27.5, 'path', .03); drape(-92, -30.5, -70, -27.5, 'path', .03); drape(-83.5, -27.5, -80.5, -21.5, 'path', .03);
 }
+// Paving that hugs the ground as it is drawn (owner 2026-12-23: bare earth showed through the avenue). drape() follows heightAt(), but the
+// ground is a coarse mesh (1.73 m cells) whose flat faces rise above that curve in the hollows. half(z): optional half-width, for a road that narrows.
+const jrGround = (x, z) => { const S = 520 / 300, a = (x + 245) / S, b = (z + 245) / S, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, h = (m, n) => heightAt(m * S - 245, n * S - 245);
+  return u + v <= 1 ? h(i, j) + (h(i + 1, j) - h(i, j)) * u + (h(i, j + 1) - h(i, j)) * v : h(i + 1, j + 1) + (h(i, j + 1) - h(i + 1, j + 1)) * (1 - u) + (h(i + 1, j) - h(i + 1, j + 1)) * (1 - v); };
+function jrPave(x0, z0, x1, z1, half) { const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, g = new THREE.PlaneGeometry(w, d, Math.ceil(w / .5), Math.ceil(d / .5)); g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i) + z0 + d / 2, x = cx + p.getX(i) * (half ? half(z) / (w / 2) : 1); p.setXYZ(i, x, Math.max(heightAt(x, z), jrGround(x, z)) + .085, z); }
+  g.computeVertexNormals(); const m = add(g, 'path'); m.castShadow = false; m.userData.nocol = 1; return m; }
+{ jrPave(-4.1, -26, 4.1, 33.2, z => 2.55 + 1.55 * THREE.MathUtils.smoothstep(z, -7, -1));   // the avenue, narrowing smoothly into the harbour street
+  jrPave(4, 27.4, 31, 30.4); jrPave(-62, 25, -4, 28.5); jrPave(-62, 45, -32, 48.5); jrPave(-48, -26, -44.5, 70); jrPave(-22, -26, -18.5, 22); }   // the lanes
 { // chapter 2: the synagogue, its courtyard steps on the avenue
   const syn = jcSynagogue(20, 14);
   RAISED.push(...syn.raised);
