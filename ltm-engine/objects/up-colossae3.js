@@ -149,6 +149,49 @@ function uc3ClearMirror(g, x, y, z, ry = 0, s = 1) {
   return y + 1.45 * s;
 }
 
+// ---- 4:8 and 4:9 Tychicus and Onesimus, side by side with their arms linked. Each is its own object (one verse each); they are built to meet when
+// both face UC3PAIR and Onesimus's spot is Tychicus's spot plus .66 m (times the room's "big" scale) along their shared shoulder line ----
+const UC3PAIR = -.55;
+function uc3Beard(p, m) { uc2Ball(p, .062, m, 0, 1.352, .098, 1.12, .95, .62, 14); for (const s of [-1, 1]) uc2Taper(p, [s * .078, 1.42, .05], [s * .045, 1.345, .1], .017, .026, m, 8); uc2Taper(p, [-.034, 1.385, .124], [.034, 1.385, .124], .011, .011, m, 6); }
+// a linked arm, elbows hooked like two links of a chain: hand on his own hip, the elbow out in the open gap between the two men (they stand .66 m
+// apart) and just through the crook of the partner's arm. s: the side the partner is on; front: this arm's upper half passes in front, its forearm
+// behind (the partner's the other way round); long: a sleeve to the wrist, otherwise a short sleeve and a bare arm, so each arm can be followed
+function uc3HookArm(p, s, sleeve, skin, front, long) {
+  const zu = front ? .1 : .0, zf = front ? .0 : .1, S = [s * .165, 1.225, zu * .6], E = [s * .405, 1.0, .05], H = [s * .16, .885, front ? .08 : .17], at = (A, B, k) => A.map((q, i) => q + (B[i] - q) * k), fo = long ? sleeve : skin;
+  const U = at(S, E, .6); U[2] = zu; const F = at(E, H, .4); F[2] = zf;
+  uc2Taper(p, S, U, .06, .05, sleeve, 14); uc2Taper(p, U, E, long ? .05 : .042, long ? .047 : .042, fo, 14); uc2Taper(p, E, F, long ? .047 : .042, long ? .045 : .038, fo, 14); uc2Taper(p, F, H, long ? .045 : .038, long ? .04 : .03, fo, 14);
+  const h = uc2Ball(p, .042, skin, s * .135, .875, front ? .125 : .185, 1.2, .8, .7); h.rotation.z = s * .4;
+}
+// a short cape hanging straight down the back, so nothing fills the gap between the two
+function uc3BackCape(p, col) { const m = mat('uc3Cape' + col, col, { map: TEX.cloth, side: THREE.DoubleSide, flatShading: false }); const c = add(new THREE.CylinderGeometry(.17, .235, .82, 16, 1, true, Math.PI * .56, Math.PI * .88), m, 0, .87, -.01, p); c.scale.z = .75; for (const s of [-1, 1]) uc2Ball(p, .062, m, s * .12, 1.275, -.02, 1.2, .55, 1.2); }
+function uc3Tychicus(g, x, y, z) {
+  const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = UC3PAIR; g.add(p);
+  // right arm holds up the letter, left arm goes through Onesimus's arm and rests on it
+  upPerson(p, '#4a6a8a', { hair: 2, skin: 2, fem: false, noArm: 1, wrists: () => [UPV(-.13, 1.12, .4), UPV(-1, -.5, -.2), [0, 1, 0]] });   // the linked arm is drawn by uc3HookArm
+  uc3HookArm(p, 1, mat('uc3TySleeve', '#5580ab', { map: TEX.cloth, flatShading: false }), mat('skin2', '#d9a57c'), true, true); uc3BackCape(p, '#8a6a3a');
+  uc3Beard(p, mat('uc3TyBeard', '#5a3a20', { roughness: .9, flatShading: false }));
+  const L = new THREE.Group(); L.position.set(-.09, 1.1, .5); L.rotation.y = .15; p.add(L);
+  box(.32, .22, .012, mat('uc2Letter', '#f2e6c8', { roughness: .9 }), 0, -.06, 0, L); const fl = box(.32, .012, .1, mat('uc2LetterFold', '#e2d2ae'), 0, .16, .03, L); fl.rotation.x = .9;
+  const sh = new THREE.Shape(); sh.moveTo(0, -.045); sh.bezierCurveTo(-.02, -.025, -.055, -.005, -.055, .02); sh.bezierCurveTo(-.055, .045, -.02, .05, 0, .028); sh.bezierCurveTo(.02, .05, .055, .045, .055, .02); sh.bezierCurveTo(.055, -.005, .02, -.025, 0, -.045);
+  const hm = add(new THREE.ExtrudeGeometry(sh, { depth: .012, bevelEnabled: true, bevelThickness: .006, bevelSize: .006, bevelSegments: 2 }), new THREE.MeshStandardMaterial({ color: '#b8141e', emissive: '#4a0408', emissiveIntensity: .5, roughness: .35 }), 0, .04, .008, L); hm.scale.set(1.15, 1.15, 1);
+  uc2Glow(L, 0, .04, .05, .4, '#ff8090', .35);
+  uc2Ball(L, .036, mat('skin2', '#d9a57c'), -.16, -.06, .012, .8, 1.2, .8); uc2Taper(L, [-.165, -.05, .02], [-.12, -.03, .03], .014, .012, mat('skin2', '#d9a57c'), 6);   // his hand and thumb on the edge of the letter
+  box(.2, .19, .08, mat('uc2Satchel', '#6a4428'), -.24, .74, .04, p);   // the satchel at his free side
+  uc2Limb(p, [-.4, 0, .02], [-.37, 1.75, 0], .022, mat('uc2Staff', '#8a6a42'));
+  return y + 1.95;
+}
+function uc3Onesimus(g, x, y, z) {
+  const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = UC3PAIR; g.add(p);
+  upPerson(p, '#8a6a43', { hair: 3, skin: 0, noArm: -1 });   // one step off the old tunic colour: upPerson hangs a belt pouch by colour, and it sat under his hand
+  uc3HookArm(p, -1, mat('uc3OnSleeve', '#a98452', { map: TEX.cloth, flatShading: false }), mat('skin0', '#c08a62'), false, true); uc3BackCape(p, '#4a5a3a');
+  add(new THREE.ConeGeometry(.26, .14, 16), mat('uc2Straw', '#d8b870'), 0, 1.565, 0, p);
+  uc2Taper(p, [-.024, 1.372, .135], [.024, 1.372, .135], .007, .007, mat('uc3Mouth', '#3c100e'), 6);
+  // "#One" across his chest (One-simus): cream letters on a curved patch that follows the tunic
+  const tex = upTex('uc3one', 512, 256, (c, w, h) => { c.clearRect(0, 0, w, h); c.font = 'bold 170px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.strokeStyle = '#3a2414'; c.lineWidth = 16; c.strokeText('#One', w / 2, h / 2 + 6, w - 30); c.fillStyle = '#fff3d2'; c.fillText('#One', w / 2, h / 2 + 6, w - 30); });
+  const a = .98, sh = add(new THREE.CylinderGeometry(1, 1, .165, 20, 1, true, -a + .06, a * 2), new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: .35, roughness: .8, emissive: '#fff3d2', emissiveMap: tex, emissiveIntensity: .25 }), 0, 1.175, 0, p); sh.scale.set(.196, 1, .128); sh.castShadow = false;
+  return y + 1.95;
+}
+
 { const T = (id, label, tags, kind, fn) => defObject(id, fn, { label, origin: 'colossae ' + tags[0], tags: tags.slice(1), kind });
   T('mean-master', 'Mean-looking rich master, scowling and pointing an order', ['4.1', 'man', 'master', 'mean', 'rich'], 'person', (g, x, y, z) => uc3MeanMaster(g, x, y, z));
   T('foreman-hat', 'Yellow foreman hard hat', ['4.1', 'hat', 'foreman', 'work', 'master'], 'object', (g, x, y, z) => { uc3HardHat(g, x, y + .03, z, 1.3); return y + .45; });
@@ -156,4 +199,6 @@ function uc3ClearMirror(g, x, y, z, ry = 0, s = 1) {
   T('boat-servant-master', 'Servant in a boat, a mean master giving orders, the Master in heaven’s hat above them', ['4.1', 'boat', 'servant', 'master', 'heaven', 'river'], 'object', uc3BoatServantMaster);
   T('praying-by-fish-rack', 'Person kneeling in prayer by a rack of drying fish', ['4.2', 'man', 'prayer', 'fish', 'river'], 'person', uc3PrayerAtRack);
   T('kneeling-in-prayer', 'Person kneeling low in prayer, head bowed, palms together', ['4.2', 'prayer', 'person', 'kneel'], 'person', (g, x, y, z) => uc3Kneeler(g, x, y, z));
-  T('clear-mirror', 'Spotless standing mirror with a clear sky in it', ['4.4', 'mirror', 'clear', 'house'], 'object', (g, x, y, z) => uc3ClearMirror(g, x + .12, y, z, 0, .8)); }
+  T('clear-mirror', 'Spotless standing mirror with a clear sky in it', ['4.4', 'mirror', 'clear', 'house'], 'object', (g, x, y, z) => uc3ClearMirror(g, x + .12, y, z, 0, .8));
+  T('messenger-arm-linked', 'Tychicus: bearded messenger with a heart-sealed letter, his arm linked with the man beside him', ['4.8', 'man', 'messenger', 'letter', 'love', 'river'], 'person', uc3Tychicus);
+  T('onesimus-one', 'Onesimus: old man in a straw hat with "#One" on his tunic, his arm crooked to link', ['4.9', 'man', 'onesimus', 'river'], 'person', uc3Onesimus); }

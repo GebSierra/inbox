@@ -637,10 +637,10 @@ function uc2PotWithChild(g, x, y, z) {
 }
 
 // ---- 3:22 a servant: a plain undyed tunic with a leather apron, a cloth over one shoulder, carrying a basket; 4:1 the same servant in the boat ----
-function uc2Servant(g, x, y, z, ry = null) {
+function uc2Servant(g, x, y, z, ry = null, apron = true) {
   const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = ry ?? uc2FaceCentre(g, x, z) * .35; g.add(p);
   upPerson(p, '#b8a888', { hair: 1, skin: 1, carry: 'basket' });
-  add(new THREE.BoxGeometry(.3, .42, .02), mat('uc2Apron', '#6a4a2e'), 0, .85, .16, p);
+  if (apron) add(new THREE.BoxGeometry(.3, .42, .02), mat('uc2Apron', '#6a4a2e'), 0, .85, .16, p);
   const tw = add(new THREE.BoxGeometry(.1, .5, .03), mat('uc2Towel', '#e8e2d2', { map: TEX.cloth }), -.17, 1.2, .05, p); tw.rotation.z = .25;
   return y + 1.8;
 }
@@ -649,7 +649,7 @@ function uc2BoatWithServant(g, x, y, z) {
   // stand him in the middle of the boat, wherever the boat builder put it, on its floor boards
   g.updateWorldMatrix(true, true); let hull = null, hv = 0; sub.traverse(o => { if (!o.isMesh) return; const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(uc2V(0, 0, 0)), v = sz.x * sz.z; if (v > hv) { hv = v; hull = bb; } });
   const b = hull || new THREE.Box3().setFromObject(sub), c = g.worldToLocal(b.getCenter(uc2V(0, 0, 0)));
-  uc2Servant(g, c.x, c.y - .05, c.z, 0);
+  uc2Servant(g, c.x, c.y - .05, c.z, 0, false);   // no apron here (owner 2026-12-23: "does not look like an apron... get rid of it")
   return top + 1.3;
 }
 

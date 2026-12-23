@@ -94,7 +94,8 @@ function upPerson(g, tunic, opts) {
   const ik = (S, W, hint) => { const d = W.clone().sub(S); let D = d.length(); const dir = d.clone().divideScalar(D); D = Math.min(D, L1 + L2 - .004); const a = (L1 * L1 - L2 * L2 + D * D) / (2 * D), hh = Math.sqrt(Math.max(L1 * L1 - a * a, 0));
     const hn = hint.clone().sub(dir.clone().multiplyScalar(hint.dot(dir))).normalize(); return S.clone().add(dir.clone().multiplyScalar(a)).add(hn.multiplyScalar(hh)); };
   const armW = fem ? .046 : .052, held = [];
-  for (const s of [-1, 1]) { const S0 = UPV(s * sx, 1.255, 0); let W, hint, nrm;
+  for (const s of [-1, 1]) { if (opts.noArm === s) continue;   // noArm: -1 or 1 leaves that arm off, for a caller that draws its own
+    const S0 = UPV(s * sx, 1.255, 0); let W, hint, nrm;
     if (pose === 'up') { W = UPV(s * .4, 1.36, .22); hint = UPV(s, -.3, -.2); nrm = [0, 0, 1]; }
     else if (pose === 'call') { if (s < 0) { W = UPV(-.37, 1.43, .15); hint = UPV(-1, -.5, -.3); nrm = [0, 0, 1]; } else { W = UPV(.12, 1.03, .3); hint = UPV(1, -.3, -.3); nrm = [0, 1, 0]; } }
     else if (pose === 'offer') { if (s < 0) { W = UPV(-.16, 1.1, .4); hint = UPV(-1, -.6, -.1); nrm = [0, 1, 0]; } else { W = UPV(.09, 1.13, .26); hint = UPV(.8, -.5, -.1); nrm = [0, 0, 1]; } }
