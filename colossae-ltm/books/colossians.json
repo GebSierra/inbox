@@ -423,10 +423,10 @@
           "viewer": { "from": "bridge", "dx": -8.2, "dz": 4.2 },
           "layout": { "minY": -0.7, "dais": "pier", "spread": [1.7, 1.4] },
           "objects": [
-            { "id": "boat-with-servant", "what": "fishing boat with the servant in it" },
-            { "id": "fish-drying-rack", "what": "fish drying rack" },
+            { "id": "boat-servant-master", "what": "the servant in the boat, a mean master, and a foreman hat shining above them" },
+            { "id": "praying-by-fish-rack", "what": "a person kneeling in prayer by the drying fish" },
             { "id": "door-in-frame", "what": "a door" },
-            { "id": "empty-spot", "args": [0.02], "what": "empty spot" },
+            { "id": "clear-mirror", "what": "a clear mirror" },
             { "id": "paving-clock", "what": "a clock" }
           ]
         },
