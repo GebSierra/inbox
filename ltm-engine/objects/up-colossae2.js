@@ -636,11 +636,10 @@ function uc2PotWithChild(g, x, y, z) {
   return top;
 }
 
-// ---- 3:22 a servant: a plain undyed tunic with a leather apron, a cloth over one shoulder, carrying a basket; 4:1 the same servant in the boat ----
-function uc2Servant(g, x, y, z, ry = null, apron = true) {
+// ---- 3:22 a servant: a plain undyed tunic (its apron removed, owner 2026-12-23), a cloth over one shoulder, carrying a basket; 4:1 the same servant in the boat ----
+function uc2Servant(g, x, y, z, ry = null) {
   const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = ry ?? uc2FaceCentre(g, x, z) * .35; g.add(p);
   upPerson(p, '#b8a888', { hair: 1, skin: 1, carry: 'basket' });
-  if (apron) add(new THREE.BoxGeometry(.3, .42, .02), mat('uc2Apron', '#6a4a2e'), 0, .85, .16, p);
   const tw = add(new THREE.BoxGeometry(.1, .5, .03), mat('uc2Towel', '#e8e2d2', { map: TEX.cloth }), -.17, 1.2, .05, p); tw.rotation.z = .25;
   return y + 1.8;
 }
@@ -649,7 +648,7 @@ function uc2BoatWithServant(g, x, y, z) {
   // stand him in the middle of the boat, wherever the boat builder put it, on its floor boards
   g.updateWorldMatrix(true, true); let hull = null, hv = 0; sub.traverse(o => { if (!o.isMesh) return; const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(uc2V(0, 0, 0)), v = sz.x * sz.z; if (v > hv) { hv = v; hull = bb; } });
   const b = hull || new THREE.Box3().setFromObject(sub), c = g.worldToLocal(b.getCenter(uc2V(0, 0, 0)));
-  uc2Servant(g, c.x, c.y - .05, c.z, 0, false);   // no apron here (owner 2026-12-23: "does not look like an apron... get rid of it")
+  uc2Servant(g, c.x, c.y - .05, c.z, 0);
   return top + 1.3;
 }
 
@@ -695,7 +694,7 @@ function uc2DiggingServant(g, x, y, z) {
   // after the owner's reference picture: feet planted wide, one forward, body bent forward from the hips, both hands low on a
   // pickaxe whose head bites into the ground in front. Built from limbs (not the stock figure tilted), facing +z in its own frame.
   const w = new THREE.Group(); w.position.set(x, y, z); w.rotation.y = uc2FaceCentre(g, x, z) - .5; g.add(w);   // swinging toward the middle of the room, not into the wall (owner)
-  const sk = mat('skin1', '#a8714c'), tun = mat('uc2ServTunic', '#b8a888', { map: TEX.cloth, flatShading: false }), apron = mat('uc2Apron', '#6a4a2e'), hair = mat('uc2Hair', '#2a1a10'),
+  const sk = mat('skin1', '#a8714c'), tun = mat('uc2ServTunic', '#b8a888', { map: TEX.cloth, flatShading: false }), hair = mat('uc2Hair', '#2a1a10'),
     sole = mat('upSole', '#3a2616'), haft = mat('uc2Haft2', '#c8a070', { flatShading: false }), iron = mat('uc2Spade', '#6e7276', { metalness: .6, roughness: .4 });
   const hip = [0, .9, -.05];
   // legs: back leg straight, front leg bent at the knee
@@ -706,7 +705,6 @@ function uc2DiggingServant(g, x, y, z) {
   uc2Lathe(w, [[.25, .66], [.22, .8], [.19, .95]], tun, 0, 0, -.05, 14);
   const tr = new THREE.Group(); tr.position.set(...hip); tr.rotation.x = .62; w.add(tr);
   uc2Lathe(tr, [[.19, 0], [.18, .15], [.2, .38], [.17, .5], [.08, .56]], tun, 0, 0, 0, 14);
-  add(new THREE.BoxGeometry(.28, .4, .02), apron, 0, .2, .16, tr);
   // the same towel over the shoulder as the servant at 3:22
   const tw = add(new THREE.BoxGeometry(.1, .42, .03), mat('uc2Towel', '#e8e2d2', { map: TEX.cloth }), -.16, .3, .06, tr); tw.rotation.z = .25;
   uc2Taper(tr, [0, .52, 0], [0, .62, .03], .05, .045, sk);
@@ -1176,7 +1174,7 @@ function uc2ChainedHand(g, x, y, z) {
   T('wife', 'Woman in a green dress and orange shawl', ['3.18', 'woman', 'house'], 'person', uc2Wife);
   T('husband', 'Man in a blue tunic and brown cloak', ['3.19', 'man', 'house'], 'person', uc2Husband);
   T('stew-pot-with-child', 'Stew pot over the fire, a child reaching toward it', ['3.20', 'child', 'house', 'kitchen', 'fire'], 'object', uc2PotWithChild);
-  T('servant', 'Servant in an apron with a basket', ['3.22', 'person', 'house', 'servant'], 'person', uc2Servant);
+  T('servant', 'Servant with a basket', ['3.22', 'person', 'house', 'servant'], 'person', uc2Servant);
   T('axe-stump-cross', 'Chopping stump with the axe in it and a small cross rising from it', ['4.11', 'axe', 'cross', 'wood', 'river'], 'object', uc2AxeStumpCross);
   T('waving-elder', 'Bearded older man smiling and waving', ['4.12', 'man', 'greeting', 'river'], 'person', uc2WavingElder);
   T('mini-house', 'Little modern-looking whitewashed house with a red roof', ['4.15', 'house', 'church', 'river'], 'structure', uc2MiniHouse);
