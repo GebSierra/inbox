@@ -20,7 +20,7 @@ window.__h = (x, z) => heightAt(x, z);
     const bk = r.ref.replace(/ \d+:.*$/, ''), T = tr === 'esv' ? ESVT : BSB;
     const lines = r.verses.map(v => T[`${bk} ${v}`] ? `<p><sup>${esc(v.split(':')[1])}</sup> ${esc(T[`${bk} ${v}`])}</p>` : null);
     const body = lines.every(Boolean) ? lines.join('')
-      : true ? `<p class="pnone">The ESV text isn’t in this palace yet. <a href="https://www.esv.org/${encodeURIComponent(r.ref).replace(/%20/g, '+')}/" target="_blank" rel="noopener">Read ${esc(r.ref)} on esv.org</a></p>`
+      : true ? `<p class="pnone">The ESV text isn’t in this LTM yet. <a href="https://www.esv.org/${encodeURIComponent(r.ref).replace(/%20/g, '+')}/" target="_blank" rel="noopener">Read ${esc(r.ref)} on esv.org</a></p>`
       : '<p class="pnone">Loading…</p>';
     card.innerHTML = `<div class="pc" role="dialog" aria-label="${esc(r.ref)}"><button class="px" aria-label="Close">×</button><div class="pr">${esc(r.ref)}</div><div class="pn">${esc(chTitle(cur.ch))} · ${esc(cur.name)}</div>`
       + `<div class="pt"><button data-t="bsb" aria-pressed="${tr === 'bsb'}">BSB</button><button data-t="esv" aria-pressed="${tr === 'esv'}">ESV</button></div><div class="pb">${body}</div><div class="pcr">${CREDIT[tr]}</div></div>`;

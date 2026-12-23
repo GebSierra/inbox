@@ -214,3 +214,7 @@ A verse list, not a book: one district per topic, one room per passage, built al
 - **Additive light disappears against a bright daytime sky; normal blending turns grey over dark trees.** Additive, warm gold and stronger opacity was the balance. Clear trees from behind the effect so it has open sky.
 - **Tell the critic the intent and score against it** when there is no reference image. Three Sonnet runs a round; rounds moved 6.8 → 6.3 → 6.7, so the owner's eye on the final version was the deciding test. Record the scores honestly in the town's INSTRUCTIONS.md.
 - **A tappable sign is a good place for the verse text.** Ray-cast the banner sprites on a tap (not a drag), open a card with BSB / ESV, remember the choice. The BSB is public domain and can ship with the palace; the ESV comes from the owner's `verses.json`, and until then the card links to esv.org.
+
+## 12. Shared objects that call each other (2026-12-23)
+- A shared object file may only call helpers from files that **every** town using it loads. `up-james-civic.js` called `js2Lectern` from `up-james-synag.js`, which only James loads, and 100 Verses stopped loading. Either list the other file in each town's `town.json` or guard the call with `typeof helper === 'function'` and a fallback.
+- Run `fast.mjs all`, not just your own town, after touching anything in `ltm-engine/`.

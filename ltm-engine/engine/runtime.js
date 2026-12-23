@@ -64,7 +64,7 @@ numbtn.onclick = () => { showNums = !showNums; syncNum(); try { localStorage.set
   c.insertAdjacentHTML('beforeend', '<div class="hd">Settings<button class="x" type="button" aria-label="Close">×</button></div><div class="sec vonly">Display</div>');
   const tg = tg0 || document.createElement('div'); tg.className = 'tg'; c.appendChild(tg);   // .tg: palaces add their own switches here (som-ltm: Layout), before or after this runs
   c.appendChild(row('Show markers', gembtn)); c.appendChild(row('Show verse numbers', numbtn));
-  c.insertAdjacentHTML('beforeend', `<div class="sec" id="setverh">Text</div><div class="it" id="setver" hidden></div><details><summary>Credits</summary>${cred}</details><div class="ft"><button type="button" id="replaytut">Replay the tutorial</button></div>`);
+  c.insertAdjacentHTML('beforeend', `<div class="sec" id="setverh">Text</div><div class="it" id="setver" hidden></div><details><summary>About the method</summary><b>Location-triggered memory (LTM)</b> ties what you’re learning to places you can picture, so walking the route in your mind brings the words back in order.<br>It is based on the method of loci, a memory technique used since ancient times and tested in modern research.</details><details><summary>Credits</summary>${cred}</details><div class="ft"><button type="button" id="replaytut">Replay the tutorial</button></div>`);
   c.querySelector('.x').onclick = () => { c.hidden = true; };
   document.getElementById('replaytut').onclick = () => { c.hidden = true; document.getElementById('howbtn').click(); };
   new MutationObserver(() => { document.getElementById('setverh').hidden = document.getElementById('setver').hidden; }).observe(document.getElementById('setver'), { attributes: true });

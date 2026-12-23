@@ -10,6 +10,7 @@
   #loader .lc{text-align:center;color:var(--ink);padding:0 24px}
   #loader .lt{font-size:42px;letter-spacing:.06em}
   #loader .ls{font-size:15px;opacity:.75;margin:6px 0 22px}
+  #loader .lm{display:block;margin-top:6px;font-size:13px}
   #loader .lb{width:min(260px,70vw);height:6px;margin:0 auto;border-radius:3px;background:rgba(59,42,28,.15);overflow:hidden}
   #loader .lb i{display:block;height:100%;width:5%;background:var(--terra);transition:width .3s}
   #loader .lp{font-size:13px;margin-top:10px;opacity:.7}

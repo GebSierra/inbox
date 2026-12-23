@@ -38,6 +38,7 @@ Every correction the owner made during the Colossae build, quoted from their own
 | The tutorial skip button must work | "the skip tutorial button doesn't seem to work" | R |
 | Tutorial: show, don't tell (flyover with chapter labels, squares lighting 1–5 at the gate and a stall) | "instead of just saying that, just kind of show it to them" | R |
 | Tutorial has two stages: a quick tour, then optional "More tips" | "make that an optional second part" | R |
+| **On screen, say "location-triggered memory (LTM)", never "memory palace".** Opening screen of every LTM: "A walkable town for memorizing <book>" (or hill town, hillside, road…), then "Using location-triggered memory (LTM)". "Method of loci" appears only in Settings, About the method | "all of the introductory screens Say "Memory Palace" that sounds pseudo-sciencey" (2026-12-23) | R |
 | Spelling: "practice" | "spell practice with a c" | R |
 
 ## Visuals

@@ -2,7 +2,7 @@
 const ESV = 'https://www.esv.org/Matthew+5/';
 const ORDER_SVG = '';
 const TUT = [
-  { t: 'The Sermon on the Mount', cam: 'fly', b: `<p>A memory palace for Matthew 5–7, on a hillside above the Sea of Galilee. Chapter 5 is built so far.</p>`, next: 'Show me' },
+  { t: 'The Sermon on the Mount', cam: 'fly', b: `<p>This hillside above the Sea of Galilee uses location-triggered memory (LTM): each verse has its own spot, so picturing the spot helps you recall the verse.</p><p>It covers Matthew 5–7. Chapter 5 is built so far.</p>`, next: 'Show me' },
   { t: 'One district per chapter', cam: 'fly', b: `<p><b>Chapter 5</b> is the summit, where he sat down to teach. The walk goes round the Crown, where he sat (Seat, Sheepfold, Lookout, Threshing Floor), then over the stile into the Upper Meadow for 5:21–48. Chapters 6 and 7 will lead down the mountain to the lake.</p>` },
   { t: 'Every room holds five verses', cam: 'gate', b: `<p>Each room holds five verses on five objects, always in the same order as you face it: <b>1</b> near-left, <b>2</b> far-left, <b>3</b> far-right, <b>4</b> near-right, <b>5</b> centre.</p><p>Prefer the outline’s own sections? Open <b>i</b> and switch <b>Layout</b> to <b>Outline</b>.</p>` },
   { t: 'Ready?', choice: true, cam: 'gate', b: `<p>That’s the whole method. Next, a few tips, and we’ll practice the first five verses together.</p>` },

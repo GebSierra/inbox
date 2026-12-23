@@ -31,3 +31,4 @@ Every instruction from the owner, quoted, in the order it arrived.
 | 25 | 2026-12-11 | "Great that's it! Build away." | Done: layout A built on the shared engine (33 rooms, all tests pass). Old prototype kept in `prototype/` |
 | 26 | 2026-12-11 | "Make sure you use the higher end version of the donkey that's in the library." | Done: all donkeys are now `grey-donkey` (the newer four-legged model); the Town Gate keeps `bridled-donkey`, which is built on it |
 | 27 | 2026-12-11 | "Can you save these 4 layouts from earlier and the general layout of collosae and James in the repo for future reference when new books are built? These can be inspirations so we don't repeat mistakes" | Done: `ltm-engine/docs/LAYOUT_GALLERY.md` |
+| 28 | 2026-12-23 | "Change all the LTMs" (say location-triggered memory, not "memory palace", on the introductory screens; full words in `colossae-ltm/INSTRUCTIONS.md` #67) | Done: opening screen, welcome text and Settings → About the method |

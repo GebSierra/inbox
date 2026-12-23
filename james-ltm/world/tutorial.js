@@ -2,7 +2,7 @@
 const ESV = 'https://www.esv.org/James+1/';
 const ORDER_SVG = '';
 const TUT = [
-  { t: 'Welcome to the agora', cam: 'fly', b: `<p>This town is a memory palace for the book of James. Watch it from above: each chapter gets its own district.</p>`, next: 'Show me' },
+  { t: 'Welcome to the agora', cam: 'fly', b: `<p>This town uses location-triggered memory (LTM): each verse has its own spot, so picturing the spot helps you recall the verse.</p><p>Watch it from above: each chapter gets its own district.</p>`, next: 'Show me' },
   { t: 'One district per chapter', cam: 'fly', b: `<p><b>Chapter 1</b> is the agora, the city's open market square, just inside the gate. The districts for chapters 2 to 5 come next.</p>` },
   { t: 'Every room holds five verses', cam: 'gate', b: `<p>Each room holds five verses on five objects, always in the same order as you face it: <b>1</b> near-left, <b>2</b> far-left, <b>3</b> far-right, <b>4</b> near-right, <b>5</b> centre.</p><p>Here at the Gate: the sealed letter, the laughing mask, the gold ingot, the blue amphora and the lion fountain.</p>` },
   { t: 'Same pattern, every room', cam: 'stall', b: `<p>The Gate Court, just inside, works the same way: near-left, far-left, far-right, near-right, then the centre.</p><p>Rooms run in order too: from the gate into the court, then up the left side of the square and back down the right.</p>` },

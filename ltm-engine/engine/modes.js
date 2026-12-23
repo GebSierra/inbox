@@ -43,6 +43,7 @@ if (MD) {
 <div id="mdmenu" hidden></div>
 <div id="mdcard" hidden><div class="card" id="mdcardin"></div></div>
 <div id="mdstart" class="mdov" hidden><div class="mdbox"><div class="mdwm">${esc(CFG.name || '')}</div><h2>Welcome</h2>
+  <p class="mdsub">This town uses location-triggered memory (LTM): each verse has its own spot, so picturing the spot helps you recall the verse.</p>
   <button class="mdbig mdgo" data-m="around">Show me around</button></div></div>
 <div id="mdtour" hidden><span id="mdtourz"></span><button id="mdtourskip" type="button">Skip</button></div>
 <div id="mdhint" hidden></div>
@@ -230,7 +231,7 @@ if (MD) {
   const chips = (k, list, cur) => `<div class="mdchips" data-k="${k}">${list.map(([v, l]) => `<button data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   const sorted = list => list.slice().sort((a, b) => { const [ac, av] = a.ref.split(':').map(Number), [bc, bv] = b.ref.split(':').map(Number); return ac - bc || av - bv; });
   function resultsText() { const by = gi => sorted(TS.res.filter(r => r.g === gi)), whereTxt = r => { const w = whereIs(r.ref); return w ? ` (${w.room}${w.obj ? ', ' + w.obj : ''})` : ''; };
-    const L = [`${BOOK} memory palace: quiz results`, new Date().toLocaleDateString(), `${by(2).length} got it · ${by(1).length} with effort · ${by(0).length} missed · ${TS.res.length} tested`, ''];
+    const L = [`${BOOK} LTM: quiz results`, new Date().toLocaleDateString(), `${by(2).length} got it · ${by(1).length} with effort · ${by(0).length} missed · ${TS.res.length} tested`, ''];
     if (by(0).length) L.push('Missed (work on these):', ...by(0).map(r => '  ' + refName(r.ref) + whereTxt(r)), '');
     if (by(1).length) L.push('With effort (review):', ...by(1).map(r => '  ' + refName(r.ref) + whereTxt(r)), '');
     if (by(2).length) L.push('Got it:', '  ' + by(2).map(r => r.ref).join(', '));
@@ -244,7 +245,7 @@ if (MD) {
       const weak = weakRefs().filter(r => verseLine(r)), scopes = [['all', 'Whole book'], ...chList2().map(c => [c, `Chapter ${cnum(c)}`])]; if (weak.length) scopes.push(['weak', `My trouble spots (${weak.length})`]);
       if (TS.scope === 'weak' && !weak.length) TS.scope = 'all';
       const refs = TS.scope === 'weak' ? weak : refsFor(TS.scope), have = TEXT[ver] || (trOf(ver).file === 'verses.json' && Object.keys(VTEXT).length);
-      testIn.innerHTML = `<h2>Test yourself</h2><p class="mdsub">You'll walk the palace. At each spot, say the verse, then check yourself.</p><div class="mdlab">What to practice</div>${chips('scope', scopes, TS.scope)}
+      testIn.innerHTML = `<h2>Test yourself</h2><p class="mdsub">You'll walk from place to place. At each spot, say the verse, then check yourself.</p><div class="mdlab">What to practice</div>${chips('scope', scopes, TS.scope)}
         <div class="mdlab">Order</div>${chips('order', [['book', 'Walk in order'], ['shuffle', 'Shuffled']], TS.order)}
         ${TR.length > 1 ? `<div class="mdlab">Bible version</div>${chips('ver', TR.map(t => [t.id, esc(t.label)]), ver)}` : ''}
         <p class="mdfoot">${have ? `${refs.length} verses` : 'Loading the verses…'}</p>
