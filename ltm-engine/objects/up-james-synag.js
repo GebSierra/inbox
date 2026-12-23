@@ -105,8 +105,12 @@ function js2NamePlaque(g, x, y, z, from, sc = 1) { const q = js2G(g, x, y, z, 0,
   return y + (B + H) * sc; }
 
 // 2:8 two neighbours hugging under a royal banner (the royal law), hearts floating over it
+// a woman's long black hair, falling loose down her back over an upPerson figure (hair: 1), with a thin gold headband
+function js2LongHair(m) { const h = mat('js2LongHair', '#1e1612', { roughness: .55, side: THREE.DoubleSide });
+  add(upLoft([[1.5, .094, .116, .008, 1.75], [1.42, .1, .118, .004, 1.6], [1.34, .112, .124, -.004, 1.4, .02], [1.24, .135, .135, -.008, 1.15, .03], [1.1, .13, .15, -.008, 1.05, .04], [.98, .105, .15, -.01, .95, .05], [.9, .06, .14, -.012, .8, .04]], 14, { freq: 9 }), h, 0, 0, 0, m);
+  const b = add(new THREE.TorusGeometry(.104, .007, 5, 22), js2M.gold(), 0, 1.492, .012, m); b.rotation.x = Math.PI / 2 + .12; b.scale.set(.95, 1.14, 1); }
 function js2Hug(g, x, y, z, sc = 1) { const q = js2G(g, x, y, z, 0, sc), W = 1.7;
-  for (const [s, t, o] of [[-1, '#3f7a5a', { hair: 1, skin: 1 }], [1, '#c06a2e', { hair: 2, skin: 2 }]]) { const m = js2G(q, s * .19, 0, s * .02, -s * Math.PI / 2, 1.05); upPerson(m, t, { ...o, wrists: k => [UPV(k * .15, k * s > 0 ? 1.28 : 1.06, .4), UPV(k, -.2, .2), [-k, 0, 0]] }); }
+  for (const [s, t, o] of [[-1, '#3f7a5a', { hair: 1, skin: 1, fem: true }], [1, '#c06a2e', { hair: 2, skin: 2 }]]) { const m = js2G(q, s * .19, 0, s * .02, -s * Math.PI / 2, s < 0 ? .99 : 1.05); upPerson(m, t, { ...o, wrists: k => [UPV(k * .15, k * s > 0 ? 1.28 : 1.06, .4), UPV(k, -.2, .2), [-k, 0, 0]] }); if (s < 0) js2LongHair(m); }
   for (const s of [-1, 1]) { cyl(.035, .045, 2.75, 8, js2M.oakDk(), s * W / 2, 0, -.3, q); add(new THREE.SphereGeometry(.07, 10, 8), js2M.gold(), s * W / 2, 2.8, -.3, q); }
   const bar = cyl(.03, .03, W, 8, js2M.oakDk(), 0, 0, 0, q); bar.rotation.z = Math.PI / 2; bar.position.set(0, 2.7, -.3);
   const tex = upTex('js2Royal', 256, 128, (c, w, h) => { c.fillStyle = '#5b1f7c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e8b63c'; c.lineWidth = 6; c.strokeRect(8, 8, w - 16, h - 16); c.fillStyle = '#f0c040'; c.beginPath(); c.moveTo(84, 92); c.lineTo(76, 40); c.lineTo(104, 62); c.lineTo(128, 28); c.lineTo(152, 62); c.lineTo(180, 40); c.lineTo(172, 92); c.closePath(); c.fill(); c.fillRect(84, 96, 88, 8); for (const [a, b] of [[76, 36], [128, 24], [180, 36]]) { c.beginPath(); c.arc(a, b, 6, 0, 7); c.fill(); } });
@@ -174,7 +178,7 @@ defObject('gavel-evil-thought', js2EvilThought, { label: 'Big gavel with an evil
 defObject('ragged-man-gold-key', js2KeyMan, { label: 'Ragged man hugging a huge gold key', origin: 'james 2:5', tags: ['poor', 'heir', 'kingdom', 'key', 'man'], kind: 'person' });
 defObject('rich-man-pulling-rope', (g, x, y, z, ...to) => js2RopePull(g, x, y, z, to.length === 3 ? to : null), { label: 'Rich man in a mud puddle hauling on a rope', origin: 'james 2:6', tags: ['rich', 'rope', 'court', 'mud', 'man'], kind: 'person' });
 defObject('gold-name-plaque-muddy', (g, x, y, z, ...f) => js2NamePlaque(g, x, y, z, f.length >= 3 ? f : null, f[3] || 1), { label: 'Great gold plaque with the name JESUS, splattered with mud', origin: 'james 2:7', tags: ['name', 'plaque', 'gold', 'mud'], kind: 'object' });
-defObject('neighbors-hugging-banner', js2Hug, { label: 'Two neighbours hugging under a royal banner, hearts above', origin: 'james 2:8', tags: ['love', 'neighbour', 'royal', 'banner', 'heart'], kind: 'person' });
+defObject('neighbors-hugging-banner', js2Hug, { label: 'Two neighbours, a woman and a man, hugging under a royal banner, hearts above', origin: 'james 2:8', tags: ['love', 'neighbour', 'royal', 'banner', 'heart'], kind: 'person' });
 defObject('law-tablets-cracked', js2CrackedLaw, { label: 'Two stone tablets of the law, cracked through, floating', origin: 'james 2:10', tags: ['law', 'commandments', 'tablets', 'cracked'], kind: 'object' });
 defObject('law-tablets', (g, x, y, z) => js2Tablets(g, x, y, z, 1.2), { label: 'Two stone tablets of the law', origin: 'james 2:12', tags: ['law', 'commandments', 'tablets'], kind: 'object' });
 defObject('judges-gavel', (g, x, y, z) => js2Gavel(g, x, y, z), { label: 'Big judge’s gavel on its block', origin: 'james 2', tags: ['judge', 'gavel', 'judgment'], kind: 'object' });
