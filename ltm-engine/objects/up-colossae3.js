@@ -192,6 +192,50 @@ function uc3Onesimus(g, x, y, z) {
   return y + 1.95;
 }
 
+// ---- 1:13 "delivered us from the domain of darkness and transferred us to the kingdom": a small bright castle floating in the air, and dark
+// smoke that billows from a lamp to the foot of it ----
+function uc3Castle(g, x, y, z, ry = 0, sc = 1) {
+  const G = new THREE.Group(); G.position.set(x, y, z); G.userData.dyn = 1; g.add(G); const p = new THREE.Group(); p.rotation.y = ry; p.scale.setScalar(sc); G.add(p);
+  const sm = { flatShading: false }, wall = mat('uc3CaWall', '#f4e6c2', { roughness: .8, emissive: '#c89040', emissiveIntensity: .28 }), wallD = mat('uc3CaWallD', '#dcc48e', { roughness: .85, emissive: '#a06a28', emissiveIntensity: .22 }), gold = mat('uc3CaGold', '#e8b63c', { metalness: .45, roughness: .35, emissive: '#a86a10', emissiveIntensity: .35, ...sm }),
+    lit = new THREE.MeshBasicMaterial({ color: '#ffd873' }), dark = mat('uc3CaGate', '#5a3414', { roughness: .8 }), rock = mat('uc3CaRock', '#8d7f6c', { roughness: .95 }), grass = mat('uc3CaGrass', '#7fa348', { roughness: .95 }), flag = mat('uc3CaFlag', '#b3202c', { side: THREE.DoubleSide, emissive: '#5a0a10', emissiveIntensity: .4 });
+  const rnd = upRng(113);
+  // the piece of ground it floats on: grass on top, broken rock tapering below
+  cyl(.92, .86, .09, 14, grass, 0, -.09, 0, p);
+  { const q = add(new THREE.ConeGeometry(.86, .62, 11, 3), rock, 0, -.4, 0, p); q.rotation.x = Math.PI; const a = q.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const h = a.getY(i); if (h > -.3 && h < .3) { const k = 1 + .16 * Math.sin(i * 2.7); a.setX(i, a.getX(i) * k); a.setZ(i, a.getZ(i) * k); } } q.geometry.computeVertexNormals(); }
+  const crown = (r, n, y0, cx, cz, m = wall) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = box(r * .5, .1, .07, m, cx + Math.sin(a) * r, y0, cz + Math.cos(a) * r, p); b.rotation.y = a; } };
+  const tower = (cx, cz, r, h) => { cyl(r, r * 1.08, h, 14, wall, cx, 0, cz, p); cyl(r * 1.24, r * 1.02, .09, 14, wallD, cx, h - .06, cz, p); cyl(r * 1.24, r * 1.24, .05, 14, wall, cx, h + .03, cz, p); crown(r * 1.12, 7, h + .08, cx, cz); };
+  // four corner towers, curtain walls with battlements between them, a taller keep behind
+  for (const [cx, cz] of [[-.55, .45], [.55, .45], [-.55, -.45], [.55, -.45]]) { tower(cx, cz, .17, .78); for (const [wy, s] of [[.52, 1]]) { box(.05, .13, .02, lit, cx, wy, cz + .172 * Math.sign(cz || 1), p); } }
+  for (const s of [-1, 1]) { box(1.0, .5, .12, wall, 0, 0, s * .45, p); box(.12, .5, .8, wall, s * .55, 0, 0, p); for (let i = 0; i < 5; i++) { box(.09, .09, .12, wall, -.32 + i * .16, .5, s * .45, p); box(.12, .09, .09, wall, s * .55, .5, -.24 + i * .12, p); } }
+  box(.52, 1.02, .46, wall, 0, 0, -.1, p); box(.6, .07, .54, wallD, 0, 1.0, -.1, p); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { box(.09, .1, .07, wall, -.24 + i * .16, 1.07, -.1 + s * .235, p); if (i % 3) box(.07, .1, .09, wall, s * .265, 1.07, -.26 + i * .16 - .08, p); }
+  for (const wx of [-.13, .13]) { box(.075, .17, .02, lit, wx, .7, .135, p); const t = add(new THREE.CircleGeometry(.0375, 10), lit, wx, .87, .146, p); t.renderOrder = 1; }
+  // the gate: an arch of gold round dark wooden doors, light showing between them
+  { const sh = new THREE.Shape(); sh.moveTo(-.13, 0); sh.lineTo(-.13, .22); sh.absarc(0, .22, .13, Math.PI, 0, true); sh.lineTo(.13, 0); const d = add(new THREE.ExtrudeGeometry(sh, { depth: .03, bevelEnabled: false, curveSegments: 12 }), dark, 0, 0, .5, p); d.castShadow = false; box(.025, .33, .01, lit, 0, 0, .532, p);
+    const ar = add(new THREE.TorusGeometry(.15, .028, 6, 18, Math.PI), gold, 0, .22, .52, p); for (const s of [-1, 1]) box(.05, .22, .05, gold, s * .15, 0, .52, p); }
+  // the king's banner over the keep, with a gold crown on the pole
+  cyl(.014, .014, .62, 8, gold, 0, 1.06, -.1, p); { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(.4, -.06); sh.lineTo(.3, -.13); sh.lineTo(.4, -.21); sh.lineTo(0, -.24); add(new THREE.ShapeGeometry(sh), flag, .012, 1.62, -.1, p); }
+  uc2Ball(p, .035, gold, 0, 1.7, -.1);
+  uc2Glow(G, 0, .5 * sc, -.7 * sc, 3.1 * sc, '#ffdc80', .5);
+  const y0 = y; FIRES.push({ update: t => { G.position.y = y0 + Math.sin(t * .7) * .06; } });
+  p.traverse(q => { q.userData.dyn = 1; }); return y + 1.75 * sc;
+}
+
+// dark billows of smoke along a curve through pts (world or group metres): they leave small at the first point, swell, roll and gather at the last
+function uc3DarkSmoke(g, pts, o = {}) {
+  const n = o.n ?? 30, size = o.size ?? 1.25, speed = o.speed ?? .045, rnd = upRng(o.seed ?? 1312), cv = new THREE.CatmullRomCurve3(pts.map(q => uc2V(...q)));
+  const texs = [0, 1, 2].map(k => { const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'), r = upRng(77 + k * 31);
+    for (let i = 0; i < 30; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 32, cx = 64 + Math.cos(a) * d, cy = 64 + Math.sin(a) * d, R0 = 16 + r() * 15, hi = q.createRadialGradient(cx - R0 * .25, cy - R0 * .35, 0, cx, cy, R0), v = 72 + (r() * 30 | 0) - (cy - 64) * .7;
+      const V = k => `${v * k | 0},${v * k * .96 | 0},${v * k * 1.04 | 0}`; hi.addColorStop(0, `rgba(${V(1.15)},.5)`); hi.addColorStop(.6, `rgba(${V(.75)},.34)`); hi.addColorStop(1, `rgba(${V(.55)},0)`); q.fillStyle = hi; q.beginPath(); q.arc(cx, cy, R0, 0, 6.3); q.fill(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; });
+  const P = []; for (let i = 0; i < n; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texs[i % 3], color: '#8c8792', transparent: true, depthWrite: false, fog: true })); s.userData.dyn = 1; s.castShadow = false; s.renderOrder = 2; g.add(s); UC2SOFT.add(s); P.push([s, i / n, rnd() * 6.283, (rnd() - .5) * 2, (rnd() - .5) * 2, rnd() > .5 ? 1 : -1]); }
+  const v = uc2V(0, 0, 0), step = t => { for (const [s, ph, a, dx, dy, dir] of P) { const u = (ph + t * speed) % 1, w = .12 + .88 * Math.pow(u, .75); cv.getPoint(u, v); const j = .24 * size * w;
+    s.position.set(v.x + dx * j + Math.sin(t * .5 + a) * .05, v.y + dy * j + Math.sin(t * .4 + a * 2) * .06, v.z + dx * dy * j); s.scale.setScalar(size * w * (.85 + .2 * Math.sin(a))); s.material.rotation = a + dir * t * .12; s.material.opacity = .92 * Math.min(1, u * 14) * Math.min(1, (1 - u) * 4); } };
+  uc2SoftAO(); step(0); FIRES.push({ update: step }); return P.length;
+}
+function uc3SmokeToKingdom(g, x, y, z) {
+  oilLampStand(g, x + 1.1, y, z, Math.PI); uc3DarkSmoke(g, [[x + .24, y + 1.85, z], [x + .15, y + 2.3, z + .05], [x - .3, y + 2.65, z], [x - .8, y + 2.95, z]], { size: 1.0, n: 26 }); uc3Castle(g, x - .75, y + 3.3, z, .35, .8); return y + 2.1;
+}
+
 { const T = (id, label, tags, kind, fn) => defObject(id, fn, { label, origin: 'colossae ' + tags[0], tags: tags.slice(1), kind });
   T('mean-master', 'Mean-looking rich master, scowling and pointing an order', ['4.1', 'man', 'master', 'mean', 'rich'], 'person', (g, x, y, z) => uc3MeanMaster(g, x, y, z));
   T('foreman-hat', 'Yellow foreman hard hat', ['4.1', 'hat', 'foreman', 'work', 'master'], 'object', (g, x, y, z) => { uc3HardHat(g, x, y + .03, z, 1.3); return y + .45; });
@@ -201,4 +245,6 @@ function uc3Onesimus(g, x, y, z) {
   T('kneeling-in-prayer', 'Person kneeling low in prayer, head bowed, palms together', ['4.2', 'prayer', 'person', 'kneel'], 'person', (g, x, y, z) => uc3Kneeler(g, x, y, z));
   T('clear-mirror', 'Spotless standing mirror with a clear sky in it', ['4.4', 'mirror', 'clear', 'house'], 'object', (g, x, y, z) => uc3ClearMirror(g, x + .12, y, z, 0, .8));
   T('messenger-arm-linked', 'Tychicus: bearded messenger with a heart-sealed letter, his arm linked with the man beside him', ['4.8', 'man', 'messenger', 'letter', 'love', 'river'], 'person', uc3Tychicus);
-  T('onesimus-one', 'Onesimus: old man in a straw hat with "#One" on his tunic, his arm crooked to link', ['4.9', 'man', 'onesimus', 'river'], 'person', uc3Onesimus); }
+  T('onesimus-one', 'Onesimus: old man in a straw hat with "#One" on his tunic, his arm crooked to link', ['4.9', 'man', 'onesimus', 'river'], 'person', uc3Onesimus);
+  T('floating-castle', 'Small golden castle floating in the air: the kingdom', ['1.13', 'castle', 'kingdom', 'heaven', 'light'], 'object', (g, x, y, z) => { uc3Castle(g, x, y + 1.1, z, .35); return y + 2.9; });
+  T('smoke-to-kingdom', 'Dark smoke billowing from a lamp up to a bright floating castle', ['1.13', 'castle', 'kingdom', 'darkness', 'smoke', 'lamp'], 'object', uc3SmokeToKingdom); }

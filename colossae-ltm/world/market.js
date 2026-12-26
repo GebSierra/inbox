@@ -26,6 +26,7 @@ defBuilder('colossae.gate', r => { // ROOM 1 — the city gate (seen from outsid
   station(1, r.room, r.name, 0, GZ, [0, 0, GZ - 10], [at(-2.3, 2.4, 1.6, W(0)), at(-2.4, -2.4, 1.4, W(1)), at(2.4, -2.4, 1.6, W(2)), at(2.2, 2.4, 2.45, W(3)), at(0, 0, .15, W(4))]);
 });
 // game-ready stall frame for the other trades: own awning colour, own goods in the crates (GST: colossae-shared.js, the library draws the same)
+const SCRIBE13 = {};   // where 1:13 stands at the Scribe's Table, for the kingdom scene below
 defBuilder('colossae.marketStall', r => {   // ROOMS 2-5 — a stall in the market street: args { stall: name in MARKET, slot: index in M1 }
   const m = MARKET.find(x => x.name === r.args.stall); if (!m) bookError(`${r.room} ${r.name}: unknown stall "${r.args.stall}"`);
   const slot = r.args.slot, W = j => r.objects[j].what;
@@ -38,6 +39,7 @@ defBuilder('colossae.marketStall', r => {   // ROOMS 2-5 — a stall in the mark
     const order = [CRATES.low[0], HIGH[0], HIGH[3], CRATES.low[2], CRATES.low[1]];
     fillCrate(g, HIGH[1], cg.fill[0]); fillCrate(g, HIGH[2], cg.fill[1]); g.updateMatrixWorld(true);
     const L = order.map((c, j) => { const top = fillCrate(g, c, cg.loci[j][0]); const w = g.localToWorld(new THREE.Vector3(c.x * 1.35, top, c.z * 1.35)); return { x: w.x, y: w.y, z: w.z, what: W(j) }; });
+    if (m.name === 'Scribe’s Table') Object.assign(SCRIBE13, L[2], { sx, sz, face });
     station(1, r.room, r.name, sx, sz, [sx + Math.sign(sx) * 6, 2, sz], L); return; }
   if (m.name === 'Pomegranates' && MODELS.gstall) {   // the game-ready fruit stall (BlackMike, CC BY 4.0)
     const [sx, sz, face] = M1[slot], k = 1.35, g = gstallFrame(sx, sz, face, '#ffffff'); g.children[0].traverse(o => { if (o.isMesh && (o.material.name || '').includes('FruitVeg')) o.visible = true; });
@@ -98,6 +100,13 @@ for (let i = 0; i < 0; i++) { const x = R(-2.5, 2.5), z = R(34, 70), y = heightA
   const b = add(new THREE.IcosahedronGeometry(.13, 0), 'pigeon', 0, .14, 0, pg); b.scale.set(1.5, 1, 1); add(new THREE.IcosahedronGeometry(.07, 0), 'pigeon', .17, .25, 0, pg); }
 
 for (const [x, z] of [[-6.8, 61.6], [6.8, 49.6], [-6.8, 37.6]]) oilLampStand(scene, x, heightAt(x, z), z, x > 0 ? Math.PI : 0);   // the library's 'street-lamp' (objects/up-a.js)
+if (SCRIBE13.what) { // owner 2026-12-26: dark smoke billows from the street lamp back to 1:13 (the far-right crate), where a little castle floats: out of the darkness, into the kingdom
+  const c = SCRIBE13, [lx, lz] = [[-6.8, 61.6], [6.8, 49.6], [-6.8, 37.6]].sort((a, b) => Math.hypot(a[0] - c.x, a[1] - c.z) - Math.hypot(b[0] - c.x, b[1] - c.z))[0], y = heightAt(lx, lz), s = lx > 0 ? -1 : 1, fx = lx + s * .87, fy = y + 1.88;
+  const cx = c.x - s * 1.3, cz = c.z + Math.sign(lz - c.z) * .75, base = heightAt(c.x, c.z) + 3.5;   // set back over the awning and clear of the sign, so the whole castle is in view from the standing spot
+  const mix = k => [fx + (cx - fx) * k, lz + (cz - lz) * k], [ax, az] = mix(.3), [bx, bz] = mix(.7);
+  uc3DarkSmoke(scene, [[fx, fy, lz], [fx, fy + .45, lz], [ax, fy + .95, az], [bx - s * .3, base - .5, bz], [cx - s * .75, base - .45, cz], [cx - s * .9, base - .4, cz + (cz - lz) * .3]], { size: 1.9, n: 48, speed: .04 });
+  uc3Castle(scene, cx, base + .28, cz, s > 0 ? Math.PI / 2 - .3 : -Math.PI / 2 + .3, .6);
+}
 // houses lining the street
 for (let z = 70; z > 22; z -= 9) for (const s of [-1, 1]) house(s * R(14, 15.5), z + R(-1, 1), R(7, 9), R(7, 8.5), rnd() > .5 ? 2 : 1, s > 0 ? -Math.PI / 2 : Math.PI / 2);
 
